@@ -1,0 +1,25 @@
+# Secrets and local configuration (never commit)
+.env
+.env.*
+*.pem
+*.key
+secrets/
+secrets.*
+*credentials*.json
+*.secret
+
+# Local run data and ledgers
+runs/
+run_data/
+local_runs/
+*.sqlite
+*.sqlite3
+*.db
+artifacts_local/
+
+# Tooling noise
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/
+.idea/
