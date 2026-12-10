@@ -29,3 +29,6 @@ __pycache__/
 
 # Allow the documented example environment file
 !.env.example
+node_modules/
+dist/
+*.tsbuildinfo

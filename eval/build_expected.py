@@ -1,5 +1,6 @@
-"""Compute expected curated outputs for every fixture into eval/expected_outcomes/.
+"""Write the expected curated rows for every case that has them into eval/expected_outcomes/<case>/<object>.csv.
 
+The rows come from the independent reference implementation in eval/reference/, never from the fixture generator.
 Usage: python eval/build_expected.py [repo_root]
 """
 from __future__ import annotations
@@ -14,21 +15,19 @@ sys.path.insert(0, str(HERE.parent))
 from eval.reference import alternate, flagship  # noqa: E402
 from eval.reference.common import write_rows  # noqa: E402
 
+OUT = HERE / "expected_outcomes"
+
+
+def cases() -> dict:
+    return {k: v for k, v in json.loads((OUT / "case_outcomes.json").read_text()).items() if not k.startswith("_")}
+
 
 def main(root: Path) -> None:
-    scenarios = json.loads((HERE / "scenarios.json").read_text())
-    out_root = HERE / "expected_outcomes"
-    for name, sc in scenarios.items():
-        if name.startswith("_") or not sc.get("expected_outputs"):
-            continue
-        src = root / sc["fixture"]
+    for name, case in cases().items():
         impl = alternate if name == "alternate" else flagship
-        wanted = sc["expected_outputs"]
-        objects = ["O01", "O02"] if wanted is True else [wanted.split()[0]]
-        for obj in objects:
-            rows = impl.build_o01(src) if obj == "O01" else impl.build_o02(src)
-            fields = impl.O01_FIELDS if obj == "O01" else impl.O02_FIELDS
-            write_rows(out_root / name / f"{obj}.csv", fields, rows)
+        for obj in case["expected_outputs"]:
+            rows = impl.build_o01(root / case["fixture"]) if obj == "O01" else impl.build_o02(root / case["fixture"])
+            write_rows(OUT / name / f"{obj}.csv", impl.O01_FIELDS if obj == "O01" else impl.O02_FIELDS, rows)
             print(f"{name}/{obj}: {len(rows)} rows")
 
 

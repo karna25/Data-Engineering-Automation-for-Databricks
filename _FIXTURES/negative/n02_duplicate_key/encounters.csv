@@ -1,0 +1,22 @@
+encounter_id,patient_id,facility_code,encounter_date,discharge_date,encounter_type_code,chief_complaint,is_deleted
+ENC-0001,P0001,FAC01,2026-03-02,2026-03-05,IP,"Chest pain, mild",N
+ENC-0002,P0002,FAC02,2026-03-03,,OP,Follow-up visit,N
+ENC-0003, P0002,FAC01,2026-03-04,,ER,"Laceration 2 cm, left hand",N
+ENC-0004,P0011 ,FAC03,2026-03-05,2026-03-05,IP,"Observation, same-day discharge",N
+ENC-0005,P0003,FAC02,2026-06-29,,OP,"Fever 38.5 °C, ""chills""",N
+ENC-0006,P0003,FAC02,2026-06-30,,OP,Recheck,N
+ENC-0007,P0006,FAC01,2026-03-08,,ER,Dizziness,N
+ENC-0008,P0099,FAC03,2026-03-09,,OP,Annual check,N
+ENC-0009,P0004,FAC01,2026-03-10,2026-03-14,IP,"Pneumonia, 5-day course",N
+ENC-0010-B,P0005,FAC02,2026-03-11,,ER,Sprain; ice 20 min,N
+ENC-0011,P0007,FAC01,2026-02-28,,OP,Leap-year birthday check,N
+ENC-0012,P0008,FAC03,2026-03-12,,op,Lowercase type code,N
+ENC-0013,P0010,FAC02,2026-03-13,,XX,Visit type not recorded,N
+ENC-0014,P0001,FAC01,2026-03-14,,OP,"Second visit, same patient",N
+ENC-0015,P0012,FAC03,2026-03-15,2026-03-18,IP,"Admission, chart closed",Y
+ENC-0016,P0002,FAC01,2026-03-16,,ER,Entered in error,Y
+ENC-0017,P0011,FAC02,2026-03-17,,IP,"Admitted, still in house",N
+ENC-0018,,FAC01,2026-03-18,,ER,"Walk-in, not registered",N
+ENC-0019,P0005,FAC03,2026-03-19,2026-03-21,IP,Wt 82.5 kg; BP 120/80,N
+ENC-0020,P0010,FAC01,2026-03-20,,OP,Routine review,N
+ENC-0002,P0002,FAC02,2026-03-04,,ER,"Same ID, second record",N

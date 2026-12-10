@@ -76,7 +76,7 @@ def test_contract_is_scoped_hashed_and_stored(reg, run_id, mgr):
     c = r.data["contract"]
     assert c["object"]["values"]["Target Table"] == "curated_claim_reconciliation"
     sheets = {s["sheet"] for s in c["object_rows"]}
-    assert {"Map_O02", "Rules", "Joins"} <= sheets
+    assert {"Mappings", "Rules", "Joins", "QA_Scenarios", "Lineage"} <= sheets
     assert all(row["values"].get("Object ID") == "O02" for s in c["object_rows"] for row in s["rows"])
     assert set(c["tables"]) == {"claims", "claim_lines"}
     again = call(reg, run_id, "qa", "get_object_contract", object_id="O02")
@@ -176,3 +176,20 @@ def test_every_call_is_logged(reg, run_id, mgr):
     call(reg, run_id, "development", "get_qa_evidence", object_id="O02")
     logged = [e for e in mgr.ledger.events_since(run_id, 0) if e["kind"] == "tool_call"]
     assert len(logged) == 2 and logged[1]["payload"]["error"] == "not_allowed"
+
+
+def test_alternate_layout_contract(env):
+    from pathlib import Path
+
+    from dbxauto.runs import Approval
+    _, _, mgr = env
+    d = Path(__file__).resolve().parents[2] / "_FIXTURES/alternate"
+    run_id, rep = mgr.create_run(instruction="build", workbook_name="domd.xlsx", workbook=(d / "domd.xlsx").read_bytes(),
+                                 files={p.name: p.read_bytes() for p in d.glob("*.csv")})
+    mgr.approve(run_id, Approval(approved_by="t"))
+    mgr.provision(run_id)
+    assert len(mgr.ingest(run_id).tables) == 5
+    r = ToolRegistry(mgr).call(run_id=run_id, role="qa", tool="get_object_contract", arguments={"object_id": "O01"})
+    c = r.data["contract"]
+    assert [s["sheet"] for s in c["object_rows"]][0] == "O01 Mapping" and len(c["object_rows"][0]["rows"]) == 8
+    assert "visit_types" in c["tables"] and any(s["sheet"] == "Lookups" for s in c["source_rows"])

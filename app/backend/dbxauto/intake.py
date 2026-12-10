@@ -14,8 +14,8 @@ from typing import Any
 
 from openpyxl import load_workbook
 
-OBJECT_SHEETS = ("objects", "object list", "object inventory")
-SOURCE_SHEETS = ("sources", "source list", "source inventory")
+OBJECT_SHEETS = ("objects", "object list", "object inventory", "object register")
+SOURCE_SHEETS = ("sources", "source list", "source inventory", "source register")
 MAPPING_COMBINED = ("mappings", "mapping")
 ALIASES: dict[str, tuple[str, ...]] = {
     "object_id": ("object id", "obj_id", "object", "obj id"),
@@ -33,6 +33,7 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "join_filter": ("join / filter condition", "join/filter condition", "join filter condition"),
 }
 HEADER_SEARCH_ROWS = 10
+PER_OBJECT_MAPPING = re.compile(r"^(map[_ ])?[a-z]*\d+[ _]mapping$|^map_[a-z0-9]+$")
 
 
 def norm(text: Any) -> str:
@@ -121,7 +122,7 @@ def _canon(cell: str) -> str:
 
 
 def _band(label: str) -> str:
-    for b in ("target", "bronze", "source", "trace"):
+    for b in ("target", "bronze", "source", "trace", "transformation", "join"):
         if b in label:
             return b
     return ""
@@ -250,7 +251,7 @@ def run_intake(workbook_path: Path, source_files: dict[str, bytes]) -> IntakeRep
     map_rows: list[tuple[str, dict]] = []
     for name in sheets:
         ws = wb[name]
-        if name.startswith("Map_") or norm(name) in MAPPING_COMBINED:
+        if name.startswith("Map_") or name in obj_mapping_sheets or norm(name) in MAPPING_COMBINED or PER_OBJECT_MAPPING.match(norm(name)):
             got = _records(ws, ["target_field"])
             if not got:
                 findings.append(Finding("warning", "mapping_unreadable", "mapping sheet has no target field column", name))
@@ -285,6 +286,12 @@ def run_intake(workbook_path: Path, source_files: dict[str, bytes]) -> IntakeRep
     for o in objects:
         if o.mapping_rows == 0:
             findings.append(Finding("warning", "object_without_mappings", f"{o.object_id} has no mapping rows"))
+
+    # literal markers the DOMD author left for a person; intake labels them, it does not interpret them
+    for name in sheets:
+        for row_no, row in enumerate(wb[name].iter_rows(values_only=True), start=1):
+            if any(isinstance(v, str) and "REQUIRES_HUMAN_CLARIFICATION" in v for v in row):
+                findings.append(Finding("warning", "clarification_marker", f"row {row_no} is marked REQUIRES_HUMAN_CLARIFICATION", name))
 
     if n == "unresolved":
         scope = "needs_user_confirmation"

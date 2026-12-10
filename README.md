@@ -57,11 +57,12 @@ The workflow is orchestrated by **LangGraph** around **Claude**, which acts only
 | Path | Contents |
 | --- | --- |
 | [`_ENGINEERING_KB/`](_ENGINEERING_KB/README.md) | The engineering knowledge base: the rules the system and its reviewers follow, in nine areas from DOMD interpretation to run states |
-| [`_FIXTURES/`](_FIXTURES/README.md) | Fictional upload bundles: the flagship clinic fixture, an alternate library fixture and nine problem variants |
+| [`_FIXTURES/`](_FIXTURES/README.md) | Fictional upload bundles: the flagship clinic dataset, an alternate dataset with a different workbook layout, eight negative cases and three scope cases |
 | [`eval/`](eval/README.md) | Offline expected outcomes, reference implementation, evaluator and mutation tools. Never readable at runtime |
 | [`docs/platform/`](docs/platform/README.md) | Databricks design: service principals, Unity Catalog permissions, per-run schemas, readiness checklist, DOMD format |
 | [`app/backend/`](app/backend/README.md) | FastAPI service: intake, approval, sandbox, ingestion, notebook scan, jobs, QA evidence, signoff. Runs against a fake workspace by default |
-| [`tools/`](tools/) | Fixture generation and validation, knowledge-base checks |
+| [`scripts/`](scripts/) | Fixture generation and validation |
+| [`tools/`](tools/) | Knowledge-base checks |
 | [`tests/`](tests/) | Automated tests |
 | [`docs/specification/`](docs/specification/product-specification-v4.1.md) | The product specification (v4.1), the source of every policy in the knowledge base |
 | [`docs/tools/tool-inventory.md`](docs/tools/tool-inventory.md) | The typed tools model roles may call, their side effects and role scopes, and what stays out of reach |

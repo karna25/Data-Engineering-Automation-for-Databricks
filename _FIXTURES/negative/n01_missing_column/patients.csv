@@ -1,0 +1,13 @@
+patient_id,first_name,last_name,birth_date,sex_code,postal_code,is_deleted
+P0001,Ari,Quillon,1980-03-14,F,00501,N
+P0002,Bex,Marrow,1975-11-02,M,10234,N
+P0003,Cato,Vellum,2010-06-30,X,02110,N
+P0004,Dara,O'Fenwick,1990-01-01,F,30301,N
+P0005,"Eli ""Bear""",Strand,1968-07-22,M,60601,N
+P0006,Fen,Ashgrove,1955-12-31,F,94105,Y
+P0007,Gil,Tamsin,2000-02-29,M,73301,N
+P0008,Hale,"Corvin, Jr.",1985-05-05,M,08540,N
+P0009,Isa,Wren,1999-09-09,F,98101,N
+P0010,Juno,Pike,1972-04-18,F,02134,N
+P0011,Kit,Larch,1988-08-08,M,55401,N
+P0012,Lux,Morrow,1960-10-10,F,19103,N

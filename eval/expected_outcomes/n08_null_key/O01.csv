@@ -1,0 +1,19 @@
+encounter_id,encounter_key,patient_id,patient_full_name,patient_age_years,encounter_date,encounter_type_code,is_inpatient,length_of_stay_days,patient_match_flag,chief_complaint,source_system
+ENC-0001,FAC01:ENC-0001,P0001,"Quillon, Ari",45,2026-03-02,IP,Y,3,Y,"Chest pain, mild",SYNTH_EHR
+ENC-0002,FAC02:ENC-0002,P0002,"Marrow, Bex",50,2026-03-03,OP,N,,Y,Follow-up visit,SYNTH_EHR
+ENC-0003,FAC01:ENC-0003,P0002,"Marrow, Bex",50,2026-03-04,ER,N,,Y,"Laceration 2 cm, left hand",SYNTH_EHR
+ENC-0004,FAC03:ENC-0004,P0011,"Larch, Kit",37,2026-03-05,IP,Y,0,Y,"Observation, same-day discharge",SYNTH_EHR
+ENC-0005,FAC02:ENC-0005,P0003,"Vellum, Cato",15,2026-06-29,OP,N,,Y,"Fever 38.5 °C, ""chills""",SYNTH_EHR
+ENC-0006,FAC02:ENC-0006,P0003,"Vellum, Cato",16,2026-06-30,OP,N,,Y,Recheck,SYNTH_EHR
+ENC-0007,FAC01:ENC-0007,P0006,,,2026-03-08,ER,N,,N,Dizziness,SYNTH_EHR
+ENC-0008,FAC03:ENC-0008,P0099,,,2026-03-09,OP,N,,N,Annual check,SYNTH_EHR
+ENC-0009,FAC01:ENC-0009,P0004,"O'Fenwick, Dara",36,2026-03-10,IP,Y,4,Y,"Pneumonia, 5-day course",SYNTH_EHR
+ENC-0010-B,FAC02:ENC-0010-B,P0005,"Strand, Eli ""Bear""",57,2026-03-11,ER,N,,Y,Sprain; ice 20 min,SYNTH_EHR
+ENC-0011,FAC01:ENC-0011,P0007,"Tamsin, Gil",25,2026-02-28,OP,N,,Y,Leap-year birthday check,SYNTH_EHR
+ENC-0012,FAC03:ENC-0012,P0008,"Corvin, Jr., Hale",40,2026-03-12,OP,N,,Y,Lowercase type code,SYNTH_EHR
+ENC-0013,FAC02:ENC-0013,P0010,"Pike, Juno",53,2026-03-13,UNK,N,,Y,Visit type not recorded,SYNTH_EHR
+ENC-0014,FAC01:ENC-0014,P0001,"Quillon, Ari",46,2026-03-14,OP,N,,Y,"Second visit, same patient",SYNTH_EHR
+ENC-0017,FAC02:ENC-0017,P0011,"Larch, Kit",37,2026-03-17,IP,Y,,Y,"Admitted, still in house",SYNTH_EHR
+ENC-0018,FAC01:ENC-0018,,,,2026-03-18,ER,N,,N,"Walk-in, not registered",SYNTH_EHR
+ENC-0019,FAC03:ENC-0019,P0005,"Strand, Eli ""Bear""",57,2026-03-19,IP,Y,2,Y,Wt 82.5 kg; BP 120/80,SYNTH_EHR
+ENC-0020,FAC01:ENC-0020,P0010,"Pike, Juno",53,2026-03-20,OP,N,,Y,Routine review,SYNTH_EHR

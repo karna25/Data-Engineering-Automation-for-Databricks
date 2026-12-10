@@ -51,7 +51,8 @@ class ObjectContract:
 def _header(rows: list[tuple]) -> tuple[int, list[str]] | None:
     for i, row in enumerate(rows[:HEADER_SEARCH_ROWS]):
         cells = [norm(v) for v in row]
-        if sum(1 for c in cells if c) >= 2 and ("object_id" in [_canon(c) for c in cells] or any(c in TABLE_COLUMNS for c in cells)):
+        if sum(1 for c in cells if c) >= 2 and ("object_id" in [_canon(c) for c in cells] or any(c in TABLE_COLUMNS for c in cells)
+                                               or "code" in cells):
             return i, [str(v).strip() if v is not None else "" for v in row]
     return None
 
@@ -71,6 +72,17 @@ def extract_contract(workbook_path: Path, object_id: str, clarifications: list[d
     table_sheets: list[tuple[str, list[str], list[tuple[int, tuple]]]] = []
     tables: set[str] = set()
 
+    own_sheet = ""
+    for ws in wb.worksheets:
+        if norm(ws.title) in OBJECT_SHEETS:
+            rows = [tuple(r) for r in ws.iter_rows(values_only=True)]
+            found = _header(rows)
+            if found:
+                canon = [_canon(norm(h)) for h in found[1]]
+                if "object_id" in canon and "mapping_sheet" in canon:
+                    for r in rows[found[0] + 1:]:
+                        if _value(r[canon.index("object_id")]) == oid:
+                            own_sheet = norm(_value(r[canon.index("mapping_sheet")]) or "")
     for ws in wb.worksheets:
         rows = [tuple(r) for r in ws.iter_rows(values_only=True)]
         found = _header(rows)
@@ -93,6 +105,14 @@ def extract_contract(workbook_path: Path, object_id: str, clarifications: list[d
                 for h, v in rec["values"].items():
                     if v and norm(h) in TABLE_COLUMNS and TABLE_NAME.match(v.lower()) and v.lower() not in NOT_TABLES:
                         tables.add(v.lower())
+        elif norm(ws.title) == own_sheet:
+            # one mapping sheet per object (no object ID column): every row belongs to the object
+            recs = [{"row": n, "values": {h: _value(v) for h, v in zip(header, r) if h}} for n, r in body]
+            object_rows.append(SheetRows(ws.title, [h for h in header if h], recs))
+            for rec in recs:
+                for h, v in rec["values"].items():
+                    if v and norm(h) in TABLE_COLUMNS and TABLE_NAME.match(v.lower()) and v.lower() not in NOT_TABLES:
+                        tables.add(v.lower())
         else:
             table_sheets.append((ws.title, header, body))
 
@@ -107,7 +127,7 @@ def extract_contract(workbook_path: Path, object_id: str, clarifications: list[d
         for n, r in body:
             if any(i < len(r) and (_value(r[i]) or "").lower() in tables for i in cols):
                 keep.append({"row": n, "values": {h: _value(v) for h, v in zip(header, r) if h}})
-        if norm(title) in SOURCE_SHEETS and not keep:
+        if ("lookup" in norm(title) or norm(title) in SOURCE_SHEETS) and not keep:
             keep = [{"row": n, "values": {h: _value(v) for h, v in zip(header, r) if h}} for n, r in body]
         if keep:
             source_rows.append(SheetRows(title, [h for h in header if h], keep[:MAX_SHARED_ROWS]))

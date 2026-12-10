@@ -1,40 +1,59 @@
-"""Independent reference implementation of the alternate (library) fixture."""
+"""Independent reference implementation of the alternate dataset rules A1-R01..R05 and A2-R01..R04."""
 from __future__ import annotations
 
 import datetime as dt
 from pathlib import Path
 
-from .common import dec, q2, read_rows
+from .common import ZERO, dec, q2, read_rows
 
-AS_OF = dt.date(2026, 7, 1)
-FEE_PER_DAY = dec("0.25")
-O01_FIELDS = ["loan_id", "member_id", "member_name", "item_title", "item_type", "loan_date", "due_date", "return_date", "days_overdue", "late_fee"]
-O02_FIELDS = ["member_id", "member_name", "tier_code", "loan_count", "open_loan_count", "total_late_fees"]
+O01_FIELDS = ["encounter_id", "patient_id", "patient_name", "encounter_date", "encounter_type_desc", "length_of_stay_days",
+              "patient_match_flag", "source_system"]
+O02_FIELDS = ["claim_id", "encounter_id", "line_count", "billed_amount_total", "paid_amount_total", "outstanding_amount",
+              "reconciliation_status", "has_line_exception"]
 
 
 def build_o01(src: Path) -> list[dict]:
-    members = {m["member_id"]: m for m in read_rows(src / "members.csv")}
-    items = {i["item_id"]: i for i in read_rows(src / "items.csv")}
+    members = {m["member_id"]: m for m in read_rows(src / "members.csv") if m["record_status"] == "ACTIVE"}
+    types = {t["visit_type"]: t["description"] for t in read_rows(src / "visit_types.csv")}
     out = []
-    for ln in read_rows(src / "loans.csv"):
-        m, it = members.get(ln["member_id"]), items.get(ln["item_id"])
-        due = dt.date.fromisoformat(ln["due_date"])
-        end = dt.date.fromisoformat(ln["return_date"]) if ln["return_date"] else AS_OF
-        overdue = max((end - due).days, 0)
-        fee = q2(min(overdue * FEE_PER_DAY, dec(it["replacement_cost"]))) if it else q2(dec("0"))
-        out.append({"loan_id": ln["loan_id"], "member_id": ln["member_id"], "member_name": m["member_name"] if m else None,
-                    "item_title": it["title"] if it else None, "item_type": it["item_type"] if it else None,
-                    "loan_date": ln["loan_date"], "due_date": ln["due_date"], "return_date": ln["return_date"] or None,
-                    "days_overdue": overdue, "late_fee": fee})
-    return sorted(out, key=lambda r: r["loan_id"])
+    for v in read_rows(src / "visits.csv"):
+        if v["record_status"] == "DELETED":
+            continue
+        mid = v["member_ref"].strip() or None
+        m = members.get(mid) if mid else None
+        a = dt.date.fromisoformat(v["admit_dt"])
+        d = dt.date.fromisoformat(v["discharge_dt"]) if v["discharge_dt"].strip() else None
+        out.append({
+            "encounter_id": v["visit_id"].strip(), "patient_id": mid,
+            "patient_name": f"{m['family_name']}, {m['given_name']}" if m else None,
+            "encounter_date": a.isoformat(), "encounter_type_desc": types.get(v["visit_type"].strip().upper(), "Unknown"),
+            "length_of_stay_days": (d - a).days if d else None, "patient_match_flag": "Y" if m else "N", "source_system": "SYNTH_PLAN",
+        })
+    return sorted(out, key=lambda r: r["encounter_id"])
+
+
+def _exception(x: dict) -> bool:
+    units, rate, charge, pay = dec(x["units"]), dec(x["rate"]), dec(x["charge"]), dec(x["payment"])
+    return units <= 0 or pay > charge or charge != q2(units * rate)
 
 
 def build_o02(src: Path) -> list[dict]:
-    loans = build_o01(src)
+    lines: dict[str, list[dict]] = {}
+    for x in read_rows(src / "claim_details.csv"):
+        if x["void_ind"] != "Y":
+            lines.setdefault(x["claim_no"].strip(), []).append(x)
     out = []
-    for m in read_rows(src / "members.csv"):
-        mine = [x for x in loans if x["member_id"] == m["member_id"]]
-        out.append({"member_id": m["member_id"], "member_name": m["member_name"], "tier_code": m["tier_code"],
-                    "loan_count": len(mine), "open_loan_count": sum(1 for x in mine if x["return_date"] is None),
-                    "total_late_fees": q2(sum((x["late_fee"] for x in mine), start=dec("0")))})
-    return sorted(out, key=lambda r: r["member_id"])
+    for c in read_rows(src / "claim_headers.csv"):
+        if c["status"] == "VOID":
+            continue
+        cid = c["claim_no"].strip()
+        mine = lines.get(cid, [])
+        billed = q2(sum((dec(x["charge"]) for x in mine), ZERO))
+        paid = q2(sum((dec(x["payment"]) for x in mine), ZERO))
+        out.append({
+            "claim_id": cid, "encounter_id": c["visit_id"].strip(), "line_count": len(mine), "billed_amount_total": billed,
+            "paid_amount_total": paid, "outstanding_amount": q2(billed - paid),
+            "reconciliation_status": "BALANCED" if q2(dec(c["total_billed_reported"])) == billed else "MISMATCH",
+            "has_line_exception": "Y" if any(_exception(x) for x in mine) else "N",
+        })
+    return sorted(out, key=lambda r: r["claim_id"])

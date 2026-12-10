@@ -1,41 +1,8 @@
-member_id,member_name,tier_code,loan_count,open_loan_count,total_late_fees
-M001,Kael Tenleaf,PLUS,2,1,4.75
-M002,Elio Marrowby,PLUS,2,1,1.50
-M003,Ines Marrowby,BASIC,10,3,57.25
-M004,Cato Vossler,BASIC,6,0,8.50
-M005,Hollis Tenleaf,BASIC,4,3,37.00
-M006,Gia Tenleaf,BASIC,3,0,0.00
-M007,Ines Vossler,BASIC,2,0,3.50
-M008,Cato Tenleaf,BASIC,4,2,29.50
-M009,Kael Corranby,BASIC,3,0,5.50
-M010,Fen Vossler,PLUS,4,3,17.41
-M011,Dara Marrowby,BASIC,7,2,43.00
-M012,Jory Tenleaf,PLUS,3,0,2.75
-M013,Gia Vossler,PLUS,6,2,29.25
-M014,Lune Marrowby,BASIC,2,0,3.00
-M015,Kael Tenleaf,PLUS,1,0,3.00
-M016,Kael Penhallow,PLUS,3,0,0.00
-M017,Fen Penhallow,PLUS,5,0,11.50
-M018,Gia Quillon,PLUS,3,2,19.16
-M019,Lune Corranby,PLUS,2,0,7.75
-M020,Ari Penhallow,BASIC,0,0,0.00
-M021,Ines Vossler,PLUS,3,1,12.00
-M022,Fen Brightwick,PLUS,5,1,20.50
-M023,Ines Corranby,BASIC,1,0,0.00
-M024,Gia Vossler,BASIC,4,0,0.00
-M025,Fen Corranby,BASIC,4,1,18.25
-M026,Fen Quillon,PLUS,4,2,46.25
-M027,Ines Penhallow,BASIC,9,3,45.75
-M028,Cato Corranby,BASIC,5,1,21.75
-M029,Jory Marrowby,PLUS,5,2,25.28
-M030,Cato Brightwick,PLUS,6,1,16.10
-M031,Hollis Penhallow,PLUS,1,0,0.00
-M032,Ari Brightwick,BASIC,3,0,2.50
-M033,Hollis Brightwick,BASIC,1,0,5.50
-M034,Gia Penhallow,PLUS,4,1,18.75
-M035,Dara Tenleaf,PLUS,4,2,18.85
-M036,Fen Penhallow,BASIC,4,1,24.50
-M037,Ines Corranby,BASIC,2,0,3.00
-M038,Kael Vossler,BASIC,4,1,7.75
-M039,Ines Tenleaf,PLUS,5,0,12.50
-M040,Bex Brightwick,PLUS,4,1,17.25
+claim_id,encounter_id,line_count,billed_amount_total,paid_amount_total,outstanding_amount,reconciliation_status,has_line_exception
+AC-501,V-2001,2,960.00,860.00,100.00,BALANCED,N
+AC-502,V-2002,1,120.00,120.00,0.00,BALANCED,N
+AC-504,V-2005,1,210.00,0.00,210.00,BALANCED,N
+AC-505,V-2006,0,0.00,0.00,0.00,BALANCED,N
+AC-506,V-2007,1,33.34,33.34,0.00,BALANCED,Y
+AC-507,V-2010-R,1,1250.00,1300.00,-50.00,BALANCED,Y
+AC-508,V-2002,2,80.00,70.00,10.00,BALANCED,Y

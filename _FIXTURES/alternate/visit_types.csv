@@ -1,0 +1,5 @@
+visit_type,description
+IP,Inpatient
+OP,Outpatient
+ER,Emergency
+TH,Telehealth

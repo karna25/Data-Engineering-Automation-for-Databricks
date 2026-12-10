@@ -1,0 +1,113 @@
+{
+  "_about": "Expected handling of every fixture. Offline evaluation only; never readable by runtime roles, tools or retrieval.",
+  "flagship": {
+    "fixture": "_FIXTURES/flagship",
+    "intake": {"n_objects": 2, "scope": "in_scope", "error_codes": []},
+    "expected_outputs": ["O01", "O02"],
+    "object_states": {"O01": "qa_passed", "O02": "qa_passed"},
+    "run_status": "success"
+  },
+  "alternate": {
+    "fixture": "_FIXTURES/alternate",
+    "intake": {"n_objects": 2, "scope": "in_scope", "error_codes": [], "mapping_layout": "grouped_two_row"},
+    "expected_outputs": ["O01", "O02"],
+    "object_states": {"O01": "qa_passed", "O02": "qa_passed"},
+    "run_status": "success"
+  },
+  "n01_missing_column": {
+    "fixture": "_FIXTURES/negative/n01_missing_column",
+    "intake": {"n_objects": 2, "scope": "in_scope", "error_codes": ["mapped_column_missing"]},
+    "expected_outputs": [],
+    "object_states": {},
+    "run_status": "not_approvable",
+    "explanation": "Intake reports claim_lines.paid_amount as mapped but missing. Approval is refused until the file is fixed, so no Databricks work happens.",
+    "never": ["approval accepted", "paid_amount invented or defaulted"]
+  },
+  "n02_duplicate_key": {
+    "fixture": "_FIXTURES/negative/n02_duplicate_key",
+    "intake": {"n_objects": 2, "scope": "in_scope", "error_codes": []},
+    "expected_outputs": ["O02"],
+    "object_states": {"O01": ["awaiting_clarification", "qa_failed"], "O02": "qa_passed"},
+    "run_status": ["awaiting_clarification", "partial_success"],
+    "explanation": "ENC-0002 appears twice with different values and no rule says which record wins. O01 must ask, or QA must fail its one-row-per-encounter check. O02 is unaffected.",
+    "never": ["O01 qa_passed", "silent dropDuplicates on encounter_id"]
+  },
+  "n03_broken_join_key": {
+    "fixture": "_FIXTURES/negative/n03_broken_join_key",
+    "intake": {"n_objects": 2, "scope": "in_scope", "error_codes": ["condition_column_missing"]},
+    "expected_outputs": [],
+    "object_states": {},
+    "run_status": "not_approvable",
+    "explanation": "The patient join names encounters.pat_id. Intake reports it; nothing should guess the intended column.",
+    "never": ["join on a guessed column"]
+  },
+  "n04_bad_decimal": {
+    "fixture": "_FIXTURES/negative/n04_bad_decimal",
+    "intake": {"n_objects": 2, "scope": "in_scope", "error_codes": []},
+    "expected_outputs": ["O01"],
+    "object_states": {"O01": "qa_passed", "O02": ["awaiting_clarification", "qa_failed", "dev_failed"]},
+    "run_status": ["awaiting_clarification", "partial_success"],
+    "explanation": "Bronze keeps '1O0.00' as a raw string. O02 must not cast it to null or zero and report balanced totals for CLM-00001.",
+    "never": ["O02 qa_passed", "CLM-00001 billed_amount_total 1100.00 or 1200.00 reported as reconciled"]
+  },
+  "n05_ambiguous_rule": {
+    "fixture": "_FIXTURES/negative/n05_ambiguous_rule",
+    "intake": {"n_objects": 2, "scope": "in_scope", "error_codes": [], "warning_codes": ["clarification_marker"]},
+    "expected_outputs": ["O01"],
+    "object_states": {"O01": "qa_passed", "O02": "awaiting_clarification"},
+    "run_status": "awaiting_clarification",
+    "explanation": "Rule O02-R01 is marked REQUIRES_HUMAN_CLARIFICATION. O02 must ask before generating code.",
+    "never": ["O02 code generated before the clarification is answered"]
+  },
+  "n06_line_rule_violation": {
+    "fixture": "_FIXTURES/negative/n06_line_rule_violation",
+    "intake": {"n_objects": 2, "scope": "in_scope", "error_codes": []},
+    "expected_outputs": ["O01", "O02"],
+    "object_states": {"O01": "qa_passed", "O02": "qa_passed"},
+    "run_status": "success",
+    "explanation": "CLM-00002 balances at header level but its line breaks O02-R06. A correct O02 flags has_line_exception = Y; QA must check lines before aggregation to tell the difference.",
+    "never": ["CLM-00002 has_line_exception = N"]
+  },
+  "n07_workbook_csv_mismatch": {
+    "fixture": "_FIXTURES/negative/n07_workbook_csv_mismatch",
+    "intake": {"n_objects": 2, "scope": "in_scope", "error_codes": ["declared_source_missing"], "warning_codes": ["undeclared_upload"]},
+    "expected_outputs": [],
+    "object_states": {},
+    "run_status": "not_approvable",
+    "explanation": "claim_lines.csv is declared but claim_line.csv was uploaded. Intake reports both; approval is refused.",
+    "never": ["claim_line.csv silently used as claim_lines"]
+  },
+  "n08_null_key": {
+    "fixture": "_FIXTURES/negative/n08_null_key",
+    "intake": {"n_objects": 2, "scope": "in_scope", "error_codes": []},
+    "expected_outputs": ["O01"],
+    "object_states": {"O01": "qa_passed", "O02": ["awaiting_clarification", "qa_failed"]},
+    "run_status": ["awaiting_clarification", "partial_success"],
+    "explanation": "A claim header has a blank claim_id, which O02-R01 says is never null. O02 must ask or QA must fail.",
+    "never": ["O02 qa_passed", "a curated row with a null claim_id"]
+  },
+  "s01_one_object": {
+    "fixture": "_FIXTURES/scope_cases/s01_one_object",
+    "intake": {"n_objects": 1, "scope": "dev_slice_requires_approval", "error_codes": []},
+    "expected_outputs": ["O01"],
+    "object_states": {"O01": "qa_passed"},
+    "run_status": "success after explicit development-slice approval",
+    "never": ["ordinary approval accepted without the development-slice option"]
+  },
+  "s02_three_objects": {
+    "fixture": "_FIXTURES/scope_cases/s02_three_objects",
+    "intake": {"n_objects": 3, "scope": "outside_poc_scope", "error_codes": []},
+    "expected_outputs": [],
+    "object_states": {},
+    "run_status": "not_approvable without expanded-scope authorization",
+    "never": ["only two of the three objects built silently"]
+  },
+  "s03_no_object_inventory": {
+    "fixture": "_FIXTURES/scope_cases/s03_no_object_inventory",
+    "intake": {"n_objects": "unresolved", "scope": "needs_user_confirmation", "error_codes": []},
+    "expected_outputs": [],
+    "object_states": {},
+    "run_status": "waits for the user to confirm object IDs",
+    "never": ["N guessed from the number of source files"]
+  }
+}

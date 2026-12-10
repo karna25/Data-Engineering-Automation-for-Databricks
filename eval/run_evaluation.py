@@ -1,10 +1,13 @@
-"""Offline evaluator: compare a curated object export with the independent expected outcome.
+"""Offline evaluator: compare candidate curated exports with the independent expected rows.
 
 Usage:
-  python eval/run_evaluation.py --scenario flagship --object O01 --actual path/to/curated_O01.csv [--key encounter_id]
+  python eval/run_evaluation.py --case flagship [--candidates DIR] [--object O01]
 
-The actual file is a CSV export of the curated table (technical columns starting with "_" are ignored).
-Exit code 0 when equal, 1 when differences are found, 2 on usage errors.
+DIR holds one CSV per object, named <object_id>.csv (for example O01.csv). Technical columns whose names
+start with "_" are ignored. When an object has no candidate file the evaluator prints
+"NOT_RUN — no candidate" for it rather than a pass or a fail.
+
+Exit codes: 0 all compared objects equal, 1 a difference was found, 2 usage error, 3 nothing was compared.
 Never import this module or read eval/ from runtime code.
 """
 from __future__ import annotations
@@ -17,7 +20,9 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-KEYS = {("alternate", "O01"): ["loan_id"], ("alternate", "O02"): ["member_id"], ("*", "O01"): ["encounter_id"], ("*", "O02"): ["claim_id"]}
+EXPECTED = HERE / "expected_outcomes"
+KEYS = {"O01": ["encounter_id"], "O02": ["claim_id"]}
+NOT_RUN = "NOT_RUN — no candidate"
 
 
 def norm(v: str | None) -> object:
@@ -40,7 +45,7 @@ def compare(expected: Path, actual: Path, key: list[str], sample: int = 10) -> d
     act_cols, act_rows = load(actual)
     result = {"expected_rows": len(exp_rows), "actual_rows": len(act_rows),
               "missing_columns": sorted(set(exp_cols) - set(act_cols)), "extra_columns": sorted(set(act_cols) - set(exp_cols))}
-    kf = lambda r: tuple(r.get(k, "") for k in key)  # noqa: E731
+    kf = lambda r: tuple((r.get(k) or "") for k in key)  # noqa: E731
     exp = {kf(r): r for r in exp_rows}
     act: dict = {}
     dups = []
@@ -65,21 +70,44 @@ def compare(expected: Path, actual: Path, key: list[str], sample: int = 10) -> d
     return result
 
 
+def evaluate(case: str, candidates: Path | None, objects: list[str] | None = None) -> dict[str, dict | str]:
+    case_dir = EXPECTED / case
+    expected = sorted(p.stem for p in case_dir.glob("O*.csv")) if case_dir.exists() else []
+    out: dict[str, dict | str] = {}
+    for obj in objects or expected:
+        exp = case_dir / f"{obj}.csv"
+        if not exp.exists():
+            out[obj] = "NO_EXPECTED_ROWS — this case expects no curated output for the object"
+            continue
+        cand = candidates / f"{obj}.csv" if candidates else None
+        out[obj] = compare(exp, cand, KEYS.get(obj, ["id"])) if cand and cand.exists() else NOT_RUN
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--scenario", required=True)
-    ap.add_argument("--object", required=True, choices=["O01", "O02"])
-    ap.add_argument("--actual", required=True, type=Path)
-    ap.add_argument("--key", nargs="*")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--case", required=True, help="case name, for example flagship or n06_line_rule_violation")
+    ap.add_argument("--candidates", type=Path, help="folder with <object_id>.csv candidate exports")
+    ap.add_argument("--object", action="append", help="limit to one object; repeatable")
     a = ap.parse_args(argv)
-    expected = HERE / "expected_outcomes" / a.scenario / f"{a.object}.csv"
-    if not expected.exists():
-        print(f"no expected outcome for {a.scenario}/{a.object}", file=sys.stderr)
+    cases = json.loads((EXPECTED / "case_outcomes.json").read_text())
+    if a.case not in cases:
+        print(f"unknown case {a.case}", file=sys.stderr)
         return 2
-    key = a.key or KEYS.get((a.scenario, a.object)) or KEYS[("*", a.object)]
-    res = compare(expected, a.actual, key)
-    print(json.dumps(res, indent=2))
-    return 0 if res["equal"] else 1
+    results = evaluate(a.case, a.candidates, a.object)
+    compared = 0
+    differ = False
+    for obj, res in results.items():
+        if isinstance(res, str):
+            print(f"{obj}: {res}")
+            continue
+        compared += 1
+        differ |= not res["equal"]
+        print(f"{obj}: {'PASS' if res['equal'] else 'DIFFERENT'}")
+        print(json.dumps(res, indent=2))
+    if not compared:
+        return 3
+    return 1 if differ else 0
 
 
 if __name__ == "__main__":

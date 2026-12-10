@@ -1,0 +1,11 @@
+visit_id,member_ref,visit_type,admit_dt,discharge_dt,site,notes,record_status
+V-2001,M-101,IP,2026-04-01,2026-04-04,SITE-N,"Observation, 3 nights",ACTIVE
+V-2002,M-102,OP,2026-04-02,,SITE-S,Routine,ACTIVE
+V-2003, M-103,TH,2026-04-03,,SITE-V,"Video call, ""audio only""",ACTIVE
+V-2004,M-104,ER,2026-04-04,,SITE-N,Deleted member,ACTIVE
+V-2005,M-105,ZZ,2026-04-05,,SITE-S,Type not in lookup,ACTIVE
+V-2006,M-106,IP,2026-04-06,,SITE-N,Still admitted,ACTIVE
+V-2007,M-107,er,2026-04-07,,SITE-S,Lowercase type,ACTIVE
+V-2008,M-101,OP,2026-04-08,,SITE-N,Cancelled visit,DELETED
+V-2009,M-199,OP,2026-04-09,,SITE-S,Unknown member,ACTIVE
+V-2010-R,M-105,IP,2026-04-10,2026-04-10,SITE-N,"Same-day, re-registered",ACTIVE
