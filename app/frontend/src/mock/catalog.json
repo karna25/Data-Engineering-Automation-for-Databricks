@@ -1,0 +1,6049 @@
+{
+ "_about": "Generated from _FIXTURES by scripts/build_ui_mock_catalog.py. Sample data for the mock UI only.",
+ "bundles": {
+  "flagship": {
+   "title": "Flagship: clinic encounters and claims",
+   "workbook": {
+    "name": "domd.xlsx",
+    "size": 16745
+   },
+   "files": [
+    {
+     "name": "claim_lines.csv",
+     "size": 1263
+    },
+    {
+     "name": "claims.csv",
+     "size": 882
+    },
+    {
+     "name": "encounters.csv",
+     "size": 1358
+    },
+    {
+     "name": "patients.csv",
+     "size": 554
+    }
+   ],
+   "intake": {
+    "workbook": "domd.xlsx",
+    "workbook_sha256": "72eea921d0c84feed11a9ea98a416132287f2cc07bd0c811bafa2453c4a79424",
+    "sheets": [
+     "Read_Me",
+     "Objects",
+     "Sources",
+     "Source_Fields",
+     "Mappings",
+     "Joins",
+     "Rules",
+     "QA_Scenarios",
+     "Lineage"
+    ],
+    "n_objects": 2,
+    "scope": "in_scope",
+    "objects": [
+     {
+      "object_id": "O01",
+      "name": "Curated Encounter",
+      "target_table": "curated_encounter",
+      "grain": "one row per encounter_id",
+      "mapping_rows": 12,
+      "mapped_sources": [
+       "encounters",
+       "patients"
+      ]
+     },
+     {
+      "object_id": "O02",
+      "name": "Curated Claim Reconciliation",
+      "target_table": "curated_claim_reconciliation",
+      "grain": "one row per claim_id",
+      "mapping_rows": 13,
+      "mapped_sources": [
+       "claims",
+       "claim_lines"
+      ]
+     }
+    ],
+    "sources": [
+     {
+      "source_id": "S04",
+      "file_name": "claim_lines.csv",
+      "declared": true,
+      "uploaded": true,
+      "sha256": "4edc23d6c6124d4501f1dc7bdf3fa997fc931060e22edf8f3e78d2cc7ea91981",
+      "rows": 23,
+      "columns": [
+       "claim_id",
+       "line_number",
+       "procedure_code",
+       "quantity",
+       "unit_price",
+       "billed_amount",
+       "paid_amount",
+       "is_void",
+       "line_note"
+      ]
+     },
+     {
+      "source_id": "S03",
+      "file_name": "claims.csv",
+      "declared": true,
+      "uploaded": true,
+      "sha256": "f9f21c7e4c889d08d93831e18f7116bcf5dc09dee8e1eebe097130f278636755",
+      "rows": 15,
+      "columns": [
+       "claim_id",
+       "encounter_id",
+       "payer_code",
+       "claim_date",
+       "claim_status",
+       "billed_total_reported",
+       "currency_code"
+      ]
+     },
+     {
+      "source_id": "S02",
+      "file_name": "encounters.csv",
+      "declared": true,
+      "uploaded": true,
+      "sha256": "0eecf811b6fe738c80dd8a629edfbed19256c525e672ca66ace62ddf1c87dd50",
+      "rows": 20,
+      "columns": [
+       "encounter_id",
+       "patient_id",
+       "facility_code",
+       "encounter_date",
+       "discharge_date",
+       "encounter_type_code",
+       "chief_complaint",
+       "is_deleted"
+      ]
+     },
+     {
+      "source_id": "S01",
+      "file_name": "patients.csv",
+      "declared": true,
+      "uploaded": true,
+      "sha256": "7f4a6aabbe5c84d0a4e557e898eb8ee13f2d8955e870867b8b45932ed6275469",
+      "rows": 12,
+      "columns": [
+       "patient_id",
+       "first_name",
+       "last_name",
+       "birth_date",
+       "sex_code",
+       "postal_code",
+       "is_deleted"
+      ]
+     }
+    ],
+    "findings": [],
+    "mapping_layout": "single_header"
+   },
+   "contracts": {
+    "O01": {
+     "object_id": "O01",
+     "workbook_sha256": "72eea921d0c84feed11a9ea98a416132287f2cc07bd0c811bafa2453c4a79424",
+     "object": {
+      "sheet": "Objects",
+      "row": 2,
+      "values": {
+       "Object ID": "O01",
+       "Object Name": "Curated Encounter",
+       "Target Table": "curated_encounter",
+       "Grain": "one row per encounter_id",
+       "Business Key": "encounter_id",
+       "Write Strategy": "merge on encounter_id",
+       "Source IDs": "S01, S02"
+      }
+     },
+     "object_rows": [
+      {
+       "sheet": "Mappings",
+       "header": [
+        "Object ID",
+        "Target Field",
+        "Data Type",
+        "Length",
+        "Required (Y/N)",
+        "Unique (Y/N)",
+        "Source Table",
+        "Source Field",
+        "Transformation",
+        "Join / Filter Condition",
+        "Rule ID"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "encounter_id",
+          "Data Type": "string",
+          "Length": "12",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "Y",
+          "Source Table": "encounters",
+          "Source Field": "encounter_id",
+          "Transformation": "Trim surrounding spaces",
+          "Join / Filter Condition": "encounters.is_deleted <> 'Y'",
+          "Rule ID": "O01-R01"
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "encounter_key",
+          "Data Type": "string",
+          "Length": "20",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "Y",
+          "Source Table": "encounters",
+          "Source Field": "facility_code; encounter_id",
+          "Transformation": "facility_code + ':' + encounter_id (both trimmed)",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R02"
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "patient_id",
+          "Data Type": "string",
+          "Length": "5",
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Source Table": "encounters",
+          "Source Field": "patient_id",
+          "Transformation": "Trim surrounding spaces; null when blank",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R03"
+         }
+        },
+        {
+         "row": 5,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "patient_full_name",
+          "Data Type": "string",
+          "Length": "80",
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Source Table": "patients",
+          "Source Field": "last_name; first_name",
+          "Transformation": "last_name + ', ' + first_name from the matched patient",
+          "Join / Filter Condition": "trim(encounters.patient_id) = patients.patient_id and patients.is_deleted <> 'Y'",
+          "Rule ID": "O01-R04"
+         }
+        },
+        {
+         "row": 6,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "patient_age_years",
+          "Data Type": "integer",
+          "Length": null,
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Source Table": "patients",
+          "Source Field": "birth_date",
+          "Transformation": "Whole years from birth_date to encounter_date",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R05"
+         }
+        },
+        {
+         "row": 7,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "encounter_date",
+          "Data Type": "date",
+          "Length": null,
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "encounters",
+          "Source Field": "encounter_date",
+          "Transformation": "Cast yyyy-MM-dd to date",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R01"
+         }
+        },
+        {
+         "row": 8,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "encounter_type_code",
+          "Data Type": "string",
+          "Length": "3",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "encounters",
+          "Source Field": "encounter_type_code",
+          "Transformation": "Upper-case and trim; codes other than IP, OP, ER become UNK",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R06"
+         }
+        },
+        {
+         "row": 9,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "is_inpatient",
+          "Data Type": "string",
+          "Length": "1",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "encounters",
+          "Source Field": "encounter_type_code",
+          "Transformation": "Y when the normalized type code is IP, else N",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R06"
+         }
+        },
+        {
+         "row": 10,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "length_of_stay_days",
+          "Data Type": "integer",
+          "Length": null,
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Source Table": "encounters",
+          "Source Field": "encounter_date; discharge_date",
+          "Transformation": "Days from encounter_date to discharge_date for IP encounters with a discharge date",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R07"
+         }
+        },
+        {
+         "row": 11,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "patient_match_flag",
+          "Data Type": "string",
+          "Length": "1",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "patients",
+          "Source Field": "patient_id",
+          "Transformation": "Y when a non-deleted patient matched, else N",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R04"
+         }
+        },
+        {
+         "row": 12,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "chief_complaint",
+          "Data Type": "string",
+          "Length": "200",
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Source Table": "encounters",
+          "Source Field": "chief_complaint",
+          "Transformation": "Copy unchanged",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R08"
+         }
+        },
+        {
+         "row": 13,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "source_system",
+          "Data Type": "string",
+          "Length": "10",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "N/A",
+          "Source Field": "N/A",
+          "Transformation": "Constant 'SYNTH_EHR'",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R09"
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Joins",
+       "header": [
+        "Object ID",
+        "Left Table",
+        "Right Table",
+        "Join Type",
+        "Condition",
+        "Expected Cardinality",
+        "Filters"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Object ID": "O01",
+          "Left Table": "encounters",
+          "Right Table": "patients",
+          "Join Type": "left",
+          "Condition": "trim(encounters.patient_id) = patients.patient_id",
+          "Expected Cardinality": "many-to-one",
+          "Filters": "encounters.is_deleted <> 'Y'; patients.is_deleted <> 'Y' (applied to the patient side before joining)"
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Rules",
+       "header": [
+        "Rule ID",
+        "Object ID",
+        "Checked At (source/target)",
+        "Rule"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Rule ID": "O01-R01",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "One row per encounter_id. Exclude encounters with is_deleted = 'Y'. encounter_id is trimmed, unique and never null."
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Rule ID": "O01-R02",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "encounter_key is the trimmed facility_code, a colon, and the trimmed encounter_id, for example FAC01:ENC-0001."
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Rule ID": "O01-R03",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "patient_id is encounters.patient_id with surrounding spaces removed. A blank value becomes null."
+         }
+        },
+        {
+         "row": 5,
+         "values": {
+          "Rule ID": "O01-R04",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "Match the trimmed patient_id to patients that are not soft-deleted. When matched, patient_full_name is 'last_name, first_name' and patient_match_flag is Y. When not matched (unknown, blank or deleted patient), the patient fields are null and patient_match_flag is N. The encounter is kept either way."
+         }
+        },
+        {
+         "row": 6,
+         "values": {
+          "Rule ID": "O01-R05",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "patient_age_years is the number of whole years from birth_date to encounter_date: the year difference, minus one if the encounter's month and day come before the birth month and day. A 29 February birthday counts as reached only on 29 February. Null when no patient matched."
+         }
+        },
+        {
+         "row": 7,
+         "values": {
+          "Rule ID": "O01-R06",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "encounter_type_code is upper-cased and trimmed. Valid codes are IP, OP and ER; any other value becomes UNK. is_inpatient is Y only for IP."
+         }
+        },
+        {
+         "row": 8,
+         "values": {
+          "Rule ID": "O01-R07",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "length_of_stay_days is discharge_date minus encounter_date in days, only when the normalized type is IP and discharge_date is present. Same-day discharge is 0. Otherwise null."
+         }
+        },
+        {
+         "row": 9,
+         "values": {
+          "Rule ID": "O01-R08",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "chief_complaint is copied exactly as received, including commas, quotes and units."
+         }
+        },
+        {
+         "row": 10,
+         "values": {
+          "Rule ID": "O01-R09",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "source_system is always 'SYNTH_EHR'."
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "QA_Scenarios",
+       "header": [
+        "Scenario ID",
+        "Object ID",
+        "Rule IDs",
+        "What to check"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Scenario ID": "QS-01",
+          "Object ID": "O01",
+          "Rule IDs": "O01-R01",
+          "What to check": "Exactly one curated row per non-deleted encounter; no null or duplicate encounter_id."
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Scenario ID": "QS-02",
+          "Object ID": "O01",
+          "Rule IDs": "O01-R03, O01-R04",
+          "What to check": "Encounters whose patient_id has surrounding spaces still match their patient."
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Scenario ID": "QS-03",
+          "Object ID": "O01",
+          "Rule IDs": "O01-R04",
+          "What to check": "Encounters for unknown, blank or soft-deleted patients are kept with null patient fields and flag N."
+         }
+        },
+        {
+         "row": 5,
+         "values": {
+          "Scenario ID": "QS-04",
+          "Object ID": "O01",
+          "Rule IDs": "O01-R05",
+          "What to check": "Ages around birthdays, including a 29 February birthday, follow the whole-year rule."
+         }
+        },
+        {
+         "row": 6,
+         "values": {
+          "Scenario ID": "QS-05",
+          "Object ID": "O01",
+          "Rule IDs": "O01-R06, O01-R07",
+          "What to check": "Type codes are normalized; length of stay only for discharged inpatient encounters."
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Lineage",
+       "header": [
+        "Object ID",
+        "Target Field",
+        "Source Chain"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "patient_full_name",
+          "Source Chain": "patients.last_name, patients.first_name via trim(encounters.patient_id)"
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "patient_age_years",
+          "Source Chain": "patients.birth_date and encounters.encounter_date"
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "encounter_key",
+          "Source Chain": "encounters.facility_code and encounters.encounter_id"
+         }
+        }
+       ]
+      }
+     ],
+     "source_rows": [
+      {
+       "sheet": "Sources",
+       "header": [
+        "Source ID",
+        "File Name",
+        "Bronze Table",
+        "Description",
+        "Row Grain",
+        "Source Key"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Source ID": "S01",
+          "File Name": "patients.csv",
+          "Bronze Table": "patients",
+          "Description": "Fictional patient register",
+          "Row Grain": "one row per patient",
+          "Source Key": "patient_id"
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Source ID": "S02",
+          "File Name": "encounters.csv",
+          "Bronze Table": "encounters",
+          "Description": "Fictional clinic visits",
+          "Row Grain": "one row per encounter",
+          "Source Key": "encounter_id"
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Source_Fields",
+       "header": [
+        "Table",
+        "Column",
+        "Bronze Type",
+        "Description"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Table": "patients",
+          "Column": "patient_id",
+          "Bronze Type": "string",
+          "Description": "Patient identifier, 'P' plus four digits with leading zeros"
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Table": "patients",
+          "Column": "first_name",
+          "Bronze Type": "string",
+          "Description": "Given name; may contain quotes"
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Table": "patients",
+          "Column": "last_name",
+          "Bronze Type": "string",
+          "Description": "Family name; may contain apostrophes or commas"
+         }
+        },
+        {
+         "row": 5,
+         "values": {
+          "Table": "patients",
+          "Column": "birth_date",
+          "Bronze Type": "string",
+          "Description": "Date of birth, yyyy-MM-dd"
+         }
+        },
+        {
+         "row": 6,
+         "values": {
+          "Table": "patients",
+          "Column": "sex_code",
+          "Bronze Type": "string",
+          "Description": "F, M or X"
+         }
+        },
+        {
+         "row": 7,
+         "values": {
+          "Table": "patients",
+          "Column": "postal_code",
+          "Bronze Type": "string",
+          "Description": "Five-character postal code; keep leading zeros"
+         }
+        },
+        {
+         "row": 8,
+         "values": {
+          "Table": "patients",
+          "Column": "is_deleted",
+          "Bronze Type": "string",
+          "Description": "Y when the record is soft-deleted"
+         }
+        },
+        {
+         "row": 9,
+         "values": {
+          "Table": "encounters",
+          "Column": "encounter_id",
+          "Bronze Type": "string",
+          "Description": "Encounter identifier; may carry a hyphenated suffix"
+         }
+        },
+        {
+         "row": 10,
+         "values": {
+          "Table": "encounters",
+          "Column": "patient_id",
+          "Bronze Type": "string",
+          "Description": "Patient identifier; may carry surrounding spaces or be blank"
+         }
+        },
+        {
+         "row": 11,
+         "values": {
+          "Table": "encounters",
+          "Column": "facility_code",
+          "Bronze Type": "string",
+          "Description": "Facility code"
+         }
+        },
+        {
+         "row": 12,
+         "values": {
+          "Table": "encounters",
+          "Column": "encounter_date",
+          "Bronze Type": "string",
+          "Description": "Encounter start date, yyyy-MM-dd"
+         }
+        },
+        {
+         "row": 13,
+         "values": {
+          "Table": "encounters",
+          "Column": "discharge_date",
+          "Bronze Type": "string",
+          "Description": "Discharge date, yyyy-MM-dd; blank when not discharged"
+         }
+        },
+        {
+         "row": 14,
+         "values": {
+          "Table": "encounters",
+          "Column": "encounter_type_code",
+          "Bronze Type": "string",
+          "Description": "Visit type code; case is not controlled"
+         }
+        },
+        {
+         "row": 15,
+         "values": {
+          "Table": "encounters",
+          "Column": "chief_complaint",
+          "Bronze Type": "string",
+          "Description": "Free text; may contain commas, quotes and units"
+         }
+        },
+        {
+         "row": 16,
+         "values": {
+          "Table": "encounters",
+          "Column": "is_deleted",
+          "Bronze Type": "string",
+          "Description": "Y when the record is soft-deleted"
+         }
+        }
+       ]
+      }
+     ],
+     "tables": [
+      "encounters",
+      "patients"
+     ],
+     "clarifications": []
+    },
+    "O02": {
+     "object_id": "O02",
+     "workbook_sha256": "72eea921d0c84feed11a9ea98a416132287f2cc07bd0c811bafa2453c4a79424",
+     "object": {
+      "sheet": "Objects",
+      "row": 3,
+      "values": {
+       "Object ID": "O02",
+       "Object Name": "Curated Claim Reconciliation",
+       "Target Table": "curated_claim_reconciliation",
+       "Grain": "one row per claim_id",
+       "Business Key": "claim_id",
+       "Write Strategy": "merge on claim_id",
+       "Source IDs": "S03, S04"
+      }
+     },
+     "object_rows": [
+      {
+       "sheet": "Mappings",
+       "header": [
+        "Object ID",
+        "Target Field",
+        "Data Type",
+        "Length",
+        "Required (Y/N)",
+        "Unique (Y/N)",
+        "Source Table",
+        "Source Field",
+        "Transformation",
+        "Join / Filter Condition",
+        "Rule ID"
+       ],
+       "rows": [
+        {
+         "row": 14,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "claim_id",
+          "Data Type": "string",
+          "Length": "12",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "Y",
+          "Source Table": "claims",
+          "Source Field": "claim_id",
+          "Transformation": "Trim surrounding spaces",
+          "Join / Filter Condition": "claims.claim_status <> 'VOID'",
+          "Rule ID": "O02-R01"
+         }
+        },
+        {
+         "row": 15,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "encounter_id",
+          "Data Type": "string",
+          "Length": "12",
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Source Table": "claims",
+          "Source Field": "encounter_id",
+          "Transformation": "Trim surrounding spaces",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R01"
+         }
+        },
+        {
+         "row": 16,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "payer_code",
+          "Data Type": "string",
+          "Length": "6",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "claims",
+          "Source Field": "payer_code",
+          "Transformation": "Copy unchanged",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R01"
+         }
+        },
+        {
+         "row": 17,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "claim_status",
+          "Data Type": "string",
+          "Length": "8",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "claims",
+          "Source Field": "claim_status",
+          "Transformation": "Copy unchanged",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R01"
+         }
+        },
+        {
+         "row": 18,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "line_count",
+          "Data Type": "integer",
+          "Length": null,
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "claim_lines",
+          "Source Field": "line_number",
+          "Transformation": "Count of non-void lines for the claim; 0 when none",
+          "Join / Filter Condition": "trim(claim_lines.claim_id) = trim(claims.claim_id) and claim_lines.is_void <> 'Y'",
+          "Rule ID": "O02-R02"
+         }
+        },
+        {
+         "row": 19,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "billed_amount_total",
+          "Data Type": "decimal(12,2)",
+          "Length": null,
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "claim_lines",
+          "Source Field": "billed_amount",
+          "Transformation": "Sum of non-void line billed_amount; 0.00 when none",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R03"
+         }
+        },
+        {
+         "row": 20,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "paid_amount_total",
+          "Data Type": "decimal(12,2)",
+          "Length": null,
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "claim_lines",
+          "Source Field": "paid_amount",
+          "Transformation": "Sum of non-void line paid_amount; 0.00 when none",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R03"
+         }
+        },
+        {
+         "row": 21,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "outstanding_amount",
+          "Data Type": "decimal(12,2)",
+          "Length": null,
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "N/A",
+          "Source Field": "N/A",
+          "Transformation": "billed_amount_total - paid_amount_total",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R04"
+         }
+        },
+        {
+         "row": 22,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "header_billed_total",
+          "Data Type": "decimal(12,2)",
+          "Length": null,
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "claims",
+          "Source Field": "billed_total_reported",
+          "Transformation": "Remove thousands separators, cast to decimal(12,2)",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R05"
+         }
+        },
+        {
+         "row": 23,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "reconciliation_status",
+          "Data Type": "string",
+          "Length": "8",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "N/A",
+          "Source Field": "N/A",
+          "Transformation": "BALANCED when header_billed_total = billed_amount_total, else MISMATCH",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R05"
+         }
+        },
+        {
+         "row": 24,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "exception_line_count",
+          "Data Type": "integer",
+          "Length": null,
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "claim_lines",
+          "Source Field": "quantity; unit_price; billed_amount; paid_amount",
+          "Transformation": "Count of non-void lines that break line rule O02-R06",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R06"
+         }
+        },
+        {
+         "row": 25,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "has_line_exception",
+          "Data Type": "string",
+          "Length": "1",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "N/A",
+          "Source Field": "N/A",
+          "Transformation": "Y when exception_line_count > 0, else N",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R06"
+         }
+        },
+        {
+         "row": 26,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "currency_code",
+          "Data Type": "string",
+          "Length": "3",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "claims",
+          "Source Field": "currency_code",
+          "Transformation": "Copy unchanged",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R01"
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Joins",
+       "header": [
+        "Object ID",
+        "Left Table",
+        "Right Table",
+        "Join Type",
+        "Condition",
+        "Expected Cardinality",
+        "Filters"
+       ],
+       "rows": [
+        {
+         "row": 3,
+         "values": {
+          "Object ID": "O02",
+          "Left Table": "claims",
+          "Right Table": "claim_lines",
+          "Join Type": "left, after aggregating lines to one row per claim",
+          "Condition": "trim(claims.claim_id) = trim(claim_lines.claim_id)",
+          "Expected Cardinality": "one-to-many before aggregation",
+          "Filters": "claims.claim_status <> 'VOID'; claim_lines.is_void <> 'Y'"
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Rules",
+       "header": [
+        "Rule ID",
+        "Object ID",
+        "Checked At (source/target)",
+        "Rule"
+       ],
+       "rows": [
+        {
+         "row": 11,
+         "values": {
+          "Rule ID": "O02-R01",
+          "Object ID": "O02",
+          "Checked At (source/target)": "target",
+          "Rule": "One row per claim_id. Exclude claims with claim_status = 'VOID'. claim_id and encounter_id are trimmed. Claims with a resubmission suffix (for example -A) are separate claims. Claims are kept even if their encounter is not in O01."
+         }
+        },
+        {
+         "row": 12,
+         "values": {
+          "Rule ID": "O02-R02",
+          "Object ID": "O02",
+          "Checked At (source/target)": "source",
+          "Rule": "Match lines to claims on trimmed claim_id. Ignore voided lines (is_void = 'Y') and lines whose claim is void or absent. line_count is the number of remaining lines; a claim with no lines has 0."
+         }
+        },
+        {
+         "row": 13,
+         "values": {
+          "Rule ID": "O02-R03",
+          "Object ID": "O02",
+          "Checked At (source/target)": "source",
+          "Rule": "Aggregate lines to one row per claim before joining to the claim header. billed_amount_total and paid_amount_total are exact decimal sums of the remaining lines, two decimal places; 0.00 when there are none. Never use floating point."
+         }
+        },
+        {
+         "row": 14,
+         "values": {
+          "Rule ID": "O02-R04",
+          "Object ID": "O02",
+          "Checked At (source/target)": "target",
+          "Rule": "outstanding_amount = billed_amount_total - paid_amount_total. It can be negative."
+         }
+        },
+        {
+         "row": 15,
+         "values": {
+          "Rule ID": "O02-R05",
+          "Object ID": "O02",
+          "Checked At (source/target)": "target",
+          "Rule": "header_billed_total is billed_total_reported with thousands separators removed, as decimal(12,2). reconciliation_status is BALANCED when header_billed_total equals billed_amount_total, otherwise MISMATCH."
+         }
+        },
+        {
+         "row": 16,
+         "values": {
+          "Rule ID": "O02-R06",
+          "Object ID": "O02",
+          "Checked At (source/target)": "source",
+          "Rule": "Line rule, checked on each non-void claim line before aggregation: a line is an exception when quantity <= 0, or paid_amount > billed_amount, or billed_amount differs from quantity x unit_price rounded half-up to two decimals. exception_line_count counts such lines per claim; has_line_exception is Y when it is above zero."
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "QA_Scenarios",
+       "header": [
+        "Scenario ID",
+        "Object ID",
+        "Rule IDs",
+        "What to check"
+       ],
+       "rows": [
+        {
+         "row": 7,
+         "values": {
+          "Scenario ID": "QS-06",
+          "Object ID": "O02",
+          "Rule IDs": "O02-R01",
+          "What to check": "Exactly one row per non-void claim, including claims with no lines and resubmitted claims."
+         }
+        },
+        {
+         "row": 8,
+         "values": {
+          "Scenario ID": "QS-07",
+          "Object ID": "O02",
+          "Rule IDs": "O02-R02, O02-R03",
+          "What to check": "Totals equal the exact sum of non-void lines; voided lines and lines without a claim header are ignored."
+         }
+        },
+        {
+         "row": 9,
+         "values": {
+          "Scenario ID": "QS-08",
+          "Object ID": "O02",
+          "Rule IDs": "O02-R05",
+          "What to check": "Header totals with thousands separators are parsed; mismatching headers are flagged, not corrected."
+         }
+        },
+        {
+         "row": 10,
+         "values": {
+          "Scenario ID": "QS-09",
+          "Object ID": "O02",
+          "Rule IDs": "O02-R06",
+          "What to check": "Line exceptions are found on the lines themselves, including inside claims whose totals balance."
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Lineage",
+       "header": [
+        "Object ID",
+        "Target Field",
+        "Source Chain"
+       ],
+       "rows": [
+        {
+         "row": 5,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "billed_amount_total",
+          "Source Chain": "sum(claim_lines.billed_amount) over non-void lines"
+         }
+        },
+        {
+         "row": 6,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "paid_amount_total",
+          "Source Chain": "sum(claim_lines.paid_amount) over non-void lines"
+         }
+        },
+        {
+         "row": 7,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "reconciliation_status",
+          "Source Chain": "claims.billed_total_reported compared with billed_amount_total"
+         }
+        },
+        {
+         "row": 8,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "has_line_exception",
+          "Source Chain": "claim_lines.quantity, unit_price, billed_amount, paid_amount"
+         }
+        }
+       ]
+      }
+     ],
+     "source_rows": [
+      {
+       "sheet": "Sources",
+       "header": [
+        "Source ID",
+        "File Name",
+        "Bronze Table",
+        "Description",
+        "Row Grain",
+        "Source Key"
+       ],
+       "rows": [
+        {
+         "row": 4,
+         "values": {
+          "Source ID": "S03",
+          "File Name": "claims.csv",
+          "Bronze Table": "claims",
+          "Description": "Fictional claim headers",
+          "Row Grain": "one row per claim",
+          "Source Key": "claim_id"
+         }
+        },
+        {
+         "row": 5,
+         "values": {
+          "Source ID": "S04",
+          "File Name": "claim_lines.csv",
+          "Bronze Table": "claim_lines",
+          "Description": "Fictional claim service lines",
+          "Row Grain": "one row per claim line",
+          "Source Key": "claim_id + line_number"
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Source_Fields",
+       "header": [
+        "Table",
+        "Column",
+        "Bronze Type",
+        "Description"
+       ],
+       "rows": [
+        {
+         "row": 17,
+         "values": {
+          "Table": "claims",
+          "Column": "claim_id",
+          "Bronze Type": "string",
+          "Description": "Claim identifier; may carry surrounding spaces or a resubmission suffix"
+         }
+        },
+        {
+         "row": 18,
+         "values": {
+          "Table": "claims",
+          "Column": "encounter_id",
+          "Bronze Type": "string",
+          "Description": "Encounter the claim bills for"
+         }
+        },
+        {
+         "row": 19,
+         "values": {
+          "Table": "claims",
+          "Column": "payer_code",
+          "Bronze Type": "string",
+          "Description": "Payer code"
+         }
+        },
+        {
+         "row": 20,
+         "values": {
+          "Table": "claims",
+          "Column": "claim_date",
+          "Bronze Type": "string",
+          "Description": "Claim date, yyyy-MM-dd"
+         }
+        },
+        {
+         "row": 21,
+         "values": {
+          "Table": "claims",
+          "Column": "claim_status",
+          "Bronze Type": "string",
+          "Description": "PAID, PARTIAL, DENIED, PENDING or VOID"
+         }
+        },
+        {
+         "row": 22,
+         "values": {
+          "Table": "claims",
+          "Column": "billed_total_reported",
+          "Bronze Type": "string",
+          "Description": "Header billed total as sent by the payer system; may contain thousands separators"
+         }
+        },
+        {
+         "row": 23,
+         "values": {
+          "Table": "claims",
+          "Column": "currency_code",
+          "Bronze Type": "string",
+          "Description": "Always USD in this extract"
+         }
+        },
+        {
+         "row": 24,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "claim_id",
+          "Bronze Type": "string",
+          "Description": "Claim identifier; may carry surrounding spaces"
+         }
+        },
+        {
+         "row": 25,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "line_number",
+          "Bronze Type": "string",
+          "Description": "Line sequence within the claim"
+         }
+        },
+        {
+         "row": 26,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "procedure_code",
+          "Bronze Type": "string",
+          "Description": "Fictional procedure code"
+         }
+        },
+        {
+         "row": 27,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "quantity",
+          "Bronze Type": "string",
+          "Description": "Units billed, whole number"
+         }
+        },
+        {
+         "row": 28,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "unit_price",
+          "Bronze Type": "string",
+          "Description": "Price per unit; up to three decimal places"
+         }
+        },
+        {
+         "row": 29,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "billed_amount",
+          "Bronze Type": "string",
+          "Description": "Line billed amount, two decimal places"
+         }
+        },
+        {
+         "row": 30,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "paid_amount",
+          "Bronze Type": "string",
+          "Description": "Line paid amount, two decimal places"
+         }
+        },
+        {
+         "row": 31,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "is_void",
+          "Bronze Type": "string",
+          "Description": "Y when the line is voided"
+         }
+        },
+        {
+         "row": 32,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "line_note",
+          "Bronze Type": "string",
+          "Description": "Free text; may contain commas and quotes"
+         }
+        }
+       ]
+      }
+     ],
+     "tables": [
+      "claim_lines",
+      "claims"
+     ],
+     "clarifications": []
+    }
+   }
+  },
+  "alternate": {
+   "title": "Alternate: grouped-header workbook with a lookup sheet",
+   "workbook": {
+    "name": "domd.xlsx",
+    "size": 12335
+   },
+   "files": [
+    {
+     "name": "claim_details.csv",
+     "size": 445
+    },
+    {
+     "name": "claim_headers.csv",
+     "size": 327
+    },
+    {
+     "name": "members.csv",
+     "size": 328
+    },
+    {
+     "name": "visit_types.csv",
+     "size": 77
+    },
+    {
+     "name": "visits.csv",
+     "size": 704
+    }
+   ],
+   "intake": {
+    "workbook": "domd.xlsx",
+    "workbook_sha256": "6ad92496777be0114f9cf88dcb1ff34697792aee5b54d1037cb333473f7b75a7",
+    "sheets": [
+     "Object Register",
+     "Source Register",
+     "O01 Mapping",
+     "O02 Mapping",
+     "Lookups",
+     "Business Rules",
+     "QA Scenarios"
+    ],
+    "n_objects": 2,
+    "scope": "in_scope",
+    "objects": [
+     {
+      "object_id": "O01",
+      "name": "Curated Encounter",
+      "target_table": "curated_encounter",
+      "grain": "one row per visit (encounter_id)",
+      "mapping_rows": 8,
+      "mapped_sources": [
+       "visits",
+       "members",
+       "visit_types"
+      ]
+     },
+     {
+      "object_id": "O02",
+      "name": "Curated Claim Reconciliation",
+      "target_table": "curated_claim_reconciliation",
+      "grain": "one row per claim (claim_id)",
+      "mapping_rows": 8,
+      "mapped_sources": [
+       "claim_headers",
+       "claim_details"
+      ]
+     }
+    ],
+    "sources": [
+     {
+      "source_id": "A5",
+      "file_name": "claim_details.csv",
+      "declared": true,
+      "uploaded": true,
+      "sha256": "d3b19f7675b4e6d3d95e45bd083ea567bd8e25417d40c46db4fa6cc90d1039ed",
+      "rows": 10,
+      "columns": [
+       "claim_no",
+       "seq",
+       "service_code",
+       "units",
+       "rate",
+       "charge",
+       "payment",
+       "void_ind"
+      ]
+     },
+     {
+      "source_id": "A4",
+      "file_name": "claim_headers.csv",
+      "declared": true,
+      "uploaded": true,
+      "sha256": "ef6f3f1400934ae951e7900d9d00888fe3d7ee45fa99aef4d1fa3604c6c14ef6",
+      "rows": 8,
+      "columns": [
+       "claim_no",
+       "visit_id",
+       "payer",
+       "status",
+       "total_billed_reported"
+      ]
+     },
+     {
+      "source_id": "A1",
+      "file_name": "members.csv",
+      "declared": true,
+      "uploaded": true,
+      "sha256": "61ec9fa6472a99a59c65d7520fb1ca1431be0862801e536e076239609e637247",
+      "rows": 7,
+      "columns": [
+       "member_id",
+       "given_name",
+       "family_name",
+       "dob",
+       "record_status"
+      ]
+     },
+     {
+      "source_id": "A3",
+      "file_name": "visit_types.csv",
+      "declared": true,
+      "uploaded": true,
+      "sha256": "ea9bd2dfd33d6ae1b353ba2efdaf27b2c4bcbc76e89187d9bc55ff7cbb86d64e",
+      "rows": 4,
+      "columns": [
+       "visit_type",
+       "description"
+      ]
+     },
+     {
+      "source_id": "A2",
+      "file_name": "visits.csv",
+      "declared": true,
+      "uploaded": true,
+      "sha256": "3b77f58bf8d502f6291f84e0b374f1f4f9bbfd12a38c2708646a5316fb74a9c0",
+      "rows": 10,
+      "columns": [
+       "visit_id",
+       "member_ref",
+       "visit_type",
+       "admit_dt",
+       "discharge_dt",
+       "site",
+       "notes",
+       "record_status"
+      ]
+     }
+    ],
+    "findings": [],
+    "mapping_layout": "grouped_two_row"
+   },
+   "contracts": {
+    "O01": {
+     "object_id": "O01",
+     "workbook_sha256": "6ad92496777be0114f9cf88dcb1ff34697792aee5b54d1037cb333473f7b75a7",
+     "object": {
+      "sheet": "Object Register",
+      "row": 2,
+      "values": {
+       "Object ID": "O01",
+       "Object Name": "Curated Encounter",
+       "Target Table": "curated_encounter",
+       "Grain": "one row per visit (encounter_id)",
+       "Business Key": "encounter_id",
+       "Mapping Sheet": "O01 Mapping"
+      }
+     },
+     "object_rows": [
+      {
+       "sheet": "O01 Mapping",
+       "header": [
+        "Target Field",
+        "Data Type",
+        "Required (Y/N)",
+        "Unique (Y/N)",
+        "Bronze Table",
+        "Bronze Column",
+        "Source Table",
+        "Source Field",
+        "Transformation",
+        "Rule ID",
+        "Join / Filter Condition"
+       ],
+       "rows": [
+        {
+         "row": 3,
+         "values": {
+          "Target Field": "encounter_id",
+          "Data Type": "string",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "Y",
+          "Bronze Table": "visits",
+          "Bronze Column": "visit_id",
+          "Source Table": "visits",
+          "Source Field": "visit_id",
+          "Transformation": "Trim surrounding spaces",
+          "Rule ID": "A1-R01",
+          "Join / Filter Condition": "visits.record_status = 'ACTIVE'"
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Target Field": "patient_id",
+          "Data Type": "string",
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Bronze Table": "visits",
+          "Bronze Column": "member_ref",
+          "Source Table": "visits",
+          "Source Field": "member_ref",
+          "Transformation": "Trim; null when blank",
+          "Rule ID": "A1-R02",
+          "Join / Filter Condition": null
+         }
+        },
+        {
+         "row": 5,
+         "values": {
+          "Target Field": "patient_name",
+          "Data Type": "string",
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Bronze Table": "members",
+          "Bronze Column": "family_name",
+          "Source Table": "members",
+          "Source Field": "family_name; given_name",
+          "Transformation": "family_name + ', ' + given_name from the matched member",
+          "Rule ID": "A1-R02",
+          "Join / Filter Condition": "trim(visits.member_ref) = members.member_id and members.record_status = 'ACTIVE'"
+         }
+        },
+        {
+         "row": 6,
+         "values": {
+          "Target Field": "encounter_date",
+          "Data Type": "date",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Bronze Table": "visits",
+          "Bronze Column": "admit_dt",
+          "Source Table": "visits",
+          "Source Field": "admit_dt",
+          "Transformation": "Cast yyyy-MM-dd to date",
+          "Rule ID": "A1-R01",
+          "Join / Filter Condition": null
+         }
+        },
+        {
+         "row": 7,
+         "values": {
+          "Target Field": "encounter_type_desc",
+          "Data Type": "string",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Bronze Table": "visit_types",
+          "Bronze Column": "description",
+          "Source Table": "visit_types",
+          "Source Field": "description",
+          "Transformation": "Look up upper(trim(visit_type)) in the visit type lookup; 'Unknown' when absent",
+          "Rule ID": "A1-R03",
+          "Join / Filter Condition": "upper(trim(visits.visit_type)) = visit_types.visit_type"
+         }
+        },
+        {
+         "row": 8,
+         "values": {
+          "Target Field": "length_of_stay_days",
+          "Data Type": "integer",
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Bronze Table": "visits",
+          "Bronze Column": "discharge_dt",
+          "Source Table": "visits",
+          "Source Field": "admit_dt; discharge_dt",
+          "Transformation": "Days from admit_dt to discharge_dt when both present",
+          "Rule ID": "A1-R04",
+          "Join / Filter Condition": null
+         }
+        },
+        {
+         "row": 9,
+         "values": {
+          "Target Field": "patient_match_flag",
+          "Data Type": "string",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Bronze Table": "members",
+          "Bronze Column": "member_id",
+          "Source Table": "members",
+          "Source Field": "member_id",
+          "Transformation": "Y when an active member matched, else N",
+          "Rule ID": "A1-R02",
+          "Join / Filter Condition": null
+         }
+        },
+        {
+         "row": 10,
+         "values": {
+          "Target Field": "source_system",
+          "Data Type": "string",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Bronze Table": "N/A",
+          "Bronze Column": "N/A",
+          "Source Table": "N/A",
+          "Source Field": "N/A",
+          "Transformation": "Constant 'SYNTH_PLAN'",
+          "Rule ID": "A1-R05",
+          "Join / Filter Condition": null
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Business Rules",
+       "header": [
+        "Rule ID",
+        "Object ID",
+        "Checked At",
+        "Rule"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Rule ID": "A1-R01",
+          "Object ID": "O01",
+          "Checked At": "target",
+          "Rule": "One row per visit_id. Exclude visits whose record_status is DELETED."
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Rule ID": "A1-R02",
+          "Object ID": "O01",
+          "Checked At": "target",
+          "Rule": "Match the trimmed member_ref to ACTIVE members. Matched: patient_name is 'family_name, given_name' and patient_match_flag is Y. Not matched: patient fields null, flag N; the visit is kept."
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Rule ID": "A1-R03",
+          "Object ID": "O01",
+          "Checked At": "target",
+          "Rule": "encounter_type_desc comes from the visit type lookup (the Lookups sheet and visit_types.csv hold the same values), matching upper(trim(visit_type)); 'Unknown' when the code is not in the lookup."
+         }
+        },
+        {
+         "row": 5,
+         "values": {
+          "Rule ID": "A1-R04",
+          "Object ID": "O01",
+          "Checked At": "target",
+          "Rule": "length_of_stay_days is discharge_dt minus admit_dt in days when both are present (same day is 0); otherwise null."
+         }
+        },
+        {
+         "row": 6,
+         "values": {
+          "Rule ID": "A1-R05",
+          "Object ID": "O01",
+          "Checked At": "target",
+          "Rule": "source_system is always 'SYNTH_PLAN'."
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "QA Scenarios",
+       "header": [
+        "Scenario ID",
+        "Object ID",
+        "Rule IDs",
+        "What to check"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Scenario ID": "AQ-01",
+          "Object ID": "O01",
+          "Rule IDs": "A1-R01",
+          "What to check": "One row per active visit, including suffixed visit IDs."
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Scenario ID": "AQ-02",
+          "Object ID": "O01",
+          "Rule IDs": "A1-R03",
+          "What to check": "Lookup descriptions, including lower-case codes and codes missing from the lookup."
+         }
+        }
+       ]
+      }
+     ],
+     "source_rows": [
+      {
+       "sheet": "Source Register",
+       "header": [
+        "Source ID",
+        "File Name",
+        "Bronze Table",
+        "Description"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Source ID": "A1",
+          "File Name": "members.csv",
+          "Bronze Table": "members",
+          "Description": "Fictional plan members"
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Source ID": "A2",
+          "File Name": "visits.csv",
+          "Bronze Table": "visits",
+          "Description": "Fictional visits"
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Source ID": "A3",
+          "File Name": "visit_types.csv",
+          "Bronze Table": "visit_types",
+          "Description": "Visit type lookup (mirrors the Lookups sheet)"
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Lookups",
+       "header": [
+        "Lookup Name",
+        "Code",
+        "Description"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Lookup Name": "visit_type",
+          "Code": "IP",
+          "Description": "Inpatient"
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Lookup Name": "visit_type",
+          "Code": "OP",
+          "Description": "Outpatient"
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Lookup Name": "visit_type",
+          "Code": "ER",
+          "Description": "Emergency"
+         }
+        },
+        {
+         "row": 5,
+         "values": {
+          "Lookup Name": "visit_type",
+          "Code": "TH",
+          "Description": "Telehealth"
+         }
+        }
+       ]
+      }
+     ],
+     "tables": [
+      "members",
+      "visit_types",
+      "visits"
+     ],
+     "clarifications": []
+    },
+    "O02": {
+     "object_id": "O02",
+     "workbook_sha256": "6ad92496777be0114f9cf88dcb1ff34697792aee5b54d1037cb333473f7b75a7",
+     "object": {
+      "sheet": "Object Register",
+      "row": 3,
+      "values": {
+       "Object ID": "O02",
+       "Object Name": "Curated Claim Reconciliation",
+       "Target Table": "curated_claim_reconciliation",
+       "Grain": "one row per claim (claim_id)",
+       "Business Key": "claim_id",
+       "Mapping Sheet": "O02 Mapping"
+      }
+     },
+     "object_rows": [
+      {
+       "sheet": "O02 Mapping",
+       "header": [
+        "Target Field",
+        "Data Type",
+        "Required (Y/N)",
+        "Unique (Y/N)",
+        "Bronze Table",
+        "Bronze Column",
+        "Source Table",
+        "Source Field",
+        "Transformation",
+        "Rule ID",
+        "Join / Filter Condition"
+       ],
+       "rows": [
+        {
+         "row": 3,
+         "values": {
+          "Target Field": "claim_id",
+          "Data Type": "string",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "Y",
+          "Bronze Table": "claim_headers",
+          "Bronze Column": "claim_no",
+          "Source Table": "claim_headers",
+          "Source Field": "claim_no",
+          "Transformation": "Trim surrounding spaces",
+          "Rule ID": "A2-R01",
+          "Join / Filter Condition": "claim_headers.status <> 'VOID'"
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Target Field": "encounter_id",
+          "Data Type": "string",
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Bronze Table": "claim_headers",
+          "Bronze Column": "visit_id",
+          "Source Table": "claim_headers",
+          "Source Field": "visit_id",
+          "Transformation": "Trim surrounding spaces",
+          "Rule ID": "A2-R01",
+          "Join / Filter Condition": null
+         }
+        },
+        {
+         "row": 5,
+         "values": {
+          "Target Field": "line_count",
+          "Data Type": "integer",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Bronze Table": "claim_details",
+          "Bronze Column": "seq",
+          "Source Table": "claim_details",
+          "Source Field": "seq",
+          "Transformation": "Count of non-void lines; 0 when none",
+          "Rule ID": "A2-R02",
+          "Join / Filter Condition": "trim(claim_details.claim_no) = trim(claim_headers.claim_no) and claim_details.void_ind <> 'Y'"
+         }
+        },
+        {
+         "row": 6,
+         "values": {
+          "Target Field": "billed_amount_total",
+          "Data Type": "decimal(12,2)",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Bronze Table": "claim_details",
+          "Bronze Column": "charge",
+          "Source Table": "claim_details",
+          "Source Field": "charge",
+          "Transformation": "Sum of non-void charge; 0.00 when none",
+          "Rule ID": "A2-R02",
+          "Join / Filter Condition": null
+         }
+        },
+        {
+         "row": 7,
+         "values": {
+          "Target Field": "paid_amount_total",
+          "Data Type": "decimal(12,2)",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Bronze Table": "claim_details",
+          "Bronze Column": "payment",
+          "Source Table": "claim_details",
+          "Source Field": "payment",
+          "Transformation": "Sum of non-void payment; 0.00 when none",
+          "Rule ID": "A2-R02",
+          "Join / Filter Condition": null
+         }
+        },
+        {
+         "row": 8,
+         "values": {
+          "Target Field": "outstanding_amount",
+          "Data Type": "decimal(12,2)",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Bronze Table": "N/A",
+          "Bronze Column": "N/A",
+          "Source Table": "N/A",
+          "Source Field": "N/A",
+          "Transformation": "billed_amount_total - paid_amount_total",
+          "Rule ID": "A2-R03",
+          "Join / Filter Condition": null
+         }
+        },
+        {
+         "row": 9,
+         "values": {
+          "Target Field": "reconciliation_status",
+          "Data Type": "string",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Bronze Table": "claim_headers",
+          "Bronze Column": "total_billed_reported",
+          "Source Table": "claim_headers",
+          "Source Field": "total_billed_reported",
+          "Transformation": "BALANCED when the header total (thousands separators removed) equals billed_amount_total, else MISMATCH",
+          "Rule ID": "A2-R03",
+          "Join / Filter Condition": null
+         }
+        },
+        {
+         "row": 10,
+         "values": {
+          "Target Field": "has_line_exception",
+          "Data Type": "string",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Bronze Table": "claim_details",
+          "Bronze Column": "units",
+          "Source Table": "claim_details",
+          "Source Field": "units; rate; charge; payment",
+          "Transformation": "Y when any non-void line breaks rule A2-R04",
+          "Rule ID": "A2-R04",
+          "Join / Filter Condition": null
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Business Rules",
+       "header": [
+        "Rule ID",
+        "Object ID",
+        "Checked At",
+        "Rule"
+       ],
+       "rows": [
+        {
+         "row": 7,
+         "values": {
+          "Rule ID": "A2-R01",
+          "Object ID": "O02",
+          "Checked At": "target",
+          "Rule": "One row per claim_no, trimmed. Exclude claims with status VOID."
+         }
+        },
+        {
+         "row": 8,
+         "values": {
+          "Rule ID": "A2-R02",
+          "Object ID": "O02",
+          "Checked At": "source",
+          "Rule": "Aggregate non-void lines (void_ind <> 'Y') to one row per trimmed claim_no before joining. Totals are exact decimal sums, 0.00 when there are no lines."
+         }
+        },
+        {
+         "row": 9,
+         "values": {
+          "Rule ID": "A2-R03",
+          "Object ID": "O02",
+          "Checked At": "target",
+          "Rule": "outstanding_amount = billed_amount_total - paid_amount_total. reconciliation_status compares total_billed_reported (thousands separators removed) with billed_amount_total."
+         }
+        },
+        {
+         "row": 10,
+         "values": {
+          "Rule ID": "A2-R04",
+          "Object ID": "O02",
+          "Checked At": "source",
+          "Rule": "Line rule on each non-void line before aggregation: an exception when units <= 0, or payment > charge, or charge differs from units x rate rounded half-up to two decimals."
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "QA Scenarios",
+       "header": [
+        "Scenario ID",
+        "Object ID",
+        "Rule IDs",
+        "What to check"
+       ],
+       "rows": [
+        {
+         "row": 4,
+         "values": {
+          "Scenario ID": "AQ-03",
+          "Object ID": "O02",
+          "Rule IDs": "A2-R02, A2-R04",
+          "What to check": "Totals from non-void lines only; line exceptions found before aggregation."
+         }
+        }
+       ]
+      }
+     ],
+     "source_rows": [
+      {
+       "sheet": "Source Register",
+       "header": [
+        "Source ID",
+        "File Name",
+        "Bronze Table",
+        "Description"
+       ],
+       "rows": [
+        {
+         "row": 5,
+         "values": {
+          "Source ID": "A4",
+          "File Name": "claim_headers.csv",
+          "Bronze Table": "claim_headers",
+          "Description": "Fictional claim headers"
+         }
+        },
+        {
+         "row": 6,
+         "values": {
+          "Source ID": "A5",
+          "File Name": "claim_details.csv",
+          "Bronze Table": "claim_details",
+          "Description": "Fictional claim service lines"
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Lookups",
+       "header": [
+        "Lookup Name",
+        "Code",
+        "Description"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Lookup Name": "visit_type",
+          "Code": "IP",
+          "Description": "Inpatient"
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Lookup Name": "visit_type",
+          "Code": "OP",
+          "Description": "Outpatient"
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Lookup Name": "visit_type",
+          "Code": "ER",
+          "Description": "Emergency"
+         }
+        },
+        {
+         "row": 5,
+         "values": {
+          "Lookup Name": "visit_type",
+          "Code": "TH",
+          "Description": "Telehealth"
+         }
+        }
+       ]
+      }
+     ],
+     "tables": [
+      "claim_details",
+      "claim_headers"
+     ],
+     "clarifications": []
+    }
+   }
+  },
+  "s01_one_object": {
+   "title": "One object (development slice)",
+   "workbook": {
+    "name": "domd.xlsx",
+    "size": 14865
+   },
+   "files": [
+    {
+     "name": "encounters.csv",
+     "size": 1358
+    },
+    {
+     "name": "patients.csv",
+     "size": 554
+    }
+   ],
+   "intake": {
+    "workbook": "domd.xlsx",
+    "workbook_sha256": "b5618610ac924a8ac7ea59ee458240d94188d53d099396ade14c9d39644bd184",
+    "sheets": [
+     "Read_Me",
+     "Objects",
+     "Sources",
+     "Source_Fields",
+     "Mappings",
+     "Joins",
+     "Rules",
+     "QA_Scenarios",
+     "Lineage"
+    ],
+    "n_objects": 1,
+    "scope": "dev_slice_requires_approval",
+    "objects": [
+     {
+      "object_id": "O01",
+      "name": "Curated Encounter",
+      "target_table": "curated_encounter",
+      "grain": "one row per encounter_id",
+      "mapping_rows": 12,
+      "mapped_sources": [
+       "encounters",
+       "patients"
+      ]
+     }
+    ],
+    "sources": [
+     {
+      "source_id": "S02",
+      "file_name": "encounters.csv",
+      "declared": true,
+      "uploaded": true,
+      "sha256": "0eecf811b6fe738c80dd8a629edfbed19256c525e672ca66ace62ddf1c87dd50",
+      "rows": 20,
+      "columns": [
+       "encounter_id",
+       "patient_id",
+       "facility_code",
+       "encounter_date",
+       "discharge_date",
+       "encounter_type_code",
+       "chief_complaint",
+       "is_deleted"
+      ]
+     },
+     {
+      "source_id": "S01",
+      "file_name": "patients.csv",
+      "declared": true,
+      "uploaded": true,
+      "sha256": "7f4a6aabbe5c84d0a4e557e898eb8ee13f2d8955e870867b8b45932ed6275469",
+      "rows": 12,
+      "columns": [
+       "patient_id",
+       "first_name",
+       "last_name",
+       "birth_date",
+       "sex_code",
+       "postal_code",
+       "is_deleted"
+      ]
+     }
+    ],
+    "findings": [],
+    "mapping_layout": "single_header"
+   },
+   "contracts": {
+    "O01": {
+     "object_id": "O01",
+     "workbook_sha256": "b5618610ac924a8ac7ea59ee458240d94188d53d099396ade14c9d39644bd184",
+     "object": {
+      "sheet": "Objects",
+      "row": 2,
+      "values": {
+       "Object ID": "O01",
+       "Object Name": "Curated Encounter",
+       "Target Table": "curated_encounter",
+       "Grain": "one row per encounter_id",
+       "Business Key": "encounter_id",
+       "Write Strategy": "merge on encounter_id",
+       "Source IDs": "S01, S02"
+      }
+     },
+     "object_rows": [
+      {
+       "sheet": "Mappings",
+       "header": [
+        "Object ID",
+        "Target Field",
+        "Data Type",
+        "Length",
+        "Required (Y/N)",
+        "Unique (Y/N)",
+        "Source Table",
+        "Source Field",
+        "Transformation",
+        "Join / Filter Condition",
+        "Rule ID"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "encounter_id",
+          "Data Type": "string",
+          "Length": "12",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "Y",
+          "Source Table": "encounters",
+          "Source Field": "encounter_id",
+          "Transformation": "Trim surrounding spaces",
+          "Join / Filter Condition": "encounters.is_deleted <> 'Y'",
+          "Rule ID": "O01-R01"
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "encounter_key",
+          "Data Type": "string",
+          "Length": "20",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "Y",
+          "Source Table": "encounters",
+          "Source Field": "facility_code; encounter_id",
+          "Transformation": "facility_code + ':' + encounter_id (both trimmed)",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R02"
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "patient_id",
+          "Data Type": "string",
+          "Length": "5",
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Source Table": "encounters",
+          "Source Field": "patient_id",
+          "Transformation": "Trim surrounding spaces; null when blank",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R03"
+         }
+        },
+        {
+         "row": 5,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "patient_full_name",
+          "Data Type": "string",
+          "Length": "80",
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Source Table": "patients",
+          "Source Field": "last_name; first_name",
+          "Transformation": "last_name + ', ' + first_name from the matched patient",
+          "Join / Filter Condition": "trim(encounters.patient_id) = patients.patient_id and patients.is_deleted <> 'Y'",
+          "Rule ID": "O01-R04"
+         }
+        },
+        {
+         "row": 6,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "patient_age_years",
+          "Data Type": "integer",
+          "Length": null,
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Source Table": "patients",
+          "Source Field": "birth_date",
+          "Transformation": "Whole years from birth_date to encounter_date",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R05"
+         }
+        },
+        {
+         "row": 7,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "encounter_date",
+          "Data Type": "date",
+          "Length": null,
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "encounters",
+          "Source Field": "encounter_date",
+          "Transformation": "Cast yyyy-MM-dd to date",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R01"
+         }
+        },
+        {
+         "row": 8,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "encounter_type_code",
+          "Data Type": "string",
+          "Length": "3",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "encounters",
+          "Source Field": "encounter_type_code",
+          "Transformation": "Upper-case and trim; codes other than IP, OP, ER become UNK",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R06"
+         }
+        },
+        {
+         "row": 9,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "is_inpatient",
+          "Data Type": "string",
+          "Length": "1",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "encounters",
+          "Source Field": "encounter_type_code",
+          "Transformation": "Y when the normalized type code is IP, else N",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R06"
+         }
+        },
+        {
+         "row": 10,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "length_of_stay_days",
+          "Data Type": "integer",
+          "Length": null,
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Source Table": "encounters",
+          "Source Field": "encounter_date; discharge_date",
+          "Transformation": "Days from encounter_date to discharge_date for IP encounters with a discharge date",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R07"
+         }
+        },
+        {
+         "row": 11,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "patient_match_flag",
+          "Data Type": "string",
+          "Length": "1",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "patients",
+          "Source Field": "patient_id",
+          "Transformation": "Y when a non-deleted patient matched, else N",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R04"
+         }
+        },
+        {
+         "row": 12,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "chief_complaint",
+          "Data Type": "string",
+          "Length": "200",
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Source Table": "encounters",
+          "Source Field": "chief_complaint",
+          "Transformation": "Copy unchanged",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R08"
+         }
+        },
+        {
+         "row": 13,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "source_system",
+          "Data Type": "string",
+          "Length": "10",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "N/A",
+          "Source Field": "N/A",
+          "Transformation": "Constant 'SYNTH_EHR'",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R09"
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Joins",
+       "header": [
+        "Object ID",
+        "Left Table",
+        "Right Table",
+        "Join Type",
+        "Condition",
+        "Expected Cardinality",
+        "Filters"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Object ID": "O01",
+          "Left Table": "encounters",
+          "Right Table": "patients",
+          "Join Type": "left",
+          "Condition": "trim(encounters.patient_id) = patients.patient_id",
+          "Expected Cardinality": "many-to-one",
+          "Filters": "encounters.is_deleted <> 'Y'; patients.is_deleted <> 'Y' (applied to the patient side before joining)"
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Rules",
+       "header": [
+        "Rule ID",
+        "Object ID",
+        "Checked At (source/target)",
+        "Rule"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Rule ID": "O01-R01",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "One row per encounter_id. Exclude encounters with is_deleted = 'Y'. encounter_id is trimmed, unique and never null."
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Rule ID": "O01-R02",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "encounter_key is the trimmed facility_code, a colon, and the trimmed encounter_id, for example FAC01:ENC-0001."
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Rule ID": "O01-R03",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "patient_id is encounters.patient_id with surrounding spaces removed. A blank value becomes null."
+         }
+        },
+        {
+         "row": 5,
+         "values": {
+          "Rule ID": "O01-R04",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "Match the trimmed patient_id to patients that are not soft-deleted. When matched, patient_full_name is 'last_name, first_name' and patient_match_flag is Y. When not matched (unknown, blank or deleted patient), the patient fields are null and patient_match_flag is N. The encounter is kept either way."
+         }
+        },
+        {
+         "row": 6,
+         "values": {
+          "Rule ID": "O01-R05",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "patient_age_years is the number of whole years from birth_date to encounter_date: the year difference, minus one if the encounter's month and day come before the birth month and day. A 29 February birthday counts as reached only on 29 February. Null when no patient matched."
+         }
+        },
+        {
+         "row": 7,
+         "values": {
+          "Rule ID": "O01-R06",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "encounter_type_code is upper-cased and trimmed. Valid codes are IP, OP and ER; any other value becomes UNK. is_inpatient is Y only for IP."
+         }
+        },
+        {
+         "row": 8,
+         "values": {
+          "Rule ID": "O01-R07",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "length_of_stay_days is discharge_date minus encounter_date in days, only when the normalized type is IP and discharge_date is present. Same-day discharge is 0. Otherwise null."
+         }
+        },
+        {
+         "row": 9,
+         "values": {
+          "Rule ID": "O01-R08",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "chief_complaint is copied exactly as received, including commas, quotes and units."
+         }
+        },
+        {
+         "row": 10,
+         "values": {
+          "Rule ID": "O01-R09",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "source_system is always 'SYNTH_EHR'."
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "QA_Scenarios",
+       "header": [
+        "Scenario ID",
+        "Object ID",
+        "Rule IDs",
+        "What to check"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Scenario ID": "QS-01",
+          "Object ID": "O01",
+          "Rule IDs": "O01-R01",
+          "What to check": "Exactly one curated row per non-deleted encounter; no null or duplicate encounter_id."
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Scenario ID": "QS-02",
+          "Object ID": "O01",
+          "Rule IDs": "O01-R03, O01-R04",
+          "What to check": "Encounters whose patient_id has surrounding spaces still match their patient."
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Scenario ID": "QS-03",
+          "Object ID": "O01",
+          "Rule IDs": "O01-R04",
+          "What to check": "Encounters for unknown, blank or soft-deleted patients are kept with null patient fields and flag N."
+         }
+        },
+        {
+         "row": 5,
+         "values": {
+          "Scenario ID": "QS-04",
+          "Object ID": "O01",
+          "Rule IDs": "O01-R05",
+          "What to check": "Ages around birthdays, including a 29 February birthday, follow the whole-year rule."
+         }
+        },
+        {
+         "row": 6,
+         "values": {
+          "Scenario ID": "QS-05",
+          "Object ID": "O01",
+          "Rule IDs": "O01-R06, O01-R07",
+          "What to check": "Type codes are normalized; length of stay only for discharged inpatient encounters."
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Lineage",
+       "header": [
+        "Object ID",
+        "Target Field",
+        "Source Chain"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "patient_full_name",
+          "Source Chain": "patients.last_name, patients.first_name via trim(encounters.patient_id)"
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "patient_age_years",
+          "Source Chain": "patients.birth_date and encounters.encounter_date"
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "encounter_key",
+          "Source Chain": "encounters.facility_code and encounters.encounter_id"
+         }
+        }
+       ]
+      }
+     ],
+     "source_rows": [
+      {
+       "sheet": "Sources",
+       "header": [
+        "Source ID",
+        "File Name",
+        "Bronze Table",
+        "Description",
+        "Row Grain",
+        "Source Key"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Source ID": "S01",
+          "File Name": "patients.csv",
+          "Bronze Table": "patients",
+          "Description": "Fictional patient register",
+          "Row Grain": "one row per patient",
+          "Source Key": "patient_id"
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Source ID": "S02",
+          "File Name": "encounters.csv",
+          "Bronze Table": "encounters",
+          "Description": "Fictional clinic visits",
+          "Row Grain": "one row per encounter",
+          "Source Key": "encounter_id"
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Source_Fields",
+       "header": [
+        "Table",
+        "Column",
+        "Bronze Type",
+        "Description"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Table": "patients",
+          "Column": "patient_id",
+          "Bronze Type": "string",
+          "Description": "Patient identifier, 'P' plus four digits with leading zeros"
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Table": "patients",
+          "Column": "first_name",
+          "Bronze Type": "string",
+          "Description": "Given name; may contain quotes"
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Table": "patients",
+          "Column": "last_name",
+          "Bronze Type": "string",
+          "Description": "Family name; may contain apostrophes or commas"
+         }
+        },
+        {
+         "row": 5,
+         "values": {
+          "Table": "patients",
+          "Column": "birth_date",
+          "Bronze Type": "string",
+          "Description": "Date of birth, yyyy-MM-dd"
+         }
+        },
+        {
+         "row": 6,
+         "values": {
+          "Table": "patients",
+          "Column": "sex_code",
+          "Bronze Type": "string",
+          "Description": "F, M or X"
+         }
+        },
+        {
+         "row": 7,
+         "values": {
+          "Table": "patients",
+          "Column": "postal_code",
+          "Bronze Type": "string",
+          "Description": "Five-character postal code; keep leading zeros"
+         }
+        },
+        {
+         "row": 8,
+         "values": {
+          "Table": "patients",
+          "Column": "is_deleted",
+          "Bronze Type": "string",
+          "Description": "Y when the record is soft-deleted"
+         }
+        },
+        {
+         "row": 9,
+         "values": {
+          "Table": "encounters",
+          "Column": "encounter_id",
+          "Bronze Type": "string",
+          "Description": "Encounter identifier; may carry a hyphenated suffix"
+         }
+        },
+        {
+         "row": 10,
+         "values": {
+          "Table": "encounters",
+          "Column": "patient_id",
+          "Bronze Type": "string",
+          "Description": "Patient identifier; may carry surrounding spaces or be blank"
+         }
+        },
+        {
+         "row": 11,
+         "values": {
+          "Table": "encounters",
+          "Column": "facility_code",
+          "Bronze Type": "string",
+          "Description": "Facility code"
+         }
+        },
+        {
+         "row": 12,
+         "values": {
+          "Table": "encounters",
+          "Column": "encounter_date",
+          "Bronze Type": "string",
+          "Description": "Encounter start date, yyyy-MM-dd"
+         }
+        },
+        {
+         "row": 13,
+         "values": {
+          "Table": "encounters",
+          "Column": "discharge_date",
+          "Bronze Type": "string",
+          "Description": "Discharge date, yyyy-MM-dd; blank when not discharged"
+         }
+        },
+        {
+         "row": 14,
+         "values": {
+          "Table": "encounters",
+          "Column": "encounter_type_code",
+          "Bronze Type": "string",
+          "Description": "Visit type code; case is not controlled"
+         }
+        },
+        {
+         "row": 15,
+         "values": {
+          "Table": "encounters",
+          "Column": "chief_complaint",
+          "Bronze Type": "string",
+          "Description": "Free text; may contain commas, quotes and units"
+         }
+        },
+        {
+         "row": 16,
+         "values": {
+          "Table": "encounters",
+          "Column": "is_deleted",
+          "Bronze Type": "string",
+          "Description": "Y when the record is soft-deleted"
+         }
+        }
+       ]
+      }
+     ],
+     "tables": [
+      "encounters",
+      "patients"
+     ],
+     "clarifications": []
+    }
+   }
+  },
+  "s02_three_objects": {
+   "title": "Three objects (outside POC scope)",
+   "workbook": {
+    "name": "domd.xlsx",
+    "size": 16937
+   },
+   "files": [
+    {
+     "name": "claim_lines.csv",
+     "size": 1263
+    },
+    {
+     "name": "claims.csv",
+     "size": 882
+    },
+    {
+     "name": "encounters.csv",
+     "size": 1358
+    },
+    {
+     "name": "patients.csv",
+     "size": 554
+    }
+   ],
+   "intake": {
+    "workbook": "domd.xlsx",
+    "workbook_sha256": "d4d0fa98e545f251695989399fdae5206aa2b7b08e2a2ad5f0c48aaccc071968",
+    "sheets": [
+     "Read_Me",
+     "Objects",
+     "Sources",
+     "Source_Fields",
+     "Mappings",
+     "Joins",
+     "Rules",
+     "QA_Scenarios",
+     "Lineage"
+    ],
+    "n_objects": 3,
+    "scope": "outside_poc_scope",
+    "objects": [
+     {
+      "object_id": "O01",
+      "name": "Curated Encounter",
+      "target_table": "curated_encounter",
+      "grain": "one row per encounter_id",
+      "mapping_rows": 12,
+      "mapped_sources": [
+       "encounters",
+       "patients"
+      ]
+     },
+     {
+      "object_id": "O02",
+      "name": "Curated Claim Reconciliation",
+      "target_table": "curated_claim_reconciliation",
+      "grain": "one row per claim_id",
+      "mapping_rows": 13,
+      "mapped_sources": [
+       "claims",
+       "claim_lines"
+      ]
+     },
+     {
+      "object_id": "O03",
+      "name": "Curated Patient",
+      "target_table": "curated_patient",
+      "grain": "one row per patient_id",
+      "mapping_rows": 2,
+      "mapped_sources": [
+       "patients"
+      ]
+     }
+    ],
+    "sources": [
+     {
+      "source_id": "S04",
+      "file_name": "claim_lines.csv",
+      "declared": true,
+      "uploaded": true,
+      "sha256": "4edc23d6c6124d4501f1dc7bdf3fa997fc931060e22edf8f3e78d2cc7ea91981",
+      "rows": 23,
+      "columns": [
+       "claim_id",
+       "line_number",
+       "procedure_code",
+       "quantity",
+       "unit_price",
+       "billed_amount",
+       "paid_amount",
+       "is_void",
+       "line_note"
+      ]
+     },
+     {
+      "source_id": "S03",
+      "file_name": "claims.csv",
+      "declared": true,
+      "uploaded": true,
+      "sha256": "f9f21c7e4c889d08d93831e18f7116bcf5dc09dee8e1eebe097130f278636755",
+      "rows": 15,
+      "columns": [
+       "claim_id",
+       "encounter_id",
+       "payer_code",
+       "claim_date",
+       "claim_status",
+       "billed_total_reported",
+       "currency_code"
+      ]
+     },
+     {
+      "source_id": "S02",
+      "file_name": "encounters.csv",
+      "declared": true,
+      "uploaded": true,
+      "sha256": "0eecf811b6fe738c80dd8a629edfbed19256c525e672ca66ace62ddf1c87dd50",
+      "rows": 20,
+      "columns": [
+       "encounter_id",
+       "patient_id",
+       "facility_code",
+       "encounter_date",
+       "discharge_date",
+       "encounter_type_code",
+       "chief_complaint",
+       "is_deleted"
+      ]
+     },
+     {
+      "source_id": "S01",
+      "file_name": "patients.csv",
+      "declared": true,
+      "uploaded": true,
+      "sha256": "7f4a6aabbe5c84d0a4e557e898eb8ee13f2d8955e870867b8b45932ed6275469",
+      "rows": 12,
+      "columns": [
+       "patient_id",
+       "first_name",
+       "last_name",
+       "birth_date",
+       "sex_code",
+       "postal_code",
+       "is_deleted"
+      ]
+     }
+    ],
+    "findings": [],
+    "mapping_layout": "single_header"
+   },
+   "contracts": {
+    "O01": {
+     "object_id": "O01",
+     "workbook_sha256": "d4d0fa98e545f251695989399fdae5206aa2b7b08e2a2ad5f0c48aaccc071968",
+     "object": {
+      "sheet": "Objects",
+      "row": 2,
+      "values": {
+       "Object ID": "O01",
+       "Object Name": "Curated Encounter",
+       "Target Table": "curated_encounter",
+       "Grain": "one row per encounter_id",
+       "Business Key": "encounter_id",
+       "Write Strategy": "merge on encounter_id",
+       "Source IDs": "S01, S02"
+      }
+     },
+     "object_rows": [
+      {
+       "sheet": "Mappings",
+       "header": [
+        "Object ID",
+        "Target Field",
+        "Data Type",
+        "Length",
+        "Required (Y/N)",
+        "Unique (Y/N)",
+        "Source Table",
+        "Source Field",
+        "Transformation",
+        "Join / Filter Condition",
+        "Rule ID"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "encounter_id",
+          "Data Type": "string",
+          "Length": "12",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "Y",
+          "Source Table": "encounters",
+          "Source Field": "encounter_id",
+          "Transformation": "Trim surrounding spaces",
+          "Join / Filter Condition": "encounters.is_deleted <> 'Y'",
+          "Rule ID": "O01-R01"
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "encounter_key",
+          "Data Type": "string",
+          "Length": "20",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "Y",
+          "Source Table": "encounters",
+          "Source Field": "facility_code; encounter_id",
+          "Transformation": "facility_code + ':' + encounter_id (both trimmed)",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R02"
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "patient_id",
+          "Data Type": "string",
+          "Length": "5",
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Source Table": "encounters",
+          "Source Field": "patient_id",
+          "Transformation": "Trim surrounding spaces; null when blank",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R03"
+         }
+        },
+        {
+         "row": 5,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "patient_full_name",
+          "Data Type": "string",
+          "Length": "80",
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Source Table": "patients",
+          "Source Field": "last_name; first_name",
+          "Transformation": "last_name + ', ' + first_name from the matched patient",
+          "Join / Filter Condition": "trim(encounters.patient_id) = patients.patient_id and patients.is_deleted <> 'Y'",
+          "Rule ID": "O01-R04"
+         }
+        },
+        {
+         "row": 6,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "patient_age_years",
+          "Data Type": "integer",
+          "Length": null,
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Source Table": "patients",
+          "Source Field": "birth_date",
+          "Transformation": "Whole years from birth_date to encounter_date",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R05"
+         }
+        },
+        {
+         "row": 7,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "encounter_date",
+          "Data Type": "date",
+          "Length": null,
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "encounters",
+          "Source Field": "encounter_date",
+          "Transformation": "Cast yyyy-MM-dd to date",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R01"
+         }
+        },
+        {
+         "row": 8,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "encounter_type_code",
+          "Data Type": "string",
+          "Length": "3",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "encounters",
+          "Source Field": "encounter_type_code",
+          "Transformation": "Upper-case and trim; codes other than IP, OP, ER become UNK",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R06"
+         }
+        },
+        {
+         "row": 9,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "is_inpatient",
+          "Data Type": "string",
+          "Length": "1",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "encounters",
+          "Source Field": "encounter_type_code",
+          "Transformation": "Y when the normalized type code is IP, else N",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R06"
+         }
+        },
+        {
+         "row": 10,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "length_of_stay_days",
+          "Data Type": "integer",
+          "Length": null,
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Source Table": "encounters",
+          "Source Field": "encounter_date; discharge_date",
+          "Transformation": "Days from encounter_date to discharge_date for IP encounters with a discharge date",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R07"
+         }
+        },
+        {
+         "row": 11,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "patient_match_flag",
+          "Data Type": "string",
+          "Length": "1",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "patients",
+          "Source Field": "patient_id",
+          "Transformation": "Y when a non-deleted patient matched, else N",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R04"
+         }
+        },
+        {
+         "row": 12,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "chief_complaint",
+          "Data Type": "string",
+          "Length": "200",
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Source Table": "encounters",
+          "Source Field": "chief_complaint",
+          "Transformation": "Copy unchanged",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R08"
+         }
+        },
+        {
+         "row": 13,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "source_system",
+          "Data Type": "string",
+          "Length": "10",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "N/A",
+          "Source Field": "N/A",
+          "Transformation": "Constant 'SYNTH_EHR'",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R09"
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Joins",
+       "header": [
+        "Object ID",
+        "Left Table",
+        "Right Table",
+        "Join Type",
+        "Condition",
+        "Expected Cardinality",
+        "Filters"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Object ID": "O01",
+          "Left Table": "encounters",
+          "Right Table": "patients",
+          "Join Type": "left",
+          "Condition": "trim(encounters.patient_id) = patients.patient_id",
+          "Expected Cardinality": "many-to-one",
+          "Filters": "encounters.is_deleted <> 'Y'; patients.is_deleted <> 'Y' (applied to the patient side before joining)"
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Rules",
+       "header": [
+        "Rule ID",
+        "Object ID",
+        "Checked At (source/target)",
+        "Rule"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Rule ID": "O01-R01",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "One row per encounter_id. Exclude encounters with is_deleted = 'Y'. encounter_id is trimmed, unique and never null."
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Rule ID": "O01-R02",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "encounter_key is the trimmed facility_code, a colon, and the trimmed encounter_id, for example FAC01:ENC-0001."
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Rule ID": "O01-R03",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "patient_id is encounters.patient_id with surrounding spaces removed. A blank value becomes null."
+         }
+        },
+        {
+         "row": 5,
+         "values": {
+          "Rule ID": "O01-R04",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "Match the trimmed patient_id to patients that are not soft-deleted. When matched, patient_full_name is 'last_name, first_name' and patient_match_flag is Y. When not matched (unknown, blank or deleted patient), the patient fields are null and patient_match_flag is N. The encounter is kept either way."
+         }
+        },
+        {
+         "row": 6,
+         "values": {
+          "Rule ID": "O01-R05",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "patient_age_years is the number of whole years from birth_date to encounter_date: the year difference, minus one if the encounter's month and day come before the birth month and day. A 29 February birthday counts as reached only on 29 February. Null when no patient matched."
+         }
+        },
+        {
+         "row": 7,
+         "values": {
+          "Rule ID": "O01-R06",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "encounter_type_code is upper-cased and trimmed. Valid codes are IP, OP and ER; any other value becomes UNK. is_inpatient is Y only for IP."
+         }
+        },
+        {
+         "row": 8,
+         "values": {
+          "Rule ID": "O01-R07",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "length_of_stay_days is discharge_date minus encounter_date in days, only when the normalized type is IP and discharge_date is present. Same-day discharge is 0. Otherwise null."
+         }
+        },
+        {
+         "row": 9,
+         "values": {
+          "Rule ID": "O01-R08",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "chief_complaint is copied exactly as received, including commas, quotes and units."
+         }
+        },
+        {
+         "row": 10,
+         "values": {
+          "Rule ID": "O01-R09",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "source_system is always 'SYNTH_EHR'."
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "QA_Scenarios",
+       "header": [
+        "Scenario ID",
+        "Object ID",
+        "Rule IDs",
+        "What to check"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Scenario ID": "QS-01",
+          "Object ID": "O01",
+          "Rule IDs": "O01-R01",
+          "What to check": "Exactly one curated row per non-deleted encounter; no null or duplicate encounter_id."
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Scenario ID": "QS-02",
+          "Object ID": "O01",
+          "Rule IDs": "O01-R03, O01-R04",
+          "What to check": "Encounters whose patient_id has surrounding spaces still match their patient."
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Scenario ID": "QS-03",
+          "Object ID": "O01",
+          "Rule IDs": "O01-R04",
+          "What to check": "Encounters for unknown, blank or soft-deleted patients are kept with null patient fields and flag N."
+         }
+        },
+        {
+         "row": 5,
+         "values": {
+          "Scenario ID": "QS-04",
+          "Object ID": "O01",
+          "Rule IDs": "O01-R05",
+          "What to check": "Ages around birthdays, including a 29 February birthday, follow the whole-year rule."
+         }
+        },
+        {
+         "row": 6,
+         "values": {
+          "Scenario ID": "QS-05",
+          "Object ID": "O01",
+          "Rule IDs": "O01-R06, O01-R07",
+          "What to check": "Type codes are normalized; length of stay only for discharged inpatient encounters."
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Lineage",
+       "header": [
+        "Object ID",
+        "Target Field",
+        "Source Chain"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "patient_full_name",
+          "Source Chain": "patients.last_name, patients.first_name via trim(encounters.patient_id)"
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "patient_age_years",
+          "Source Chain": "patients.birth_date and encounters.encounter_date"
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "encounter_key",
+          "Source Chain": "encounters.facility_code and encounters.encounter_id"
+         }
+        }
+       ]
+      }
+     ],
+     "source_rows": [
+      {
+       "sheet": "Sources",
+       "header": [
+        "Source ID",
+        "File Name",
+        "Bronze Table",
+        "Description",
+        "Row Grain",
+        "Source Key"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Source ID": "S01",
+          "File Name": "patients.csv",
+          "Bronze Table": "patients",
+          "Description": "Fictional patient register",
+          "Row Grain": "one row per patient",
+          "Source Key": "patient_id"
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Source ID": "S02",
+          "File Name": "encounters.csv",
+          "Bronze Table": "encounters",
+          "Description": "Fictional clinic visits",
+          "Row Grain": "one row per encounter",
+          "Source Key": "encounter_id"
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Source_Fields",
+       "header": [
+        "Table",
+        "Column",
+        "Bronze Type",
+        "Description"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Table": "patients",
+          "Column": "patient_id",
+          "Bronze Type": "string",
+          "Description": "Patient identifier, 'P' plus four digits with leading zeros"
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Table": "patients",
+          "Column": "first_name",
+          "Bronze Type": "string",
+          "Description": "Given name; may contain quotes"
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Table": "patients",
+          "Column": "last_name",
+          "Bronze Type": "string",
+          "Description": "Family name; may contain apostrophes or commas"
+         }
+        },
+        {
+         "row": 5,
+         "values": {
+          "Table": "patients",
+          "Column": "birth_date",
+          "Bronze Type": "string",
+          "Description": "Date of birth, yyyy-MM-dd"
+         }
+        },
+        {
+         "row": 6,
+         "values": {
+          "Table": "patients",
+          "Column": "sex_code",
+          "Bronze Type": "string",
+          "Description": "F, M or X"
+         }
+        },
+        {
+         "row": 7,
+         "values": {
+          "Table": "patients",
+          "Column": "postal_code",
+          "Bronze Type": "string",
+          "Description": "Five-character postal code; keep leading zeros"
+         }
+        },
+        {
+         "row": 8,
+         "values": {
+          "Table": "patients",
+          "Column": "is_deleted",
+          "Bronze Type": "string",
+          "Description": "Y when the record is soft-deleted"
+         }
+        },
+        {
+         "row": 9,
+         "values": {
+          "Table": "encounters",
+          "Column": "encounter_id",
+          "Bronze Type": "string",
+          "Description": "Encounter identifier; may carry a hyphenated suffix"
+         }
+        },
+        {
+         "row": 10,
+         "values": {
+          "Table": "encounters",
+          "Column": "patient_id",
+          "Bronze Type": "string",
+          "Description": "Patient identifier; may carry surrounding spaces or be blank"
+         }
+        },
+        {
+         "row": 11,
+         "values": {
+          "Table": "encounters",
+          "Column": "facility_code",
+          "Bronze Type": "string",
+          "Description": "Facility code"
+         }
+        },
+        {
+         "row": 12,
+         "values": {
+          "Table": "encounters",
+          "Column": "encounter_date",
+          "Bronze Type": "string",
+          "Description": "Encounter start date, yyyy-MM-dd"
+         }
+        },
+        {
+         "row": 13,
+         "values": {
+          "Table": "encounters",
+          "Column": "discharge_date",
+          "Bronze Type": "string",
+          "Description": "Discharge date, yyyy-MM-dd; blank when not discharged"
+         }
+        },
+        {
+         "row": 14,
+         "values": {
+          "Table": "encounters",
+          "Column": "encounter_type_code",
+          "Bronze Type": "string",
+          "Description": "Visit type code; case is not controlled"
+         }
+        },
+        {
+         "row": 15,
+         "values": {
+          "Table": "encounters",
+          "Column": "chief_complaint",
+          "Bronze Type": "string",
+          "Description": "Free text; may contain commas, quotes and units"
+         }
+        },
+        {
+         "row": 16,
+         "values": {
+          "Table": "encounters",
+          "Column": "is_deleted",
+          "Bronze Type": "string",
+          "Description": "Y when the record is soft-deleted"
+         }
+        }
+       ]
+      }
+     ],
+     "tables": [
+      "encounters",
+      "patients"
+     ],
+     "clarifications": []
+    },
+    "O02": {
+     "object_id": "O02",
+     "workbook_sha256": "d4d0fa98e545f251695989399fdae5206aa2b7b08e2a2ad5f0c48aaccc071968",
+     "object": {
+      "sheet": "Objects",
+      "row": 3,
+      "values": {
+       "Object ID": "O02",
+       "Object Name": "Curated Claim Reconciliation",
+       "Target Table": "curated_claim_reconciliation",
+       "Grain": "one row per claim_id",
+       "Business Key": "claim_id",
+       "Write Strategy": "merge on claim_id",
+       "Source IDs": "S03, S04"
+      }
+     },
+     "object_rows": [
+      {
+       "sheet": "Mappings",
+       "header": [
+        "Object ID",
+        "Target Field",
+        "Data Type",
+        "Length",
+        "Required (Y/N)",
+        "Unique (Y/N)",
+        "Source Table",
+        "Source Field",
+        "Transformation",
+        "Join / Filter Condition",
+        "Rule ID"
+       ],
+       "rows": [
+        {
+         "row": 14,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "claim_id",
+          "Data Type": "string",
+          "Length": "12",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "Y",
+          "Source Table": "claims",
+          "Source Field": "claim_id",
+          "Transformation": "Trim surrounding spaces",
+          "Join / Filter Condition": "claims.claim_status <> 'VOID'",
+          "Rule ID": "O02-R01"
+         }
+        },
+        {
+         "row": 15,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "encounter_id",
+          "Data Type": "string",
+          "Length": "12",
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Source Table": "claims",
+          "Source Field": "encounter_id",
+          "Transformation": "Trim surrounding spaces",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R01"
+         }
+        },
+        {
+         "row": 16,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "payer_code",
+          "Data Type": "string",
+          "Length": "6",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "claims",
+          "Source Field": "payer_code",
+          "Transformation": "Copy unchanged",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R01"
+         }
+        },
+        {
+         "row": 17,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "claim_status",
+          "Data Type": "string",
+          "Length": "8",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "claims",
+          "Source Field": "claim_status",
+          "Transformation": "Copy unchanged",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R01"
+         }
+        },
+        {
+         "row": 18,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "line_count",
+          "Data Type": "integer",
+          "Length": null,
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "claim_lines",
+          "Source Field": "line_number",
+          "Transformation": "Count of non-void lines for the claim; 0 when none",
+          "Join / Filter Condition": "trim(claim_lines.claim_id) = trim(claims.claim_id) and claim_lines.is_void <> 'Y'",
+          "Rule ID": "O02-R02"
+         }
+        },
+        {
+         "row": 19,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "billed_amount_total",
+          "Data Type": "decimal(12,2)",
+          "Length": null,
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "claim_lines",
+          "Source Field": "billed_amount",
+          "Transformation": "Sum of non-void line billed_amount; 0.00 when none",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R03"
+         }
+        },
+        {
+         "row": 20,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "paid_amount_total",
+          "Data Type": "decimal(12,2)",
+          "Length": null,
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "claim_lines",
+          "Source Field": "paid_amount",
+          "Transformation": "Sum of non-void line paid_amount; 0.00 when none",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R03"
+         }
+        },
+        {
+         "row": 21,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "outstanding_amount",
+          "Data Type": "decimal(12,2)",
+          "Length": null,
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "N/A",
+          "Source Field": "N/A",
+          "Transformation": "billed_amount_total - paid_amount_total",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R04"
+         }
+        },
+        {
+         "row": 22,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "header_billed_total",
+          "Data Type": "decimal(12,2)",
+          "Length": null,
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "claims",
+          "Source Field": "billed_total_reported",
+          "Transformation": "Remove thousands separators, cast to decimal(12,2)",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R05"
+         }
+        },
+        {
+         "row": 23,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "reconciliation_status",
+          "Data Type": "string",
+          "Length": "8",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "N/A",
+          "Source Field": "N/A",
+          "Transformation": "BALANCED when header_billed_total = billed_amount_total, else MISMATCH",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R05"
+         }
+        },
+        {
+         "row": 24,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "exception_line_count",
+          "Data Type": "integer",
+          "Length": null,
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "claim_lines",
+          "Source Field": "quantity; unit_price; billed_amount; paid_amount",
+          "Transformation": "Count of non-void lines that break line rule O02-R06",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R06"
+         }
+        },
+        {
+         "row": 25,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "has_line_exception",
+          "Data Type": "string",
+          "Length": "1",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "N/A",
+          "Source Field": "N/A",
+          "Transformation": "Y when exception_line_count > 0, else N",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R06"
+         }
+        },
+        {
+         "row": 26,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "currency_code",
+          "Data Type": "string",
+          "Length": "3",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "claims",
+          "Source Field": "currency_code",
+          "Transformation": "Copy unchanged",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R01"
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Joins",
+       "header": [
+        "Object ID",
+        "Left Table",
+        "Right Table",
+        "Join Type",
+        "Condition",
+        "Expected Cardinality",
+        "Filters"
+       ],
+       "rows": [
+        {
+         "row": 3,
+         "values": {
+          "Object ID": "O02",
+          "Left Table": "claims",
+          "Right Table": "claim_lines",
+          "Join Type": "left, after aggregating lines to one row per claim",
+          "Condition": "trim(claims.claim_id) = trim(claim_lines.claim_id)",
+          "Expected Cardinality": "one-to-many before aggregation",
+          "Filters": "claims.claim_status <> 'VOID'; claim_lines.is_void <> 'Y'"
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Rules",
+       "header": [
+        "Rule ID",
+        "Object ID",
+        "Checked At (source/target)",
+        "Rule"
+       ],
+       "rows": [
+        {
+         "row": 11,
+         "values": {
+          "Rule ID": "O02-R01",
+          "Object ID": "O02",
+          "Checked At (source/target)": "target",
+          "Rule": "One row per claim_id. Exclude claims with claim_status = 'VOID'. claim_id and encounter_id are trimmed. Claims with a resubmission suffix (for example -A) are separate claims. Claims are kept even if their encounter is not in O01."
+         }
+        },
+        {
+         "row": 12,
+         "values": {
+          "Rule ID": "O02-R02",
+          "Object ID": "O02",
+          "Checked At (source/target)": "source",
+          "Rule": "Match lines to claims on trimmed claim_id. Ignore voided lines (is_void = 'Y') and lines whose claim is void or absent. line_count is the number of remaining lines; a claim with no lines has 0."
+         }
+        },
+        {
+         "row": 13,
+         "values": {
+          "Rule ID": "O02-R03",
+          "Object ID": "O02",
+          "Checked At (source/target)": "source",
+          "Rule": "Aggregate lines to one row per claim before joining to the claim header. billed_amount_total and paid_amount_total are exact decimal sums of the remaining lines, two decimal places; 0.00 when there are none. Never use floating point."
+         }
+        },
+        {
+         "row": 14,
+         "values": {
+          "Rule ID": "O02-R04",
+          "Object ID": "O02",
+          "Checked At (source/target)": "target",
+          "Rule": "outstanding_amount = billed_amount_total - paid_amount_total. It can be negative."
+         }
+        },
+        {
+         "row": 15,
+         "values": {
+          "Rule ID": "O02-R05",
+          "Object ID": "O02",
+          "Checked At (source/target)": "target",
+          "Rule": "header_billed_total is billed_total_reported with thousands separators removed, as decimal(12,2). reconciliation_status is BALANCED when header_billed_total equals billed_amount_total, otherwise MISMATCH."
+         }
+        },
+        {
+         "row": 16,
+         "values": {
+          "Rule ID": "O02-R06",
+          "Object ID": "O02",
+          "Checked At (source/target)": "source",
+          "Rule": "Line rule, checked on each non-void claim line before aggregation: a line is an exception when quantity <= 0, or paid_amount > billed_amount, or billed_amount differs from quantity x unit_price rounded half-up to two decimals. exception_line_count counts such lines per claim; has_line_exception is Y when it is above zero."
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "QA_Scenarios",
+       "header": [
+        "Scenario ID",
+        "Object ID",
+        "Rule IDs",
+        "What to check"
+       ],
+       "rows": [
+        {
+         "row": 7,
+         "values": {
+          "Scenario ID": "QS-06",
+          "Object ID": "O02",
+          "Rule IDs": "O02-R01",
+          "What to check": "Exactly one row per non-void claim, including claims with no lines and resubmitted claims."
+         }
+        },
+        {
+         "row": 8,
+         "values": {
+          "Scenario ID": "QS-07",
+          "Object ID": "O02",
+          "Rule IDs": "O02-R02, O02-R03",
+          "What to check": "Totals equal the exact sum of non-void lines; voided lines and lines without a claim header are ignored."
+         }
+        },
+        {
+         "row": 9,
+         "values": {
+          "Scenario ID": "QS-08",
+          "Object ID": "O02",
+          "Rule IDs": "O02-R05",
+          "What to check": "Header totals with thousands separators are parsed; mismatching headers are flagged, not corrected."
+         }
+        },
+        {
+         "row": 10,
+         "values": {
+          "Scenario ID": "QS-09",
+          "Object ID": "O02",
+          "Rule IDs": "O02-R06",
+          "What to check": "Line exceptions are found on the lines themselves, including inside claims whose totals balance."
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Lineage",
+       "header": [
+        "Object ID",
+        "Target Field",
+        "Source Chain"
+       ],
+       "rows": [
+        {
+         "row": 5,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "billed_amount_total",
+          "Source Chain": "sum(claim_lines.billed_amount) over non-void lines"
+         }
+        },
+        {
+         "row": 6,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "paid_amount_total",
+          "Source Chain": "sum(claim_lines.paid_amount) over non-void lines"
+         }
+        },
+        {
+         "row": 7,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "reconciliation_status",
+          "Source Chain": "claims.billed_total_reported compared with billed_amount_total"
+         }
+        },
+        {
+         "row": 8,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "has_line_exception",
+          "Source Chain": "claim_lines.quantity, unit_price, billed_amount, paid_amount"
+         }
+        }
+       ]
+      }
+     ],
+     "source_rows": [
+      {
+       "sheet": "Sources",
+       "header": [
+        "Source ID",
+        "File Name",
+        "Bronze Table",
+        "Description",
+        "Row Grain",
+        "Source Key"
+       ],
+       "rows": [
+        {
+         "row": 4,
+         "values": {
+          "Source ID": "S03",
+          "File Name": "claims.csv",
+          "Bronze Table": "claims",
+          "Description": "Fictional claim headers",
+          "Row Grain": "one row per claim",
+          "Source Key": "claim_id"
+         }
+        },
+        {
+         "row": 5,
+         "values": {
+          "Source ID": "S04",
+          "File Name": "claim_lines.csv",
+          "Bronze Table": "claim_lines",
+          "Description": "Fictional claim service lines",
+          "Row Grain": "one row per claim line",
+          "Source Key": "claim_id + line_number"
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Source_Fields",
+       "header": [
+        "Table",
+        "Column",
+        "Bronze Type",
+        "Description"
+       ],
+       "rows": [
+        {
+         "row": 17,
+         "values": {
+          "Table": "claims",
+          "Column": "claim_id",
+          "Bronze Type": "string",
+          "Description": "Claim identifier; may carry surrounding spaces or a resubmission suffix"
+         }
+        },
+        {
+         "row": 18,
+         "values": {
+          "Table": "claims",
+          "Column": "encounter_id",
+          "Bronze Type": "string",
+          "Description": "Encounter the claim bills for"
+         }
+        },
+        {
+         "row": 19,
+         "values": {
+          "Table": "claims",
+          "Column": "payer_code",
+          "Bronze Type": "string",
+          "Description": "Payer code"
+         }
+        },
+        {
+         "row": 20,
+         "values": {
+          "Table": "claims",
+          "Column": "claim_date",
+          "Bronze Type": "string",
+          "Description": "Claim date, yyyy-MM-dd"
+         }
+        },
+        {
+         "row": 21,
+         "values": {
+          "Table": "claims",
+          "Column": "claim_status",
+          "Bronze Type": "string",
+          "Description": "PAID, PARTIAL, DENIED, PENDING or VOID"
+         }
+        },
+        {
+         "row": 22,
+         "values": {
+          "Table": "claims",
+          "Column": "billed_total_reported",
+          "Bronze Type": "string",
+          "Description": "Header billed total as sent by the payer system; may contain thousands separators"
+         }
+        },
+        {
+         "row": 23,
+         "values": {
+          "Table": "claims",
+          "Column": "currency_code",
+          "Bronze Type": "string",
+          "Description": "Always USD in this extract"
+         }
+        },
+        {
+         "row": 24,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "claim_id",
+          "Bronze Type": "string",
+          "Description": "Claim identifier; may carry surrounding spaces"
+         }
+        },
+        {
+         "row": 25,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "line_number",
+          "Bronze Type": "string",
+          "Description": "Line sequence within the claim"
+         }
+        },
+        {
+         "row": 26,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "procedure_code",
+          "Bronze Type": "string",
+          "Description": "Fictional procedure code"
+         }
+        },
+        {
+         "row": 27,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "quantity",
+          "Bronze Type": "string",
+          "Description": "Units billed, whole number"
+         }
+        },
+        {
+         "row": 28,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "unit_price",
+          "Bronze Type": "string",
+          "Description": "Price per unit; up to three decimal places"
+         }
+        },
+        {
+         "row": 29,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "billed_amount",
+          "Bronze Type": "string",
+          "Description": "Line billed amount, two decimal places"
+         }
+        },
+        {
+         "row": 30,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "paid_amount",
+          "Bronze Type": "string",
+          "Description": "Line paid amount, two decimal places"
+         }
+        },
+        {
+         "row": 31,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "is_void",
+          "Bronze Type": "string",
+          "Description": "Y when the line is voided"
+         }
+        },
+        {
+         "row": 32,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "line_note",
+          "Bronze Type": "string",
+          "Description": "Free text; may contain commas and quotes"
+         }
+        }
+       ]
+      }
+     ],
+     "tables": [
+      "claim_lines",
+      "claims"
+     ],
+     "clarifications": []
+    },
+    "O03": {
+     "object_id": "O03",
+     "workbook_sha256": "d4d0fa98e545f251695989399fdae5206aa2b7b08e2a2ad5f0c48aaccc071968",
+     "object": {
+      "sheet": "Objects",
+      "row": 4,
+      "values": {
+       "Object ID": "O03",
+       "Object Name": "Curated Patient",
+       "Target Table": "curated_patient",
+       "Grain": "one row per patient_id",
+       "Business Key": "patient_id",
+       "Write Strategy": "merge on patient_id",
+       "Source IDs": "S01"
+      }
+     },
+     "object_rows": [
+      {
+       "sheet": "Mappings",
+       "header": [
+        "Object ID",
+        "Target Field",
+        "Data Type",
+        "Length",
+        "Required (Y/N)",
+        "Unique (Y/N)",
+        "Source Table",
+        "Source Field",
+        "Transformation",
+        "Join / Filter Condition",
+        "Rule ID"
+       ],
+       "rows": [
+        {
+         "row": 27,
+         "values": {
+          "Object ID": "O03",
+          "Target Field": "patient_id",
+          "Data Type": "string",
+          "Length": "5",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "Y",
+          "Source Table": "patients",
+          "Source Field": "patient_id",
+          "Transformation": "Copy unchanged",
+          "Join / Filter Condition": "patients.is_deleted <> 'Y'",
+          "Rule ID": "O03-R01"
+         }
+        },
+        {
+         "row": 28,
+         "values": {
+          "Object ID": "O03",
+          "Target Field": "patient_full_name",
+          "Data Type": "string",
+          "Length": "80",
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Source Table": "patients",
+          "Source Field": "last_name; first_name",
+          "Transformation": "last_name + ', ' + first_name",
+          "Join / Filter Condition": null,
+          "Rule ID": "O03-R01"
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Rules",
+       "header": [
+        "Rule ID",
+        "Object ID",
+        "Checked At (source/target)",
+        "Rule"
+       ],
+       "rows": [
+        {
+         "row": 17,
+         "values": {
+          "Rule ID": "O03-R01",
+          "Object ID": "O03",
+          "Checked At (source/target)": "target",
+          "Rule": "One row per non-deleted patient_id."
+         }
+        }
+       ]
+      }
+     ],
+     "source_rows": [
+      {
+       "sheet": "Sources",
+       "header": [
+        "Source ID",
+        "File Name",
+        "Bronze Table",
+        "Description",
+        "Row Grain",
+        "Source Key"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Source ID": "S01",
+          "File Name": "patients.csv",
+          "Bronze Table": "patients",
+          "Description": "Fictional patient register",
+          "Row Grain": "one row per patient",
+          "Source Key": "patient_id"
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Source_Fields",
+       "header": [
+        "Table",
+        "Column",
+        "Bronze Type",
+        "Description"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Table": "patients",
+          "Column": "patient_id",
+          "Bronze Type": "string",
+          "Description": "Patient identifier, 'P' plus four digits with leading zeros"
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Table": "patients",
+          "Column": "first_name",
+          "Bronze Type": "string",
+          "Description": "Given name; may contain quotes"
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Table": "patients",
+          "Column": "last_name",
+          "Bronze Type": "string",
+          "Description": "Family name; may contain apostrophes or commas"
+         }
+        },
+        {
+         "row": 5,
+         "values": {
+          "Table": "patients",
+          "Column": "birth_date",
+          "Bronze Type": "string",
+          "Description": "Date of birth, yyyy-MM-dd"
+         }
+        },
+        {
+         "row": 6,
+         "values": {
+          "Table": "patients",
+          "Column": "sex_code",
+          "Bronze Type": "string",
+          "Description": "F, M or X"
+         }
+        },
+        {
+         "row": 7,
+         "values": {
+          "Table": "patients",
+          "Column": "postal_code",
+          "Bronze Type": "string",
+          "Description": "Five-character postal code; keep leading zeros"
+         }
+        },
+        {
+         "row": 8,
+         "values": {
+          "Table": "patients",
+          "Column": "is_deleted",
+          "Bronze Type": "string",
+          "Description": "Y when the record is soft-deleted"
+         }
+        }
+       ]
+      }
+     ],
+     "tables": [
+      "patients"
+     ],
+     "clarifications": []
+    }
+   }
+  },
+  "s03_no_object_inventory": {
+   "title": "No object inventory",
+   "workbook": {
+    "name": "domd.xlsx",
+    "size": 15922
+   },
+   "files": [
+    {
+     "name": "claim_lines.csv",
+     "size": 1263
+    },
+    {
+     "name": "claims.csv",
+     "size": 882
+    },
+    {
+     "name": "encounters.csv",
+     "size": 1358
+    },
+    {
+     "name": "patients.csv",
+     "size": 554
+    }
+   ],
+   "intake": {
+    "workbook": "domd.xlsx",
+    "workbook_sha256": "a5d8867e6b6f117d4ab2b31f8848c629cc31577c1bd7be79eab17db442499af7",
+    "sheets": [
+     "Read_Me",
+     "Sources",
+     "Source_Fields",
+     "Mappings",
+     "Joins",
+     "Rules",
+     "QA_Scenarios",
+     "Lineage"
+    ],
+    "n_objects": "unresolved",
+    "scope": "needs_user_confirmation",
+    "objects": [],
+    "sources": [
+     {
+      "source_id": "S04",
+      "file_name": "claim_lines.csv",
+      "declared": true,
+      "uploaded": true,
+      "sha256": "4edc23d6c6124d4501f1dc7bdf3fa997fc931060e22edf8f3e78d2cc7ea91981",
+      "rows": 23,
+      "columns": [
+       "claim_id",
+       "line_number",
+       "procedure_code",
+       "quantity",
+       "unit_price",
+       "billed_amount",
+       "paid_amount",
+       "is_void",
+       "line_note"
+      ]
+     },
+     {
+      "source_id": "S03",
+      "file_name": "claims.csv",
+      "declared": true,
+      "uploaded": true,
+      "sha256": "f9f21c7e4c889d08d93831e18f7116bcf5dc09dee8e1eebe097130f278636755",
+      "rows": 15,
+      "columns": [
+       "claim_id",
+       "encounter_id",
+       "payer_code",
+       "claim_date",
+       "claim_status",
+       "billed_total_reported",
+       "currency_code"
+      ]
+     },
+     {
+      "source_id": "S02",
+      "file_name": "encounters.csv",
+      "declared": true,
+      "uploaded": true,
+      "sha256": "0eecf811b6fe738c80dd8a629edfbed19256c525e672ca66ace62ddf1c87dd50",
+      "rows": 20,
+      "columns": [
+       "encounter_id",
+       "patient_id",
+       "facility_code",
+       "encounter_date",
+       "discharge_date",
+       "encounter_type_code",
+       "chief_complaint",
+       "is_deleted"
+      ]
+     },
+     {
+      "source_id": "S01",
+      "file_name": "patients.csv",
+      "declared": true,
+      "uploaded": true,
+      "sha256": "7f4a6aabbe5c84d0a4e557e898eb8ee13f2d8955e870867b8b45932ed6275469",
+      "rows": 12,
+      "columns": [
+       "patient_id",
+       "first_name",
+       "last_name",
+       "birth_date",
+       "sex_code",
+       "postal_code",
+       "is_deleted"
+      ]
+     }
+    ],
+    "findings": [
+     {
+      "severity": "warning",
+      "code": "no_object_inventory",
+      "message": "no object inventory sheet; the objects must be confirmed by the user",
+      "where": null
+     },
+     {
+      "severity": "warning",
+      "code": "mapping_for_unknown_object",
+      "message": "mapping rows reference O01, which is not in the object inventory",
+      "where": null
+     },
+     {
+      "severity": "warning",
+      "code": "mapping_for_unknown_object",
+      "message": "mapping rows reference O02, which is not in the object inventory",
+      "where": null
+     }
+    ],
+    "mapping_layout": "single_header"
+   },
+   "contracts": {}
+  },
+  "n07_workbook_csv_mismatch": {
+   "title": "Workbook and CSV names disagree",
+   "workbook": {
+    "name": "domd.xlsx",
+    "size": 16745
+   },
+   "files": [
+    {
+     "name": "claim_line.csv",
+     "size": 1263
+    },
+    {
+     "name": "claims.csv",
+     "size": 882
+    },
+    {
+     "name": "encounters.csv",
+     "size": 1358
+    },
+    {
+     "name": "patients.csv",
+     "size": 554
+    }
+   ],
+   "intake": {
+    "workbook": "domd.xlsx",
+    "workbook_sha256": "72eea921d0c84feed11a9ea98a416132287f2cc07bd0c811bafa2453c4a79424",
+    "sheets": [
+     "Read_Me",
+     "Objects",
+     "Sources",
+     "Source_Fields",
+     "Mappings",
+     "Joins",
+     "Rules",
+     "QA_Scenarios",
+     "Lineage"
+    ],
+    "n_objects": 2,
+    "scope": "in_scope",
+    "objects": [
+     {
+      "object_id": "O01",
+      "name": "Curated Encounter",
+      "target_table": "curated_encounter",
+      "grain": "one row per encounter_id",
+      "mapping_rows": 12,
+      "mapped_sources": [
+       "encounters",
+       "patients"
+      ]
+     },
+     {
+      "object_id": "O02",
+      "name": "Curated Claim Reconciliation",
+      "target_table": "curated_claim_reconciliation",
+      "grain": "one row per claim_id",
+      "mapping_rows": 13,
+      "mapped_sources": [
+       "claims",
+       "claim_lines"
+      ]
+     }
+    ],
+    "sources": [
+     {
+      "source_id": null,
+      "file_name": "claim_line.csv",
+      "declared": false,
+      "uploaded": true,
+      "sha256": "4edc23d6c6124d4501f1dc7bdf3fa997fc931060e22edf8f3e78d2cc7ea91981",
+      "rows": 23,
+      "columns": [
+       "claim_id",
+       "line_number",
+       "procedure_code",
+       "quantity",
+       "unit_price",
+       "billed_amount",
+       "paid_amount",
+       "is_void",
+       "line_note"
+      ]
+     },
+     {
+      "source_id": "S04",
+      "file_name": "claim_lines.csv",
+      "declared": true,
+      "uploaded": false,
+      "sha256": null,
+      "rows": null,
+      "columns": []
+     },
+     {
+      "source_id": "S03",
+      "file_name": "claims.csv",
+      "declared": true,
+      "uploaded": true,
+      "sha256": "f9f21c7e4c889d08d93831e18f7116bcf5dc09dee8e1eebe097130f278636755",
+      "rows": 15,
+      "columns": [
+       "claim_id",
+       "encounter_id",
+       "payer_code",
+       "claim_date",
+       "claim_status",
+       "billed_total_reported",
+       "currency_code"
+      ]
+     },
+     {
+      "source_id": "S02",
+      "file_name": "encounters.csv",
+      "declared": true,
+      "uploaded": true,
+      "sha256": "0eecf811b6fe738c80dd8a629edfbed19256c525e672ca66ace62ddf1c87dd50",
+      "rows": 20,
+      "columns": [
+       "encounter_id",
+       "patient_id",
+       "facility_code",
+       "encounter_date",
+       "discharge_date",
+       "encounter_type_code",
+       "chief_complaint",
+       "is_deleted"
+      ]
+     },
+     {
+      "source_id": "S01",
+      "file_name": "patients.csv",
+      "declared": true,
+      "uploaded": true,
+      "sha256": "7f4a6aabbe5c84d0a4e557e898eb8ee13f2d8955e870867b8b45932ed6275469",
+      "rows": 12,
+      "columns": [
+       "patient_id",
+       "first_name",
+       "last_name",
+       "birth_date",
+       "sex_code",
+       "postal_code",
+       "is_deleted"
+      ]
+     }
+    ],
+    "findings": [
+     {
+      "severity": "warning",
+      "code": "undeclared_upload",
+      "message": "claim_line.csv was uploaded but is not in the source inventory",
+      "where": "claim_line.csv"
+     },
+     {
+      "severity": "error",
+      "code": "declared_source_missing",
+      "message": "claim_lines.csv is declared but was not uploaded",
+      "where": "claim_lines.csv"
+     }
+    ],
+    "mapping_layout": "single_header"
+   },
+   "contracts": {
+    "O01": {
+     "object_id": "O01",
+     "workbook_sha256": "72eea921d0c84feed11a9ea98a416132287f2cc07bd0c811bafa2453c4a79424",
+     "object": {
+      "sheet": "Objects",
+      "row": 2,
+      "values": {
+       "Object ID": "O01",
+       "Object Name": "Curated Encounter",
+       "Target Table": "curated_encounter",
+       "Grain": "one row per encounter_id",
+       "Business Key": "encounter_id",
+       "Write Strategy": "merge on encounter_id",
+       "Source IDs": "S01, S02"
+      }
+     },
+     "object_rows": [
+      {
+       "sheet": "Mappings",
+       "header": [
+        "Object ID",
+        "Target Field",
+        "Data Type",
+        "Length",
+        "Required (Y/N)",
+        "Unique (Y/N)",
+        "Source Table",
+        "Source Field",
+        "Transformation",
+        "Join / Filter Condition",
+        "Rule ID"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "encounter_id",
+          "Data Type": "string",
+          "Length": "12",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "Y",
+          "Source Table": "encounters",
+          "Source Field": "encounter_id",
+          "Transformation": "Trim surrounding spaces",
+          "Join / Filter Condition": "encounters.is_deleted <> 'Y'",
+          "Rule ID": "O01-R01"
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "encounter_key",
+          "Data Type": "string",
+          "Length": "20",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "Y",
+          "Source Table": "encounters",
+          "Source Field": "facility_code; encounter_id",
+          "Transformation": "facility_code + ':' + encounter_id (both trimmed)",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R02"
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "patient_id",
+          "Data Type": "string",
+          "Length": "5",
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Source Table": "encounters",
+          "Source Field": "patient_id",
+          "Transformation": "Trim surrounding spaces; null when blank",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R03"
+         }
+        },
+        {
+         "row": 5,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "patient_full_name",
+          "Data Type": "string",
+          "Length": "80",
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Source Table": "patients",
+          "Source Field": "last_name; first_name",
+          "Transformation": "last_name + ', ' + first_name from the matched patient",
+          "Join / Filter Condition": "trim(encounters.patient_id) = patients.patient_id and patients.is_deleted <> 'Y'",
+          "Rule ID": "O01-R04"
+         }
+        },
+        {
+         "row": 6,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "patient_age_years",
+          "Data Type": "integer",
+          "Length": null,
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Source Table": "patients",
+          "Source Field": "birth_date",
+          "Transformation": "Whole years from birth_date to encounter_date",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R05"
+         }
+        },
+        {
+         "row": 7,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "encounter_date",
+          "Data Type": "date",
+          "Length": null,
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "encounters",
+          "Source Field": "encounter_date",
+          "Transformation": "Cast yyyy-MM-dd to date",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R01"
+         }
+        },
+        {
+         "row": 8,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "encounter_type_code",
+          "Data Type": "string",
+          "Length": "3",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "encounters",
+          "Source Field": "encounter_type_code",
+          "Transformation": "Upper-case and trim; codes other than IP, OP, ER become UNK",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R06"
+         }
+        },
+        {
+         "row": 9,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "is_inpatient",
+          "Data Type": "string",
+          "Length": "1",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "encounters",
+          "Source Field": "encounter_type_code",
+          "Transformation": "Y when the normalized type code is IP, else N",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R06"
+         }
+        },
+        {
+         "row": 10,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "length_of_stay_days",
+          "Data Type": "integer",
+          "Length": null,
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Source Table": "encounters",
+          "Source Field": "encounter_date; discharge_date",
+          "Transformation": "Days from encounter_date to discharge_date for IP encounters with a discharge date",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R07"
+         }
+        },
+        {
+         "row": 11,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "patient_match_flag",
+          "Data Type": "string",
+          "Length": "1",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "patients",
+          "Source Field": "patient_id",
+          "Transformation": "Y when a non-deleted patient matched, else N",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R04"
+         }
+        },
+        {
+         "row": 12,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "chief_complaint",
+          "Data Type": "string",
+          "Length": "200",
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Source Table": "encounters",
+          "Source Field": "chief_complaint",
+          "Transformation": "Copy unchanged",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R08"
+         }
+        },
+        {
+         "row": 13,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "source_system",
+          "Data Type": "string",
+          "Length": "10",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "N/A",
+          "Source Field": "N/A",
+          "Transformation": "Constant 'SYNTH_EHR'",
+          "Join / Filter Condition": null,
+          "Rule ID": "O01-R09"
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Joins",
+       "header": [
+        "Object ID",
+        "Left Table",
+        "Right Table",
+        "Join Type",
+        "Condition",
+        "Expected Cardinality",
+        "Filters"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Object ID": "O01",
+          "Left Table": "encounters",
+          "Right Table": "patients",
+          "Join Type": "left",
+          "Condition": "trim(encounters.patient_id) = patients.patient_id",
+          "Expected Cardinality": "many-to-one",
+          "Filters": "encounters.is_deleted <> 'Y'; patients.is_deleted <> 'Y' (applied to the patient side before joining)"
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Rules",
+       "header": [
+        "Rule ID",
+        "Object ID",
+        "Checked At (source/target)",
+        "Rule"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Rule ID": "O01-R01",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "One row per encounter_id. Exclude encounters with is_deleted = 'Y'. encounter_id is trimmed, unique and never null."
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Rule ID": "O01-R02",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "encounter_key is the trimmed facility_code, a colon, and the trimmed encounter_id, for example FAC01:ENC-0001."
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Rule ID": "O01-R03",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "patient_id is encounters.patient_id with surrounding spaces removed. A blank value becomes null."
+         }
+        },
+        {
+         "row": 5,
+         "values": {
+          "Rule ID": "O01-R04",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "Match the trimmed patient_id to patients that are not soft-deleted. When matched, patient_full_name is 'last_name, first_name' and patient_match_flag is Y. When not matched (unknown, blank or deleted patient), the patient fields are null and patient_match_flag is N. The encounter is kept either way."
+         }
+        },
+        {
+         "row": 6,
+         "values": {
+          "Rule ID": "O01-R05",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "patient_age_years is the number of whole years from birth_date to encounter_date: the year difference, minus one if the encounter's month and day come before the birth month and day. A 29 February birthday counts as reached only on 29 February. Null when no patient matched."
+         }
+        },
+        {
+         "row": 7,
+         "values": {
+          "Rule ID": "O01-R06",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "encounter_type_code is upper-cased and trimmed. Valid codes are IP, OP and ER; any other value becomes UNK. is_inpatient is Y only for IP."
+         }
+        },
+        {
+         "row": 8,
+         "values": {
+          "Rule ID": "O01-R07",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "length_of_stay_days is discharge_date minus encounter_date in days, only when the normalized type is IP and discharge_date is present. Same-day discharge is 0. Otherwise null."
+         }
+        },
+        {
+         "row": 9,
+         "values": {
+          "Rule ID": "O01-R08",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "chief_complaint is copied exactly as received, including commas, quotes and units."
+         }
+        },
+        {
+         "row": 10,
+         "values": {
+          "Rule ID": "O01-R09",
+          "Object ID": "O01",
+          "Checked At (source/target)": "target",
+          "Rule": "source_system is always 'SYNTH_EHR'."
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "QA_Scenarios",
+       "header": [
+        "Scenario ID",
+        "Object ID",
+        "Rule IDs",
+        "What to check"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Scenario ID": "QS-01",
+          "Object ID": "O01",
+          "Rule IDs": "O01-R01",
+          "What to check": "Exactly one curated row per non-deleted encounter; no null or duplicate encounter_id."
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Scenario ID": "QS-02",
+          "Object ID": "O01",
+          "Rule IDs": "O01-R03, O01-R04",
+          "What to check": "Encounters whose patient_id has surrounding spaces still match their patient."
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Scenario ID": "QS-03",
+          "Object ID": "O01",
+          "Rule IDs": "O01-R04",
+          "What to check": "Encounters for unknown, blank or soft-deleted patients are kept with null patient fields and flag N."
+         }
+        },
+        {
+         "row": 5,
+         "values": {
+          "Scenario ID": "QS-04",
+          "Object ID": "O01",
+          "Rule IDs": "O01-R05",
+          "What to check": "Ages around birthdays, including a 29 February birthday, follow the whole-year rule."
+         }
+        },
+        {
+         "row": 6,
+         "values": {
+          "Scenario ID": "QS-05",
+          "Object ID": "O01",
+          "Rule IDs": "O01-R06, O01-R07",
+          "What to check": "Type codes are normalized; length of stay only for discharged inpatient encounters."
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Lineage",
+       "header": [
+        "Object ID",
+        "Target Field",
+        "Source Chain"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "patient_full_name",
+          "Source Chain": "patients.last_name, patients.first_name via trim(encounters.patient_id)"
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "patient_age_years",
+          "Source Chain": "patients.birth_date and encounters.encounter_date"
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Object ID": "O01",
+          "Target Field": "encounter_key",
+          "Source Chain": "encounters.facility_code and encounters.encounter_id"
+         }
+        }
+       ]
+      }
+     ],
+     "source_rows": [
+      {
+       "sheet": "Sources",
+       "header": [
+        "Source ID",
+        "File Name",
+        "Bronze Table",
+        "Description",
+        "Row Grain",
+        "Source Key"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Source ID": "S01",
+          "File Name": "patients.csv",
+          "Bronze Table": "patients",
+          "Description": "Fictional patient register",
+          "Row Grain": "one row per patient",
+          "Source Key": "patient_id"
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Source ID": "S02",
+          "File Name": "encounters.csv",
+          "Bronze Table": "encounters",
+          "Description": "Fictional clinic visits",
+          "Row Grain": "one row per encounter",
+          "Source Key": "encounter_id"
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Source_Fields",
+       "header": [
+        "Table",
+        "Column",
+        "Bronze Type",
+        "Description"
+       ],
+       "rows": [
+        {
+         "row": 2,
+         "values": {
+          "Table": "patients",
+          "Column": "patient_id",
+          "Bronze Type": "string",
+          "Description": "Patient identifier, 'P' plus four digits with leading zeros"
+         }
+        },
+        {
+         "row": 3,
+         "values": {
+          "Table": "patients",
+          "Column": "first_name",
+          "Bronze Type": "string",
+          "Description": "Given name; may contain quotes"
+         }
+        },
+        {
+         "row": 4,
+         "values": {
+          "Table": "patients",
+          "Column": "last_name",
+          "Bronze Type": "string",
+          "Description": "Family name; may contain apostrophes or commas"
+         }
+        },
+        {
+         "row": 5,
+         "values": {
+          "Table": "patients",
+          "Column": "birth_date",
+          "Bronze Type": "string",
+          "Description": "Date of birth, yyyy-MM-dd"
+         }
+        },
+        {
+         "row": 6,
+         "values": {
+          "Table": "patients",
+          "Column": "sex_code",
+          "Bronze Type": "string",
+          "Description": "F, M or X"
+         }
+        },
+        {
+         "row": 7,
+         "values": {
+          "Table": "patients",
+          "Column": "postal_code",
+          "Bronze Type": "string",
+          "Description": "Five-character postal code; keep leading zeros"
+         }
+        },
+        {
+         "row": 8,
+         "values": {
+          "Table": "patients",
+          "Column": "is_deleted",
+          "Bronze Type": "string",
+          "Description": "Y when the record is soft-deleted"
+         }
+        },
+        {
+         "row": 9,
+         "values": {
+          "Table": "encounters",
+          "Column": "encounter_id",
+          "Bronze Type": "string",
+          "Description": "Encounter identifier; may carry a hyphenated suffix"
+         }
+        },
+        {
+         "row": 10,
+         "values": {
+          "Table": "encounters",
+          "Column": "patient_id",
+          "Bronze Type": "string",
+          "Description": "Patient identifier; may carry surrounding spaces or be blank"
+         }
+        },
+        {
+         "row": 11,
+         "values": {
+          "Table": "encounters",
+          "Column": "facility_code",
+          "Bronze Type": "string",
+          "Description": "Facility code"
+         }
+        },
+        {
+         "row": 12,
+         "values": {
+          "Table": "encounters",
+          "Column": "encounter_date",
+          "Bronze Type": "string",
+          "Description": "Encounter start date, yyyy-MM-dd"
+         }
+        },
+        {
+         "row": 13,
+         "values": {
+          "Table": "encounters",
+          "Column": "discharge_date",
+          "Bronze Type": "string",
+          "Description": "Discharge date, yyyy-MM-dd; blank when not discharged"
+         }
+        },
+        {
+         "row": 14,
+         "values": {
+          "Table": "encounters",
+          "Column": "encounter_type_code",
+          "Bronze Type": "string",
+          "Description": "Visit type code; case is not controlled"
+         }
+        },
+        {
+         "row": 15,
+         "values": {
+          "Table": "encounters",
+          "Column": "chief_complaint",
+          "Bronze Type": "string",
+          "Description": "Free text; may contain commas, quotes and units"
+         }
+        },
+        {
+         "row": 16,
+         "values": {
+          "Table": "encounters",
+          "Column": "is_deleted",
+          "Bronze Type": "string",
+          "Description": "Y when the record is soft-deleted"
+         }
+        }
+       ]
+      }
+     ],
+     "tables": [
+      "encounters",
+      "patients"
+     ],
+     "clarifications": []
+    },
+    "O02": {
+     "object_id": "O02",
+     "workbook_sha256": "72eea921d0c84feed11a9ea98a416132287f2cc07bd0c811bafa2453c4a79424",
+     "object": {
+      "sheet": "Objects",
+      "row": 3,
+      "values": {
+       "Object ID": "O02",
+       "Object Name": "Curated Claim Reconciliation",
+       "Target Table": "curated_claim_reconciliation",
+       "Grain": "one row per claim_id",
+       "Business Key": "claim_id",
+       "Write Strategy": "merge on claim_id",
+       "Source IDs": "S03, S04"
+      }
+     },
+     "object_rows": [
+      {
+       "sheet": "Mappings",
+       "header": [
+        "Object ID",
+        "Target Field",
+        "Data Type",
+        "Length",
+        "Required (Y/N)",
+        "Unique (Y/N)",
+        "Source Table",
+        "Source Field",
+        "Transformation",
+        "Join / Filter Condition",
+        "Rule ID"
+       ],
+       "rows": [
+        {
+         "row": 14,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "claim_id",
+          "Data Type": "string",
+          "Length": "12",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "Y",
+          "Source Table": "claims",
+          "Source Field": "claim_id",
+          "Transformation": "Trim surrounding spaces",
+          "Join / Filter Condition": "claims.claim_status <> 'VOID'",
+          "Rule ID": "O02-R01"
+         }
+        },
+        {
+         "row": 15,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "encounter_id",
+          "Data Type": "string",
+          "Length": "12",
+          "Required (Y/N)": "N",
+          "Unique (Y/N)": "N",
+          "Source Table": "claims",
+          "Source Field": "encounter_id",
+          "Transformation": "Trim surrounding spaces",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R01"
+         }
+        },
+        {
+         "row": 16,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "payer_code",
+          "Data Type": "string",
+          "Length": "6",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "claims",
+          "Source Field": "payer_code",
+          "Transformation": "Copy unchanged",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R01"
+         }
+        },
+        {
+         "row": 17,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "claim_status",
+          "Data Type": "string",
+          "Length": "8",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "claims",
+          "Source Field": "claim_status",
+          "Transformation": "Copy unchanged",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R01"
+         }
+        },
+        {
+         "row": 18,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "line_count",
+          "Data Type": "integer",
+          "Length": null,
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "claim_lines",
+          "Source Field": "line_number",
+          "Transformation": "Count of non-void lines for the claim; 0 when none",
+          "Join / Filter Condition": "trim(claim_lines.claim_id) = trim(claims.claim_id) and claim_lines.is_void <> 'Y'",
+          "Rule ID": "O02-R02"
+         }
+        },
+        {
+         "row": 19,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "billed_amount_total",
+          "Data Type": "decimal(12,2)",
+          "Length": null,
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "claim_lines",
+          "Source Field": "billed_amount",
+          "Transformation": "Sum of non-void line billed_amount; 0.00 when none",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R03"
+         }
+        },
+        {
+         "row": 20,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "paid_amount_total",
+          "Data Type": "decimal(12,2)",
+          "Length": null,
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "claim_lines",
+          "Source Field": "paid_amount",
+          "Transformation": "Sum of non-void line paid_amount; 0.00 when none",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R03"
+         }
+        },
+        {
+         "row": 21,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "outstanding_amount",
+          "Data Type": "decimal(12,2)",
+          "Length": null,
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "N/A",
+          "Source Field": "N/A",
+          "Transformation": "billed_amount_total - paid_amount_total",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R04"
+         }
+        },
+        {
+         "row": 22,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "header_billed_total",
+          "Data Type": "decimal(12,2)",
+          "Length": null,
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "claims",
+          "Source Field": "billed_total_reported",
+          "Transformation": "Remove thousands separators, cast to decimal(12,2)",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R05"
+         }
+        },
+        {
+         "row": 23,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "reconciliation_status",
+          "Data Type": "string",
+          "Length": "8",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "N/A",
+          "Source Field": "N/A",
+          "Transformation": "BALANCED when header_billed_total = billed_amount_total, else MISMATCH",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R05"
+         }
+        },
+        {
+         "row": 24,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "exception_line_count",
+          "Data Type": "integer",
+          "Length": null,
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "claim_lines",
+          "Source Field": "quantity; unit_price; billed_amount; paid_amount",
+          "Transformation": "Count of non-void lines that break line rule O02-R06",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R06"
+         }
+        },
+        {
+         "row": 25,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "has_line_exception",
+          "Data Type": "string",
+          "Length": "1",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "N/A",
+          "Source Field": "N/A",
+          "Transformation": "Y when exception_line_count > 0, else N",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R06"
+         }
+        },
+        {
+         "row": 26,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "currency_code",
+          "Data Type": "string",
+          "Length": "3",
+          "Required (Y/N)": "Y",
+          "Unique (Y/N)": "N",
+          "Source Table": "claims",
+          "Source Field": "currency_code",
+          "Transformation": "Copy unchanged",
+          "Join / Filter Condition": null,
+          "Rule ID": "O02-R01"
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Joins",
+       "header": [
+        "Object ID",
+        "Left Table",
+        "Right Table",
+        "Join Type",
+        "Condition",
+        "Expected Cardinality",
+        "Filters"
+       ],
+       "rows": [
+        {
+         "row": 3,
+         "values": {
+          "Object ID": "O02",
+          "Left Table": "claims",
+          "Right Table": "claim_lines",
+          "Join Type": "left, after aggregating lines to one row per claim",
+          "Condition": "trim(claims.claim_id) = trim(claim_lines.claim_id)",
+          "Expected Cardinality": "one-to-many before aggregation",
+          "Filters": "claims.claim_status <> 'VOID'; claim_lines.is_void <> 'Y'"
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Rules",
+       "header": [
+        "Rule ID",
+        "Object ID",
+        "Checked At (source/target)",
+        "Rule"
+       ],
+       "rows": [
+        {
+         "row": 11,
+         "values": {
+          "Rule ID": "O02-R01",
+          "Object ID": "O02",
+          "Checked At (source/target)": "target",
+          "Rule": "One row per claim_id. Exclude claims with claim_status = 'VOID'. claim_id and encounter_id are trimmed. Claims with a resubmission suffix (for example -A) are separate claims. Claims are kept even if their encounter is not in O01."
+         }
+        },
+        {
+         "row": 12,
+         "values": {
+          "Rule ID": "O02-R02",
+          "Object ID": "O02",
+          "Checked At (source/target)": "source",
+          "Rule": "Match lines to claims on trimmed claim_id. Ignore voided lines (is_void = 'Y') and lines whose claim is void or absent. line_count is the number of remaining lines; a claim with no lines has 0."
+         }
+        },
+        {
+         "row": 13,
+         "values": {
+          "Rule ID": "O02-R03",
+          "Object ID": "O02",
+          "Checked At (source/target)": "source",
+          "Rule": "Aggregate lines to one row per claim before joining to the claim header. billed_amount_total and paid_amount_total are exact decimal sums of the remaining lines, two decimal places; 0.00 when there are none. Never use floating point."
+         }
+        },
+        {
+         "row": 14,
+         "values": {
+          "Rule ID": "O02-R04",
+          "Object ID": "O02",
+          "Checked At (source/target)": "target",
+          "Rule": "outstanding_amount = billed_amount_total - paid_amount_total. It can be negative."
+         }
+        },
+        {
+         "row": 15,
+         "values": {
+          "Rule ID": "O02-R05",
+          "Object ID": "O02",
+          "Checked At (source/target)": "target",
+          "Rule": "header_billed_total is billed_total_reported with thousands separators removed, as decimal(12,2). reconciliation_status is BALANCED when header_billed_total equals billed_amount_total, otherwise MISMATCH."
+         }
+        },
+        {
+         "row": 16,
+         "values": {
+          "Rule ID": "O02-R06",
+          "Object ID": "O02",
+          "Checked At (source/target)": "source",
+          "Rule": "Line rule, checked on each non-void claim line before aggregation: a line is an exception when quantity <= 0, or paid_amount > billed_amount, or billed_amount differs from quantity x unit_price rounded half-up to two decimals. exception_line_count counts such lines per claim; has_line_exception is Y when it is above zero."
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "QA_Scenarios",
+       "header": [
+        "Scenario ID",
+        "Object ID",
+        "Rule IDs",
+        "What to check"
+       ],
+       "rows": [
+        {
+         "row": 7,
+         "values": {
+          "Scenario ID": "QS-06",
+          "Object ID": "O02",
+          "Rule IDs": "O02-R01",
+          "What to check": "Exactly one row per non-void claim, including claims with no lines and resubmitted claims."
+         }
+        },
+        {
+         "row": 8,
+         "values": {
+          "Scenario ID": "QS-07",
+          "Object ID": "O02",
+          "Rule IDs": "O02-R02, O02-R03",
+          "What to check": "Totals equal the exact sum of non-void lines; voided lines and lines without a claim header are ignored."
+         }
+        },
+        {
+         "row": 9,
+         "values": {
+          "Scenario ID": "QS-08",
+          "Object ID": "O02",
+          "Rule IDs": "O02-R05",
+          "What to check": "Header totals with thousands separators are parsed; mismatching headers are flagged, not corrected."
+         }
+        },
+        {
+         "row": 10,
+         "values": {
+          "Scenario ID": "QS-09",
+          "Object ID": "O02",
+          "Rule IDs": "O02-R06",
+          "What to check": "Line exceptions are found on the lines themselves, including inside claims whose totals balance."
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Lineage",
+       "header": [
+        "Object ID",
+        "Target Field",
+        "Source Chain"
+       ],
+       "rows": [
+        {
+         "row": 5,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "billed_amount_total",
+          "Source Chain": "sum(claim_lines.billed_amount) over non-void lines"
+         }
+        },
+        {
+         "row": 6,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "paid_amount_total",
+          "Source Chain": "sum(claim_lines.paid_amount) over non-void lines"
+         }
+        },
+        {
+         "row": 7,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "reconciliation_status",
+          "Source Chain": "claims.billed_total_reported compared with billed_amount_total"
+         }
+        },
+        {
+         "row": 8,
+         "values": {
+          "Object ID": "O02",
+          "Target Field": "has_line_exception",
+          "Source Chain": "claim_lines.quantity, unit_price, billed_amount, paid_amount"
+         }
+        }
+       ]
+      }
+     ],
+     "source_rows": [
+      {
+       "sheet": "Sources",
+       "header": [
+        "Source ID",
+        "File Name",
+        "Bronze Table",
+        "Description",
+        "Row Grain",
+        "Source Key"
+       ],
+       "rows": [
+        {
+         "row": 4,
+         "values": {
+          "Source ID": "S03",
+          "File Name": "claims.csv",
+          "Bronze Table": "claims",
+          "Description": "Fictional claim headers",
+          "Row Grain": "one row per claim",
+          "Source Key": "claim_id"
+         }
+        },
+        {
+         "row": 5,
+         "values": {
+          "Source ID": "S04",
+          "File Name": "claim_lines.csv",
+          "Bronze Table": "claim_lines",
+          "Description": "Fictional claim service lines",
+          "Row Grain": "one row per claim line",
+          "Source Key": "claim_id + line_number"
+         }
+        }
+       ]
+      },
+      {
+       "sheet": "Source_Fields",
+       "header": [
+        "Table",
+        "Column",
+        "Bronze Type",
+        "Description"
+       ],
+       "rows": [
+        {
+         "row": 17,
+         "values": {
+          "Table": "claims",
+          "Column": "claim_id",
+          "Bronze Type": "string",
+          "Description": "Claim identifier; may carry surrounding spaces or a resubmission suffix"
+         }
+        },
+        {
+         "row": 18,
+         "values": {
+          "Table": "claims",
+          "Column": "encounter_id",
+          "Bronze Type": "string",
+          "Description": "Encounter the claim bills for"
+         }
+        },
+        {
+         "row": 19,
+         "values": {
+          "Table": "claims",
+          "Column": "payer_code",
+          "Bronze Type": "string",
+          "Description": "Payer code"
+         }
+        },
+        {
+         "row": 20,
+         "values": {
+          "Table": "claims",
+          "Column": "claim_date",
+          "Bronze Type": "string",
+          "Description": "Claim date, yyyy-MM-dd"
+         }
+        },
+        {
+         "row": 21,
+         "values": {
+          "Table": "claims",
+          "Column": "claim_status",
+          "Bronze Type": "string",
+          "Description": "PAID, PARTIAL, DENIED, PENDING or VOID"
+         }
+        },
+        {
+         "row": 22,
+         "values": {
+          "Table": "claims",
+          "Column": "billed_total_reported",
+          "Bronze Type": "string",
+          "Description": "Header billed total as sent by the payer system; may contain thousands separators"
+         }
+        },
+        {
+         "row": 23,
+         "values": {
+          "Table": "claims",
+          "Column": "currency_code",
+          "Bronze Type": "string",
+          "Description": "Always USD in this extract"
+         }
+        },
+        {
+         "row": 24,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "claim_id",
+          "Bronze Type": "string",
+          "Description": "Claim identifier; may carry surrounding spaces"
+         }
+        },
+        {
+         "row": 25,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "line_number",
+          "Bronze Type": "string",
+          "Description": "Line sequence within the claim"
+         }
+        },
+        {
+         "row": 26,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "procedure_code",
+          "Bronze Type": "string",
+          "Description": "Fictional procedure code"
+         }
+        },
+        {
+         "row": 27,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "quantity",
+          "Bronze Type": "string",
+          "Description": "Units billed, whole number"
+         }
+        },
+        {
+         "row": 28,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "unit_price",
+          "Bronze Type": "string",
+          "Description": "Price per unit; up to three decimal places"
+         }
+        },
+        {
+         "row": 29,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "billed_amount",
+          "Bronze Type": "string",
+          "Description": "Line billed amount, two decimal places"
+         }
+        },
+        {
+         "row": 30,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "paid_amount",
+          "Bronze Type": "string",
+          "Description": "Line paid amount, two decimal places"
+         }
+        },
+        {
+         "row": 31,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "is_void",
+          "Bronze Type": "string",
+          "Description": "Y when the line is voided"
+         }
+        },
+        {
+         "row": 32,
+         "values": {
+          "Table": "claim_lines",
+          "Column": "line_note",
+          "Bronze Type": "string",
+          "Description": "Free text; may contain commas and quotes"
+         }
+        }
+       ]
+      }
+     ],
+     "tables": [
+      "claim_lines",
+      "claims"
+     ],
+     "clarifications": []
+    }
+   }
+  }
+ }
+}

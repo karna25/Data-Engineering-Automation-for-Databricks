@@ -61,7 +61,8 @@ The workflow is orchestrated by **LangGraph** around **Claude**, which acts only
 | [`eval/`](eval/README.md) | Offline expected outcomes, reference implementation, evaluator and mutation tools. Never readable at runtime |
 | [`docs/platform/`](docs/platform/README.md) | Databricks design: service principals, Unity Catalog permissions, per-run schemas, readiness checklist, DOMD format |
 | [`app/backend/`](app/backend/README.md) | FastAPI service: intake, approval, sandbox, ingestion, notebook scan, jobs, QA evidence, signoff. Runs against a fake workspace by default |
-| [`scripts/`](scripts/) | Fixture generation and validation |
+| [`app/frontend/`](app/frontend/) | React + TypeScript UI. Runs on labelled mock data until wired to the backend |
+| [`scripts/`](scripts/) | Fixture generation and validation, and the UI mock catalog |
 | [`tools/`](tools/) | Knowledge-base checks |
 | [`tests/`](tests/) | Automated tests |
 | [`docs/specification/`](docs/specification/product-specification-v4.1.md) | The product specification (v4.1), the source of every policy in the knowledge base |
@@ -89,7 +90,7 @@ python -m dbxauto        # local API on 127.0.0.1, port 8000
 
 ## Status
 
-The knowledge base, synthetic fixtures, offline evaluator, platform design, backend services and the typed tool surface are complete. The backend runs against a fake Databricks workspace until live checks are authorized. The UI and agent workflow follow; see the [roadmap](docs/roadmap.md).
+The knowledge base, synthetic fixtures, offline evaluator, platform design, backend services, the typed tool surface and a mock-data UI are complete. The backend runs against a fake Databricks workspace until live checks are authorized. Wiring the UI to the backend and the agent workflow follow; see the [roadmap](docs/roadmap.md).
 
 ## Security and data
 
