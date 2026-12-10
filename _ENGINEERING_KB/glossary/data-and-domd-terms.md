@@ -31,7 +31,7 @@ Short, non-ambiguous definitions for data and DOMD vocabulary. For every role. E
 | **Target grain** | What one curated row represents (for example one row per key) | [Keys and grain](../data-contracts/keys-grain-and-cardinality.md) |
 | **Source-grain validation** | Checking a rule on source rows before aggregation removes the columns or rows it needs | [Source versus target grain](../data-contracts/source-grain-vs-target-grain-rules.md) |
 | **Idempotency** | Re-executing the same revision on the same input yields the same curated rows, no duplicates | [Idempotent writes](../transformation-rules/idempotent-curated-writes.md) |
-| **Curated technical columns** | Proposed columns such as `_pk`, `_run_id`, `_created_at`, `_updated_at`, `_dev_revision_sha`; final names in Phase 0.2 | [Idempotent writes](../transformation-rules/idempotent-curated-writes.md) |
+| **Curated technical columns** | Proposed columns such as `_pk`, `_run_id`, `_created_at`, `_updated_at`, `_dev_revision_sha`; final names in the platform design | [Idempotent writes](../transformation-rules/idempotent-curated-writes.md) |
 | **Lineage** | Traceable chain source file → Bronze column → rule → curated column | [Lineage and lookups](../domd/lineage-rule-ids-and-lookups.md) |
 | **Rule ID** | Stable identifier of a business rule in the approved contract | [Lineage and lookups](../domd/lineage-rule-ids-and-lookups.md) |
 

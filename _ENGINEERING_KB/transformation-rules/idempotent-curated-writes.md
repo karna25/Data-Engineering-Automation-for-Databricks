@@ -26,7 +26,7 @@ Defines how Development writes the curated table so that reruns never duplicate 
 *Guidance:*
 - **`MERGE`**: upsert on the approved business key. Suits objects with a stable key.
 - **Scoped overwrite**: replace the whole curated table (or a declared partition) of this run. Suits small objects or keyless rebuilds; scope must be the run's own table only.
-- **Proposed curated technical columns** (final names set in Phase 0.2): `_pk` (key value built deterministically from the configured key columns), `_run_id`, `_created_at`, `_updated_at`, `_dev_revision_sha` (hash of the Development revision that wrote the row); a soft-delete column only if the DOMD requires it.
+- **Proposed curated technical columns** (final names in [per-run schemas](../../docs/platform/per-run-schemas.md)): `_pk` (key value built deterministically from the configured key columns), `_run_id`, `_created_at`, `_updated_at`, `_dev_revision_sha` (hash of the Development revision that wrote the row); a soft-delete column only if the DOMD requires it.
 - **Immutable input/revision lineage**: each write is attributable to the Bronze file hashes of the run and the Development revision hash.
 
 ## Decision rules

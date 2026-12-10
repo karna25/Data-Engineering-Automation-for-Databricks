@@ -57,6 +57,11 @@ The workflow is orchestrated by **LangGraph** around **Claude**, which acts only
 | Path | Contents |
 | --- | --- |
 | [`_ENGINEERING_KB/`](_ENGINEERING_KB/README.md) | The engineering knowledge base: the rules the system and its reviewers follow, in nine areas from DOMD interpretation to run states |
+| [`_FIXTURES/`](_FIXTURES/README.md) | Fictional upload bundles: the flagship clinic fixture, an alternate library fixture and nine problem variants |
+| [`eval/`](eval/README.md) | Offline expected outcomes, reference implementation, evaluator and mutation tools. Never readable at runtime |
+| [`docs/platform/`](docs/platform/README.md) | Databricks design: service principals, Unity Catalog permissions, per-run schemas, readiness checklist, DOMD format |
+| [`tools/`](tools/) | Fixture generation and validation, knowledge-base checks |
+| [`tests/`](tests/) | Automated tests |
 | [`docs/specification/`](docs/specification/product-specification-v4.1.md) | The product specification (v4.1), the source of every policy in the knowledge base |
 | [`docs/reference-patterns.md`](docs/reference-patterns.md) | Abstracted mapping-workbook and notebook patterns, and how this project adapts them |
 | [`docs/knowledge-base-retrieval.md`](docs/knowledge-base-retrieval.md) | Which knowledge each role may retrieve, and how |
@@ -71,9 +76,16 @@ The workflow is orchestrated by **LangGraph** around **Claude**, which acts only
 3. For the security model, read [containment](_ENGINEERING_KB/notebook-security/containment-model.md) and [service principals](_ENGINEERING_KB/notebook-security/service-principals-and-grants.md).
 4. For how results are judged, read [the QA flow](_ENGINEERING_KB/quality-and-testing/qa-flow-and-strategy.md) and [run states](_ENGINEERING_KB/agent-policies/run-states-and-roll-up.md).
 
+## Development
+
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest
+```
+
 ## Status
 
-The knowledge base is complete and under review. Synthetic fixtures, the backend, UI and agent workflow are built in later milestones; see the [roadmap](docs/roadmap.md).
+The knowledge base, synthetic fixtures, offline evaluator and platform design are complete. The backend, UI and agent workflow follow; see the [roadmap](docs/roadmap.md).
 
 ## Security and data
 

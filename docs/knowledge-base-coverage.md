@@ -125,15 +125,15 @@ The five gaps from the earlier v4.1 review are listed as open questions OQ-01 to
 | OQ-03 | **QA independence limited by a shared reading of the mapping.** Dev and QA share one Claude-produced contract; a shared misreading passes QA. | [known limits](../_ENGINEERING_KB/qa-independence/known-independence-limits.md#definitions-and-authority) | Design review |
 | OQ-04 | **120-minute worst case against the 90-minute cap.** Sequential Dev 1+2 and QA 1+2 jobs at 20 min each = 120 min per object. | [job accounting](../_ENGINEERING_KB/databricks-operations/compute-authorization-and-job-accounting.md#synthetic-examples) | User / design review |
 | OQ-05 | **Late permission testing.** | **Settled** by the project owner's standing decision (D-02 to D-04); kept here for traceability. | Closed |
-| OQ-06 | Row-level versus sheet-level object-ID binding in mapping sheets. | [minimum structure](../_ENGINEERING_KB/domd/minimum-supported-structure.md#definitions-and-authority) | Phase 0.2 |
-| OQ-07 | "QA scenarios" in the fixture DOMD versus no expected results in `_FIXTURES/`. | [injected-input testing](../_ENGINEERING_KB/quality-and-testing/injected-input-testing-and-eval-boundary.md#edge-cases-failure-conditions-and-escalation) | Phase 0.2 |
+| OQ-06 | Row-level versus sheet-level object-ID binding in mapping sheets. **Decided (D-11).** | [minimum structure](../_ENGINEERING_KB/domd/minimum-supported-structure.md#definitions-and-authority) | Phase 0.2 |
+| OQ-07 | "QA scenarios" in the fixture DOMD versus no expected results in `_FIXTURES/`. **Decided (D-12).** | [injected-input testing](../_ENGINEERING_KB/quality-and-testing/injected-input-testing-and-eval-boundary.md#edge-cases-failure-conditions-and-escalation) | Phase 0.2 |
 | OQ-08 | Physical evidence-volume path syntax, exit-value size limit, evidence file naming on rerun. | [evidence format](../_ENGINEERING_KB/quality-and-testing/qa-evidence-format.md#definitions-and-authority) | Design review |
 | OQ-09 | Exact Databricks permission names (run-as another service principal, volume privileges, workspace folder permissions). | [principals and grants](../_ENGINEERING_KB/notebook-security/service-principals-and-grants.md#definitions-and-authority) | Phase 0.2 documents; Phase 6 checks |
 | OQ-10 | Verdict precedence when a verified evidence file has both `fail` and `error` assertions. | [evidence format](../_ENGINEERING_KB/quality-and-testing/qa-evidence-format.md#decision-rules) | Design review |
 | OQ-11 | Telling a code-caused timeout from a platform-caused timeout. | [failure classes](../_ENGINEERING_KB/agent-policies/failure-classes.md#edge-cases-failure-conditions-and-escalation) | Phase 1/5 |
 | OQ-12 | Whether an object in `awaiting_human_decision` blocks the run roll-up. | [run states](../_ENGINEERING_KB/agent-policies/run-states-and-roll-up.md#edge-cases-failure-conditions-and-escalation) | Design review |
-| OQ-13 | Re-ingestion within a run after curated output exists: rebuild curated? invalidate QA? | [Bronze ingestion](../_ENGINEERING_KB/databricks-operations/bronze-ingestion-contract.md#edge-cases-failure-conditions-and-escalation) | Design review |
-| OQ-14 | Retention/cleanup policy and `<run_id>` format (Spec §17). | [per-run layout](../_ENGINEERING_KB/databricks-operations/per-run-schema-layout-and-retention.md#definitions-and-authority) | Phase 0.2 / design review |
+| OQ-13 | Re-ingestion within a run after curated output exists: rebuild curated? invalidate QA? **Decided (D-13).** | [Bronze ingestion](../_ENGINEERING_KB/databricks-operations/bronze-ingestion-contract.md#edge-cases-failure-conditions-and-escalation) | Design review |
+| OQ-14 | Retention/cleanup policy and `<run_id>` format (Spec §17). **Decided (D-14).** | [per-run layout](../_ENGINEERING_KB/databricks-operations/per-run-schema-layout-and-retention.md#definitions-and-authority) | Phase 0.2 / design review |
 | OQ-15 | Approve the lookup data rule as policy. | [lineage and lookups](../_ENGINEERING_KB/domd/lineage-rule-ids-and-lookups.md#definitions-and-authority) | User |
 | OQ-16 | What counts as a "useful" output limit in the pre-call check. | [model budget](../_ENGINEERING_KB/agent-policies/model-budget-and-pre-call-check.md#edge-cases-failure-conditions-and-escalation) | Phase 5 |
 | OQ-17 | How the reserve for other objects is computed. | [model budget](../_ENGINEERING_KB/agent-policies/model-budget-and-pre-call-check.md#edge-cases-failure-conditions-and-escalation) | Phase 5 |
@@ -159,6 +159,11 @@ The five gaps from the earlier v4.1 review are listed as open questions OQ-01 to
 | D-07 | Examples use neutral fictional domains and object IDs like `O99`, so nothing reads as the Phase 0.2 flagship contract or an answer key. |
 | D-08 | QA retrieval restricted to `qa_retrievable: true` pages (44 of 57). |
 | D-09 | Lookup data rule recorded as engineering guidance pending approval (OQ-15). |
+| D-11 | Mapping rows carry an object ID; a sheet-level binding is accepted only when the object inventory names the sheet, and the row-level ID wins ([DOMD format](platform/domd-format.md)). Closes OQ-06. |
+| D-12 | Fixture `QA_Scenarios` sheets state rules to check, never outcomes; all expected results live in `eval/`. Closes OQ-07. |
+| D-13 | Re-ingesting a file within a run marks dependent curated objects and QA results stale; they must be rebuilt before the run can succeed ([per-run schemas](platform/per-run-schemas.md)). Closes OQ-13. |
+| D-14 | Run ID format `r<YYYYMMDD><4 chars>`; schemas kept until explicit user cleanup, which lists what it will drop and asks for confirmation. Closes OQ-14. |
+| D-15 | Final curated technical columns: `_pk`, `_run_id`, `_created_at`, `_updated_at`, `_dev_revision_sha`. |
 | D-10 | Until OQ-01 is decided, the ledger proposal reports `is_terminal` and `repair_rounds_remaining` alongside state names instead of inventing new states. |
 
 ### Spec §17 design-review items (all open)
