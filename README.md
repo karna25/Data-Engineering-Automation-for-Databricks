@@ -64,6 +64,7 @@ The workflow is orchestrated by **LangGraph** around **Claude**, which acts only
 | [`tools/`](tools/) | Fixture generation and validation, knowledge-base checks |
 | [`tests/`](tests/) | Automated tests |
 | [`docs/specification/`](docs/specification/product-specification-v4.1.md) | The product specification (v4.1), the source of every policy in the knowledge base |
+| [`docs/tools/tool-inventory.md`](docs/tools/tool-inventory.md) | The typed tools model roles may call, their side effects and role scopes, and what stays out of reach |
 | [`docs/reference-patterns.md`](docs/reference-patterns.md) | Abstracted mapping-workbook and notebook patterns, and how this project adapts them |
 | [`docs/knowledge-base-retrieval.md`](docs/knowledge-base-retrieval.md) | Which knowledge each role may retrieve, and how |
 | [`docs/knowledge-base-coverage.md`](docs/knowledge-base-coverage.md) | Requirement traceability, open questions, risks and decisions |
@@ -82,12 +83,12 @@ The workflow is orchestrated by **LangGraph** around **Claude**, which acts only
 ```bash
 python -m pip install -e ".[dev]"
 python -m pytest
-python -m dbxauto        # local API on http://127.0.0.1:8000
+python -m dbxauto        # local API on 127.0.0.1, port 8000
 ```
 
 ## Status
 
-The knowledge base, synthetic fixtures, offline evaluator, platform design and backend services are complete. The backend runs against a fake Databricks workspace until live checks are authorized. The tool layer, UI and agent workflow follow; see the [roadmap](docs/roadmap.md).
+The knowledge base, synthetic fixtures, offline evaluator, platform design, backend services and the typed tool surface are complete. The backend runs against a fake Databricks workspace until live checks are authorized. The UI and agent workflow follow; see the [roadmap](docs/roadmap.md).
 
 ## Security and data
 

@@ -6,10 +6,10 @@ The backend is a local FastAPI service that owns every deterministic part of a r
 
 ```bash
 python -m pip install -e ".[dev]"
-python -m dbxauto            # serves http://127.0.0.1:8000
+python -m dbxauto            # serves the API on 127.0.0.1, port 8000
 ```
 
-The API is documented at `http://127.0.0.1:8000/docs`. By default it uses an **in-memory fake Databricks workspace**: every event it emits is marked `synthetic`, and nothing reaches a real workspace. The live adapter (`dbxauto/databricks/live.py`) is a guard that refuses every call until live checks are authorized.
+Interactive API documentation is served at the `/docs` path. By default it uses an **in-memory fake Databricks workspace**: every event it emits is marked `synthetic`, and nothing reaches a real workspace. The live adapter (`dbxauto/databricks/live.py`) is a guard that refuses every call until live checks are authorized.
 
 ## Modules
 
@@ -27,6 +27,9 @@ The API is documented at `http://127.0.0.1:8000/docs`. By default it uses an **i
 | `jobs.py` | Notebook import, idempotent submission under the role's identity, polling, failure classes, cancel, reconcile |
 | `evidence.py` | QA summary and evidence-file verification (identity, path, hash, structure, verdict) |
 | `budget.py` | Model budget ledger and worst-case pre-call check. Refuses all calls until pricing is configured |
+| `contracts.py` | Object-scoped contract retrieval: every DOMD row for one object, verbatim with sheet and row numbers, hashed |
+| `knowledge.py` | Role-scoped keyword search over the knowledge base (`eval/` is never indexed) |
+| `tools.py` | The typed tool catalog for model roles and its dispatcher; see [tool inventory](../../docs/tools/tool-inventory.md) |
 | `runs.py` | `RunManager`: the business workflow that ties the services together |
 | `api.py` | HTTP endpoints and a server-sent event stream for the UI |
 | `databricks/` | Workspace client protocol, the fake workspace and the guarded live adapter |
@@ -45,6 +48,9 @@ The API is documented at `http://127.0.0.1:8000/docs`. By default it uses an **i
 | `POST /api/runs/{id}/objects/{oid}/notebooks` | Store and scan a notebook revision |
 | `POST /api/runs/{id}/objects/{oid}/run` | Run an approved revision as the role's identity |
 | `POST /api/runs/{id}/objects/{oid}/signoff` | Record a person's business decision |
+| `GET /api/runs/{id}/objects/{oid}/contract` | Object contract |
+| `GET /api/runs/{id}/objects/{oid}/clarifications`, `POST …/{cid}/answer` | Review and answer clarifications |
+| `GET /api/tools` | Model tool catalog with JSON schemas |
 | `POST /api/runs/{id}/cancel` | Cancel active jobs and stop the run |
 | `GET /api/runs/{id}/artifacts`, `/jobs`, `/evidence`, `/events` | Run records |
 | `GET /api/runs/{id}/stream` | Server-sent events |

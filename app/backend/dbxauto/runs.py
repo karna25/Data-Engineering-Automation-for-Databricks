@@ -5,6 +5,7 @@ AI roles (added later) call into it through typed tools; they never bypass it.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 from dataclasses import dataclass, field
@@ -389,3 +390,75 @@ class RunManager:
             "jobs": {"used": self.jobs.jobs_used(run_id), "cap": self.s.caps.max_notebook_jobs},
             "approval": json.loads(r["approval_json"]) if r["approval_json"] else None,
         }
+
+
+    # ------------------------------------------------------------------ contracts, clarifications, schemas
+    def workbook_path(self, run_id: str) -> Path:
+        rep = self.intake(run_id)
+        return self.s.upload_dir / run_id / rep["workbook"]
+
+    def approved_object_ids(self, run_id: str) -> list[str]:
+        env = json.loads(self.run(run_id)["approval_json"] or "{}")
+        return env.get("object_ids", [])
+
+    def object_contract(self, run_id: str, object_id: str) -> tuple[dict, dict]:
+        """Return (contract, artifact). The contract is stored once per revision as an immutable artifact."""
+        from .contracts import extract_contract
+        if object_id not in self.approved_object_ids(run_id):
+            raise RunError(f"{object_id} is not in the run's approved scope")
+        clar = [json.loads(self.store.read(a["artifact_id"])) for a in self.store.list(run_id, object_id, "clarification")]
+        contract = extract_contract(self.workbook_path(run_id), object_id, [c for c in clar if c.get("answer")])
+        data = json.dumps(contract.to_dict(), indent=2, sort_keys=True, default=str).encode()
+        for a in self.store.list(run_id, object_id, "object_contract"):
+            if a["sha256"] == hashlib.sha256(data).hexdigest():
+                return contract.to_dict(), self.store.get(a["artifact_id"])
+        art = self.store.put(run_id=run_id, object_id=object_id, artifact_type="object_contract", produced_by="contract_service", data=data)
+        self._event(run_id, "contract_resolved", object_id, {"artifact_id": art["artifact_id"], "sha256": art["sha256"]})
+        if self.obj(run_id, object_id)["state"] == "pending":
+            self.set_object_state(run_id, object_id, "contract_ready", "object contract resolved", {"artifact_id": art["artifact_id"]})
+        return contract.to_dict(), art
+
+    def bronze_schema(self, run_id: str, tables: list[str] | None = None) -> list[dict]:
+        row = self.ledger.one("SELECT detail_json FROM ingestions WHERE run_id = ? AND status = 'succeeded' ORDER BY attempt DESC LIMIT 1", (run_id,))
+        if not row:
+            raise RunError("Bronze has not been loaded for this run")
+        out = []
+        for t in json.loads(row["detail_json"])["tables"]:
+            short = t["table"].rsplit(".", 1)[-1]
+            if tables and short not in tables:
+                continue
+            out.append({"table": t["table"], "source_file": t["file_name"], "rows": t["rows"], "file_sha256": t["sha256"],
+                        "columns": [{"name": c, "type": "string", "source_header": h} for h, c in t["columns"].items()],
+                        "audit_columns": ["_ingest_run_id", "_ingested_at", "_source_file", "_file_sha256", "_source_row_number"]})
+        return out
+
+    def request_clarification(self, run_id: str, object_id: str, question: str, rule_refs: list[str], asked_by: str) -> dict:
+        o = self.obj(run_id, object_id)
+        if o["state"] not in {"pending", "contract_ready", "awaiting_clarification"}:
+            raise RunError(f"clarifications are raised before code generation; {object_id} is {o['state']}")
+        body = {"question": question.strip(), "rule_refs": rule_refs, "asked_by": asked_by, "asked_at": now(), "answer": None}
+        art = self.store.put(run_id=run_id, object_id=object_id, artifact_type="clarification", produced_by=asked_by,
+                             data=json.dumps(body, indent=2).encode())
+        if o["state"] == "pending":
+            self.set_object_state(run_id, object_id, "contract_ready", "contract under review")
+        if o["state"] != "awaiting_clarification":
+            self.set_object_state(run_id, object_id, "awaiting_clarification", question[:300], {"artifact_id": art["artifact_id"]})
+        self._event(run_id, "clarification_requested", object_id, {"artifact_id": art["artifact_id"], "question": question[:500]})
+        return {"clarification_id": art["artifact_id"], "state": "awaiting_clarification"}
+
+    def answer_clarification(self, run_id: str, object_id: str, clarification_id: str, answer: str, by: str) -> dict:
+        art = self.store.get(clarification_id)
+        if art["artifact_type"] != "clarification" or art["object_id"] != object_id or art["run_id"] != run_id:
+            raise RunError("unknown clarification for this object")
+        body = json.loads(self.store.read(clarification_id))
+        body.update({"answer": answer.strip(), "answered_by": by, "answered_at": now(), "question_id": clarification_id})
+        new = self.store.put(run_id=run_id, object_id=object_id, artifact_type="clarification", produced_by=by,
+                             data=json.dumps(body, indent=2).encode(), parent_id=clarification_id)
+        open_q = [a for a in self.store.list(run_id, object_id, "clarification")
+                  if not json.loads(self.store.read(a["artifact_id"])).get("answer")
+                  and not any(json.loads(self.store.read(b["artifact_id"])).get("question_id") == a["artifact_id"]
+                              for b in self.store.list(run_id, object_id, "clarification"))]
+        if not open_q and self.obj(run_id, object_id)["state"] == "awaiting_clarification":
+            self.set_object_state(run_id, object_id, "contract_ready", "clarification answered", {"artifact_id": new["artifact_id"]})
+        self._event(run_id, "clarification_answered", object_id, {"artifact_id": new["artifact_id"], "by": by})
+        return {"clarification_id": new["artifact_id"], "state": self.obj(run_id, object_id)["state"]}

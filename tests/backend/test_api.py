@@ -58,3 +58,9 @@ def test_cors_is_local_only(mgr):
     c = client(mgr)
     r = c.options("/api/health", headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "GET"})
     assert r.headers.get("access-control-allow-origin") is None
+
+
+def test_tool_catalog_endpoint(mgr):
+    r = client(mgr).get("/api/tools").json()
+    assert {t["name"] for t in r["tools"]} >= {"get_object_contract", "run_notebook"}
+    assert "approve_run" in r["not_model_tools"]

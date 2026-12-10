@@ -52,6 +52,11 @@ class RunNotebookBody(BaseModel):
     wait_seconds: float = 0
 
 
+class ClarificationAnswer(BaseModel):
+    answer: str = Field(min_length=1, max_length=4000)
+    by: str = "local-user"
+
+
 class SignoffBody(BaseModel):
     decision: str = Field(pattern="^(pending|accepted|rejected)$")
     by: str = "local-user"
@@ -144,6 +149,28 @@ def create_app(manager: RunManager | None = None) -> FastAPI:
     @app.post("/api/runs/{run_id}/objects/{object_id}/run")
     def run_notebook(run_id: str, object_id: str, body: RunNotebookBody):
         return guard(mgr.run_notebook, run_id, object_id, body.kind, body.artifact_id, wait_seconds=min(body.wait_seconds, 30))
+
+    @app.get("/api/runs/{run_id}/objects/{object_id}/contract")
+    def contract(run_id: str, object_id: str):
+        c, art = guard(mgr.object_contract, run_id, object_id)
+        return {"contract": c, "artifact_id": art["artifact_id"], "sha256": art["sha256"]}
+
+    @app.get("/api/runs/{run_id}/objects/{object_id}/clarifications")
+    def clarifications(run_id: str, object_id: str):
+        guard(mgr.obj, run_id, object_id)
+        return [{"clarification_id": a["artifact_id"], **json.loads(mgr.store.read(a["artifact_id"]))}
+                for a in mgr.store.list(run_id, object_id, "clarification")]
+
+    @app.post("/api/runs/{run_id}/objects/{object_id}/clarifications/{clarification_id}/answer")
+    def answer(run_id: str, object_id: str, clarification_id: str, body: ClarificationAnswer):
+        return guard(mgr.answer_clarification, run_id, object_id, clarification_id, body.answer, body.by)
+
+    @app.get("/api/tools")
+    def tool_catalog():
+        from .tools import CATALOG, NOT_MODEL_TOOLS
+        return {"tools": [{"name": t.name, "priority": t.priority.value, "side_effect": t.side_effect.value, "roles": list(t.roles),
+                           "timeout_seconds": t.timeout_seconds, **t.schema()} for t in CATALOG],
+                "not_model_tools": NOT_MODEL_TOOLS}
 
     @app.post("/api/runs/{run_id}/cancel")
     def cancel(run_id: str):
