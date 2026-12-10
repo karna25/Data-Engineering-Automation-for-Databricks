@@ -5,11 +5,25 @@ description = "Agentic Databricks engineering assistant (local single-user POC, 
 requires-python = ">=3.11"
 dependencies = [
   "openpyxl>=3.1",
+  "fastapi>=0.110",
+  "pydantic>=2.6",
+  "uvicorn>=0.29",
+  "python-multipart>=0.0.9",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "httpx>=0.27"]
+live = ["databricks-sdk"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["app/backend", "."]
 addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning:fastapi.testclient", "ignore:Using `httpx`"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["app/backend"]

@@ -1,0 +1,55 @@
+# Backend
+
+The backend is a local FastAPI service that owns every deterministic part of a run: intake, approval, sandbox provisioning, Bronze ingestion, the static notebook scan, job submission, QA evidence checks, cancellation and signoff. AI roles (added in later milestones) work through it and can never bypass it.
+
+## Run it
+
+```bash
+python -m pip install -e ".[dev]"
+python -m dbxauto            # serves http://127.0.0.1:8000
+```
+
+The API is documented at `http://127.0.0.1:8000/docs`. By default it uses an **in-memory fake Databricks workspace**: every event it emits is marked `synthetic`, and nothing reaches a real workspace. The live adapter (`dbxauto/databricks/live.py`) is a guard that refuses every call until live checks are authorized.
+
+## Modules
+
+| Module | Responsibility |
+| --- | --- |
+| `config.py` | Settings and caps (job count, ingestion attempts, timeouts, repair rounds, model budget) |
+| `ids.py` | Run IDs (`r<YYYYMMDD><4 chars>`) and per-run schema names |
+| `ledger.py` | SQLite ledger: runs, objects, transitions, artifacts, scans, jobs, ingestions, model calls, QA evidence, events |
+| `intake.py` | Unpaid, deterministic DOMD and CSV inspection that counts the objects in scope |
+| `states.py` | Object state machine, run-status roll-up and signoff summary |
+| `artifacts.py` | Content-addressed, read-only artifact store with hash checks on every read |
+| `provisioning.py` | Per-run schemas, volumes and grants |
+| `ingestion.py` | Raw-string Bronze tables with audit columns; overwrite-replace within the attempt cap |
+| `scanner.py` | Static notebook scan: imports, calls, SQL, write targets, file writes, magics, secrets, URLs. Fails closed |
+| `jobs.py` | Notebook import, idempotent submission under the role's identity, polling, failure classes, cancel, reconcile |
+| `evidence.py` | QA summary and evidence-file verification (identity, path, hash, structure, verdict) |
+| `budget.py` | Model budget ledger and worst-case pre-call check. Refuses all calls until pricing is configured |
+| `runs.py` | `RunManager`: the business workflow that ties the services together |
+| `api.py` | HTTP endpoints and a server-sent event stream for the UI |
+| `databricks/` | Workspace client protocol, the fake workspace and the guarded live adapter |
+
+## API
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /api/health`, `GET /api/config` | Service status, caps, identities and Databricks mode |
+| `POST /api/runs` | Upload an instruction, the DOMD workbook and CSV files; runs intake |
+| `GET /api/runs`, `GET /api/runs/{id}` | Run summaries |
+| `GET /api/runs/{id}/intake` | Intake report |
+| `POST /api/runs/{id}/confirm-objects` | Confirm object IDs when intake cannot resolve them |
+| `POST /api/runs/{id}/approve` | The single approval that allows chargeable work |
+| `POST /api/runs/{id}/provision`, `/ingest` | Create the run's sandbox and load Bronze |
+| `POST /api/runs/{id}/objects/{oid}/notebooks` | Store and scan a notebook revision |
+| `POST /api/runs/{id}/objects/{oid}/run` | Run an approved revision as the role's identity |
+| `POST /api/runs/{id}/objects/{oid}/signoff` | Record a person's business decision |
+| `POST /api/runs/{id}/cancel` | Cancel active jobs and stop the run |
+| `GET /api/runs/{id}/artifacts`, `/jobs`, `/evidence`, `/events` | Run records |
+| `GET /api/runs/{id}/stream` | Server-sent events |
+| `GET /api/artifacts/{artifact_id}` | Artifact content (hash-checked) |
+
+## Tests
+
+`tests/backend/` exercises the services against the fake workspace: approval gating, grants, Bronze audit columns, re-ingestion and caps, scanner rejections, identity separation, QA tampering and missing evidence, bounded repair, cancellation, restart reconciliation and the HTTP API.

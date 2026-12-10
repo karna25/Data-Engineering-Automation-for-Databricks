@@ -164,6 +164,7 @@ The five gaps from the earlier v4.1 review are listed as open questions OQ-01 to
 | D-13 | Re-ingesting a file within a run marks dependent curated objects and QA results stale; they must be rebuilt before the run can succeed ([per-run schemas](platform/per-run-schemas.md)). Closes OQ-13. |
 | D-14 | Run ID format `r<YYYYMMDD><4 chars>`; schemas kept until explicit user cleanup, which lists what it will drop and asks for confirmation. Closes OQ-14. |
 | D-15 | Final curated technical columns: `_pk`, `_run_id`, `_created_at`, `_updated_at`, `_dev_revision_sha`. |
+| D-16 | Provisional, for design review: objects in `awaiting_clarification` or `awaiting_human_decision` count as waiting, so the run reports that waiting state instead of `running`. Assertion verdict precedence is fail > error > pass, and an all-skipped result is an error (OQ-10 stays open until confirmed). |
 | D-10 | Until OQ-01 is decided, the ledger proposal reports `is_terminal` and `repair_rounds_remaining` alongside state names instead of inventing new states. |
 
 ### Spec §17 design-review items (all open)

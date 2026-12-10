@@ -23,3 +23,9 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+
+# Virtual environments
+.venv/
+
+# Allow the documented example environment file
+!.env.example

@@ -60,6 +60,7 @@ The workflow is orchestrated by **LangGraph** around **Claude**, which acts only
 | [`_FIXTURES/`](_FIXTURES/README.md) | Fictional upload bundles: the flagship clinic fixture, an alternate library fixture and nine problem variants |
 | [`eval/`](eval/README.md) | Offline expected outcomes, reference implementation, evaluator and mutation tools. Never readable at runtime |
 | [`docs/platform/`](docs/platform/README.md) | Databricks design: service principals, Unity Catalog permissions, per-run schemas, readiness checklist, DOMD format |
+| [`app/backend/`](app/backend/README.md) | FastAPI service: intake, approval, sandbox, ingestion, notebook scan, jobs, QA evidence, signoff. Runs against a fake workspace by default |
 | [`tools/`](tools/) | Fixture generation and validation, knowledge-base checks |
 | [`tests/`](tests/) | Automated tests |
 | [`docs/specification/`](docs/specification/product-specification-v4.1.md) | The product specification (v4.1), the source of every policy in the knowledge base |
@@ -81,11 +82,12 @@ The workflow is orchestrated by **LangGraph** around **Claude**, which acts only
 ```bash
 python -m pip install -e ".[dev]"
 python -m pytest
+python -m dbxauto        # local API on http://127.0.0.1:8000
 ```
 
 ## Status
 
-The knowledge base, synthetic fixtures, offline evaluator and platform design are complete. The backend, UI and agent workflow follow; see the [roadmap](docs/roadmap.md).
+The knowledge base, synthetic fixtures, offline evaluator, platform design and backend services are complete. The backend runs against a fake Databricks workspace until live checks are authorized. The tool layer, UI and agent workflow follow; see the [roadmap](docs/roadmap.md).
 
 ## Security and data
 
