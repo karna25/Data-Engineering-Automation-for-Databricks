@@ -3,8 +3,8 @@ id: agent-policies.run-states-and-roll-up
 title: Run states and the ordered run-status roll-up
 category: agent-policies
 audience: [backend-orchestrator, reporting, human-reviewer, planning]
-authority: IDEA v4.1 policy
-idea_sections: ["§10E", "§10F", "§15 T7", "§15 T8", "§16", "C5"]
+authority: spec policy
+spec_sections: ["§10E", "§10F", "§15 T7", "§15 T8", "§16", "C5"]
 tags: [run-state, roll-up, success, partial_success, failed, blocked, cancelled, budget_exhausted]
 qa_retrievable: false
 ---
@@ -17,7 +17,7 @@ How a run's status is derived from its objects. For the backend, Reporting and r
 
 ## Definitions and authority
 
-*Policy (IDEA §10E, C5):*
+*Policy (Spec §10E, C5):*
 - **Non-terminal run states:** `created`, `intake_complete`, `awaiting_approval`, `running`, `awaiting_clarification`, `awaiting_human_decision`, `cancellation_pending`.
 - **Terminal run states:** `success`, `partial_success`, `failed`, `blocked`, `cancelled`, `budget_exhausted` (any approved model, job-count or elapsed-time cap).
 
@@ -58,7 +58,7 @@ The final report always shows the per-object breakdown, so a `failed` run caused
 
 ## Provenance
 
-IDEA v4.1 §10E (run states and roll-up), §10F (report), §15 T7 and T8, §16 (delivery rule), change C5.
+Spec §10E (run states and roll-up), §10F (report), §15 T7 and T8, §16 (delivery rule), change C5.
 
 ## Related pages
 

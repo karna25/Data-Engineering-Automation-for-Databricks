@@ -3,8 +3,8 @@ id: qa-independence.repair-isolation
 title: Repair-context isolation by notebook type
 category: qa-independence
 audience: [repair-development, repair-qa, backend-orchestrator, human-reviewer]
-authority: IDEA v4.1 policy
-idea_sections: ["§9", "§10D", "§15 T13", "C11"]
+authority: spec policy
+spec_sections: ["§9", "§10D", "§15 T13", "C11"]
 tags: [repair, isolation, qa-repair, development-repair, context]
 qa_retrievable: true
 ---
@@ -17,7 +17,7 @@ Keeps Development and QA independent during repairs, not only at first generatio
 
 ## Definitions and authority
 
-*Policy (IDEA §9 Repair role, C11):*
+*Policy (Spec §9 Repair role, C11):*
 - **QA-notebook repair** sees only: the QA notebook revision, its error, and the stored QA input envelope. **Never Development code.**
 - **Development-notebook repair** sees only: the Development notebook revision, its error, and the object contract. **Never QA code or QA expectations.**
 
@@ -41,7 +41,7 @@ Keeps Development and QA independent during repairs, not only at first generatio
 
 ## Provenance
 
-IDEA v4.1 §9 (Repair role, C11), §10D (repair boundaries), §15 T13, change C11.
+Spec §9 (Repair role, C11), §10D (repair boundaries), §15 T13, change C11.
 
 ## Related pages
 

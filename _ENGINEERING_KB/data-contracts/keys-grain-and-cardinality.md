@@ -4,7 +4,7 @@ title: Business keys, target grain, cardinality and optional relationships
 category: data-contracts
 audience: [planning, development, qa, human-reviewer]
 authority: engineering guidance
-idea_sections: ["§1", "§6", "§10D", "§11", "§15 T2", "§15 T14"]
+spec_sections: ["§1", "§6", "§10D", "§11", "§15 T2", "§15 T14"]
 tags: [business-key, composite-key, grain, cardinality, optional-relationship, merge-key]
 qa_retrievable: true
 ---
@@ -17,7 +17,7 @@ Defines keys and grain, the two facts every curated object must get right. Used 
 
 ## Definitions and authority
 
-- **Target grain** *(Policy, IDEA §6)*: what one curated row represents. Flagship intent: O01 one row per `encounter_id`, O02 one row per `claim_id`; finalized in Phase 0.2.
+- **Target grain** *(Policy, Spec §6)*: what one curated row represents. Flagship intent: O01 one row per `encounter_id`, O02 one row per `claim_id`; finalized in Phase 0.2.
 - **Business key** *(Guidance)*: the field or fields that identify one row at the target grain. A **composite business key** is several target fields that are unique only together.
 - **Merge key** *(Policy, §6)*: the key used for idempotent `MERGE`; it comes from the approved object contract. If ambiguous, pause for clarification.
 - **Cardinality** *(Guidance)*: the expected relationship between two tables on a join key: one-to-one, one-to-many, many-to-one, many-to-many.
@@ -45,7 +45,7 @@ Defines keys and grain, the two facts every curated object must get right. Used 
 
 ## Provenance
 
-IDEA v4.1 §1 (grain understanding), §6 (O01/O02 intended grains; pause on ambiguous merge keys), §10D, §11 (target-grain uniqueness), §15 T2 and T14.
+Spec §1 (grain understanding), §6 (O01/O02 intended grains; pause on ambiguous merge keys), §10D, §11 (target-grain uniqueness), §15 T2 and T14.
 
 ## Related pages
 

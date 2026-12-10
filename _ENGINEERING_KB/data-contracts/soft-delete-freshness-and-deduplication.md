@@ -4,7 +4,7 @@ title: Soft-delete flags, freshness and deduplication
 category: data-contracts
 audience: [planning, development, qa]
 authority: engineering guidance
-idea_sections: ["§5", "§6", "§10D"]
+spec_sections: ["§5", "§6", "§10D"]
 tags: [soft-delete, deleted-flag, freshness, deduplication, winner-rule]
 qa_retrievable: true
 ---
@@ -19,7 +19,7 @@ Covers three rules that change which source rows count: soft deletes, freshness 
 
 *Guidance:*
 - **Soft-delete flag**: a source column marking a row as logically deleted while it remains in the file. Reference patterns show such flags must be filtered.
-- **Freshness**: an expectation about how recent the data is (for example "extract date within the last day"). IDEA §5 lists source freshness expectations as data-contract knowledge; for synthetic fixtures this is a declared attribute, not a live check.
+- **Freshness**: an expectation about how recent the data is (for example "extract date within the last day"). Spec §5 lists source freshness expectations as data-contract knowledge; for synthetic fixtures this is a declared attribute, not a live check.
 - **Duplicate**: two or more source rows with the same business key. **Exact duplicate**: identical in every business column.
 - **Winner rule**: the DOMD rule that picks which duplicate survives (for example "latest `updated_at`").
 
@@ -45,7 +45,7 @@ Covers three rules that change which source rows count: soft deletes, freshness 
 
 ## Provenance
 
-Data traps from abstracted reference patterns (Phase 0.1 prompt §2A: soft-delete flags; silent `dropDuplicates` anti-pattern); IDEA v4.1 §5 (source freshness expectations), §6 (synthetic duplicates variant), §10D (ambiguity).
+Data traps and the silent `dropDuplicates` anti-pattern in [reference patterns](../../docs/reference-patterns.md); Spec §5 (source freshness expectations), §6 (synthetic duplicates variant), §10D (ambiguity).
 
 ## Related pages
 

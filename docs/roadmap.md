@@ -1,0 +1,19 @@
+# Roadmap
+
+Delivery is split into milestones. Each one ends with a reviewable result and an approval gate, and no milestone starts before the previous one is approved. The full gate definitions are in the [product specification, section 14](specification/product-specification-v4.1.md#14-required-milestones--gated-incremental-development).
+
+| Milestone | Adds | Status |
+| --- | --- | --- |
+| 0 | Product specification and decision register | Approved |
+| 0.1 | Engineering knowledge base (`_ENGINEERING_KB/`) | **Complete, in review** |
+| 0.2 | Synthetic two-object DOMD and CSVs (`_FIXTURES/`), independent expected outcomes (`eval/`), service-principal, Unity Catalog permission and per-run schema design, permission-readiness checklist. Offline only | Next |
+| 1 | FastAPI business services: intake, provisioning, ingestion, static scan, artifacts, jobs, QA evidence. Permission checks mocked | Planned |
+| 2 | Tool prioritization and a minimal typed tool surface | Planned |
+| 3 | React + TypeScript UI with clearly labelled mock events | Planned |
+| 4 | Frontend and backend integration, without Claude | Planned |
+| 5 | LangGraph harness design review, including permission design review | Planned |
+| 6 | Harness implementation; limited live Databricks checks only after explicit authorization | Planned |
+| 7 | End-to-end tests, including formal security and permission tests | Planned |
+| 8 | Improvements driven by evidence | Planned |
+
+Standing decisions that shape this plan are recorded in the [decision register](knowledge-base-coverage.md#risk-and-decision-register).

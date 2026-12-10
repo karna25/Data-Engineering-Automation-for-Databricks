@@ -4,7 +4,7 @@ title: Expected-versus-actual value, business-rule, null, duplicate and boundary
 category: quality-and-testing
 audience: [qa, repair-qa]
 authority: engineering guidance
-idea_sections: ["§9", "§10C", "§11", "§15 T7"]
+spec_sections: ["§9", "§10C", "§11", "§15 T7"]
 tags: [expected-vs-actual, business-rule, negative-test, boundary, null-check, duplicate-check]
 qa_retrievable: true
 ---
@@ -17,7 +17,7 @@ How QA checks field values and rules. Used by QA generation and QA repair.
 
 ## Definitions and authority
 
-- *Policy (IDEA §9, §11):* expected values are **independently derived from the approved DOMD contract and Bronze**, never from Development output, prompts or reasoning.
+- *Policy (Spec §9, §11):* expected values are **independently derived from the approved DOMD contract and Bronze**, never from Development output, prompts or reasoning.
 - *Guidance:* **negative check**: data that should be excluded or flagged is excluded or flagged. **Boundary check**: values exactly at thresholds, minimum/maximum lengths, zero and empty strings behave as the rule says.
 
 ## Decision rules
@@ -42,7 +42,7 @@ How QA checks field values and rules. Used by QA generation and QA repair.
 
 ## Provenance
 
-IDEA v4.1 §9 (QA role), §10C, §11 (nulls, duplicates, boundary values), §15 T7. Boundary/negative check practice is engineering guidance.
+Spec §9 (QA role), §10C, §11 (nulls, duplicates, boundary values), §15 T7. Boundary/negative check practice is engineering guidance.
 
 ## Related pages
 

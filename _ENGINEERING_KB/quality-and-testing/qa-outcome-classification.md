@@ -3,8 +3,8 @@ id: quality-and-testing.qa-outcome-classification
 title: QA outcome classification — qa_error versus qa_failed
 category: quality-and-testing
 audience: [qa, repair-qa, backend-orchestrator, reporting, human-reviewer]
-authority: IDEA v4.1 policy
-idea_sections: ["§10C", "§10D", "§10E", "§11", "§15 T7", "§15 T12", "§15 T18"]
+authority: spec policy
+spec_sections: ["§10C", "§10D", "§10E", "§11", "§15 T7", "§15 T12", "§15 T18"]
 tags: [qa_error, qa_failed, qa_passed, classification, repair-eligibility]
 qa_retrievable: true
 ---
@@ -17,7 +17,7 @@ Decides what a QA run's result means for the object and whether any repair is al
 
 ## Definitions and authority
 
-*Policy (IDEA §10E):*
+*Policy (Spec §10E):*
 - **`qa_failed`**: the QA notebook ran correctly and **an assertion reported a real failure**. Preserved; **never** auto-repaired; may go to `awaiting_human_decision` with an optional diagnosis.
 - **`qa_error`**: a QA notebook **technical exception**, or **missing/invalid evidence** (missing, unparseable or hash-mismatched file). Eligible for targeted QA-notebook repair within the repair bound (`qa_error → qa_repairing → scanning → qa_running`).
 - **`qa_passed`**: evidence verified, every non-skipped assertion passed.
@@ -50,7 +50,7 @@ Decides what a QA run's result means for the object and whether any repair is al
 
 ## Provenance
 
-IDEA v4.1 §10C (missing/invalid evidence → `qa_error`), §10D (failure classes), §10E (state definitions), §11, §15 T7, T12, T18.
+Spec §10C (missing/invalid evidence → `qa_error`), §10D (failure classes), §10E (state definitions), §11, §15 T7, T12, T18.
 
 ## Related pages
 

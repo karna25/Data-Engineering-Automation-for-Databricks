@@ -3,8 +3,8 @@ id: domd.terminology-and-object-model
 title: DOMD terminology and the object model
 category: domd
 audience: [intake-service, planning, development, qa, human-reviewer]
-authority: IDEA v4.1 policy
-idea_sections: ["§1", "§3", "§6", "§10A", "C6", "C14"]
+authority: spec policy
+spec_sections: ["§1", "§3", "§6", "§10A", "C6", "C14"]
 tags: [domd, curated-object, source-table, object-count, N, scope]
 qa_retrievable: true
 ---
@@ -17,7 +17,7 @@ Gives every role one vocabulary for reading a Data Object Mapping Document (DOMD
 
 ## Definitions and authority
 
-- **DOMD** *(Policy, IDEA v4.1 §1)*: one Excel workbook that describes how source data becomes curated data objects: inventories, field-level mappings, joins, filters, transformations, grain and business rules.
+- **DOMD** *(Policy, Spec §1)*: one Excel workbook that describes how source data becomes curated data objects: inventories, field-level mappings, joins, filters, transformations, grain and business rules.
 - **Curated object** *(Policy, §1, §6)*: a logical target data set with one declared grain (for example "one row per shipment"). It becomes one curated Delta table in the run's curated schema, one Development notebook and one QA notebook.
 - **Source file / source table** *(Policy, §6)*: an uploaded CSV, ingested raw into one Bronze table. **A source table is not a curated object.** One object may read many source tables; one source table may feed many objects.
 - **`N`** *(Policy, §1, §10A)*: the number of curated objects in scope for a run. Discovered deterministically from the object inventory, or `unresolved` and then confirmed by the user.
@@ -48,7 +48,7 @@ Gives every role one vocabulary for reading a Data Object Mapping Document (DOMD
 
 ## Provenance
 
-IDEA v4.1 §1 (acceptance scope), §3 step 4, §6 (flagship fixture, "a source table is not a curated object"), §10A (minimum structure), change IDs C6 and C14.
+Spec §1 (acceptance scope), §3 step 4, §6 (flagship fixture, "a source table is not a curated object"), §10A (minimum structure), change IDs C6 and C14.
 
 ## Related pages
 

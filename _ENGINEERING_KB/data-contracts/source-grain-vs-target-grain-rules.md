@@ -3,8 +3,8 @@ id: data-contracts.source-grain-vs-target-grain-rules
 title: Source-grain versus target-grain rules
 category: data-contracts
 audience: [planning, development, qa]
-authority: IDEA v4.1 policy
-idea_sections: ["§6", "§11", "§15 T5"]
+authority: spec policy
+spec_sections: ["§6", "§11", "§15 T5"]
 tags: [source-grain, target-grain, aggregation, line-level, validation-before-aggregation]
 qa_retrievable: true
 ---
@@ -17,7 +17,7 @@ Distinguishes rules that can be checked on the final curated table from rules th
 
 ## Definitions and authority
 
-*Policy (IDEA §6 "Important", §11, §15 T5):* business rules may need checking at **source grain before aggregation**; the solution must not defer every rule to target grain where required columns no longer exist.
+*Policy (Spec §6 "Important", §11, §15 T5):* business rules may need checking at **source grain before aggregation**; the solution must not defer every rule to target grain where required columns no longer exist.
 
 - **Target-grain rule** *(Guidance)*: can be evaluated on one curated row (for example "total is non-negative", "key unique").
 - **Source-grain rule** *(Guidance)*: refers to columns or rows that aggregation removes (for example "each line's paid amount ≤ its billed amount", "no line has a negative quantity").
@@ -44,7 +44,7 @@ Distinguishes rules that can be checked on the final curated table from rules th
 
 ## Provenance
 
-IDEA v4.1 §6 (O02 line-level validation at source grain), §11 (verify source-grain conditions before aggregation), §15 T5.
+Spec §6 (O02 line-level validation at source grain), §11 (verify source-grain conditions before aggregation), §15 T5.
 
 ## Related pages
 

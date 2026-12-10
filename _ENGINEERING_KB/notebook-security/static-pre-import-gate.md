@@ -3,8 +3,8 @@ id: notebook-security.static-pre-import-gate
 title: Static pre-import gate — forbidden patterns and allowlists
 category: notebook-security
 audience: [backend-orchestrator, development, qa, repair-development, repair-qa]
-authority: IDEA v4.1 policy
-idea_sections: ["§4A", "§10C", "§11", "§15 T11"]
+authority: spec policy
+spec_sections: ["§4A", "§10C", "§11", "§15 T11"]
 tags: [static-scan, forbidden-patterns, allowlist, fail-closed, dbutils.secrets, subprocess, %run]
 qa_retrievable: true
 ---
@@ -17,7 +17,7 @@ Specifies what the deterministic scanner checks before any notebook is imported.
 
 ## Definitions and authority
 
-*Policy (IDEA §4A item 5, §10C):* syntax/notebook-structure validation, disallowed operations and destination allowlists; reject unsafe or unparseable artifacts; **fail closed** on ambiguous code; keep the reason and the rejected revision. Prefer a **positive allowlist**: Development may write only the run's curated schema; QA may write only the run's evidence volume.
+*Policy (Spec §4A item 5, §10C):* syntax/notebook-structure validation, disallowed operations and destination allowlists; reject unsafe or unparseable artifacts; **fail closed** on ambiguous code; keep the reason and the rejected revision. Prefer a **positive allowlist**: Development may write only the run's curated schema; QA may write only the run's evidence volume.
 
 **Example forbidden patterns** (non-exhaustive):
 
@@ -54,7 +54,7 @@ Specifies what the deterministic scanner checks before any notebook is imported.
 
 ## Provenance
 
-IDEA v4.1 §4A items 5–7, §10C (pre-import checks cannot alone make code safe), §11, §15 T11. Pattern table and import allowlist are engineering guidance pending design review.
+Spec §4A items 5–7, §10C (pre-import checks cannot alone make code safe), §11, §15 T11. Pattern table and import allowlist are engineering guidance pending design review.
 
 ## Related pages
 

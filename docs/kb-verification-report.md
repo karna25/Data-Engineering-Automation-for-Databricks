@@ -1,4 +1,4 @@
-# Phase 0.1 KB verification report
+# Knowledge base verification report
 
 Documentation-only verification, run on 2026-12-10 in the build environment with **Python 3.13 standard library only** (no packages installed, no network calls). This is a conceptual and structural review of Markdown files. **It is not a live Databricks test, a model call, or an AI-agent test**, and nothing here claims execution success.
 
@@ -13,7 +13,7 @@ python3 -I verify_kb.py /tmp/kbselftest
 python3 -I verify_kb.py <repo_root>
 ```
 
-The two scripts are kept outside the repository (Phase 0.1 allows only documentation areas) and are reproduced in full below so the checks can be re-run.
+The two scripts are reproduced in full below so the checks can be re-run with any Python 3 interpreter. (They will move into a `tools/` folder when the codebase is created.)
 
 ## What each check does
 
@@ -49,7 +49,7 @@ Passed. The self-test confirmed a planted sentence giving a flagship object a ro
 [5] FAIL _ENGINEERING_KB/domd/mapping-field-semantics.md:73 databricks token: 'dapi0123456789abcdef'
 [5] FAIL _ENGINEERING_KB/domd/mapping-field-semantics.md:73 assignment secret: 'token = "abcd1234efgh'
 [5] FAIL _ENGINEERING_KB/domd/mapping-field-semantics.md:73 vendor/system names: 'Salesforce'
-[5] FAIL denylist scan over 63 markdown files
+[5] FAIL denylist scan over 66 markdown files
 [6] FAIL _ENGINEERING_KB/domd/mapping-field-semantics.md:73 possible answer: 'O01 has 120 rows'
 [6] FAIL no flagship expected counts, outcomes or answer keys in documentation
 check 1: PASS
@@ -66,70 +66,73 @@ check 7: PASS
 ```text
 == Check 1: enumerate and non-empty
 [1] OK   .gitignore (281 bytes)
-[1] OK   README.md (1765 bytes)
-[1] OK   _ENGINEERING_KB/README.md (5126 bytes)
-[1] OK   _ENGINEERING_KB/agent-policies/approval-envelope.md (2905 bytes)
-[1] OK   _ENGINEERING_KB/agent-policies/compute-cap-policy.md (3003 bytes)
-[1] OK   _ENGINEERING_KB/agent-policies/failure-classes.md (3676 bytes)
-[1] OK   _ENGINEERING_KB/agent-policies/human-signoff.md (2294 bytes)
-[1] OK   _ENGINEERING_KB/agent-policies/independent-object-progress.md (2460 bytes)
-[1] OK   _ENGINEERING_KB/agent-policies/model-budget-and-pre-call-check.md (3299 bytes)
-[1] OK   _ENGINEERING_KB/agent-policies/object-states.md (4338 bytes)
-[1] OK   _ENGINEERING_KB/agent-policies/repair-policy.md (2946 bytes)
-[1] OK   _ENGINEERING_KB/agent-policies/run-states-and-roll-up.md (3420 bytes)
-[1] OK   _ENGINEERING_KB/agent-policies/state-ownership-and-reconciliation.md (3150 bytes)
-[1] OK   _ENGINEERING_KB/data-contracts/keys-grain-and-cardinality.md (3802 bytes)
-[1] OK   _ENGINEERING_KB/data-contracts/null-and-blank-semantics.md (3276 bytes)
-[1] OK   _ENGINEERING_KB/data-contracts/referential-integrity-and-join-explosion.md (3300 bytes)
-[1] OK   _ENGINEERING_KB/data-contracts/soft-delete-freshness-and-deduplication.md (3363 bytes)
-[1] OK   _ENGINEERING_KB/data-contracts/source-csv-and-raw-values.md (3928 bytes)
-[1] OK   _ENGINEERING_KB/data-contracts/source-grain-vs-target-grain-rules.md (3160 bytes)
-[1] OK   _ENGINEERING_KB/data-contracts/types-and-decimal-precision.md (3092 bytes)
-[1] OK   _ENGINEERING_KB/databricks-operations/bronze-ingestion-contract.md (3149 bytes)
-[1] OK   _ENGINEERING_KB/databricks-operations/cancellation-propagation.md (2964 bytes)
-[1] OK   _ENGINEERING_KB/databricks-operations/compute-authorization-and-job-accounting.md (3412 bytes)
-[1] OK   _ENGINEERING_KB/databricks-operations/notebook-import-and-job-lifecycle.md (3815 bytes)
-[1] OK   _ENGINEERING_KB/databricks-operations/per-run-schema-layout-and-retention.md (3110 bytes)
-[1] OK   _ENGINEERING_KB/databricks-operations/platform-target-and-fact-classes.md (3126 bytes)
-[1] OK   _ENGINEERING_KB/domd/ambiguity-escalation-and-illustrative-schema.md (4840 bytes)
-[1] OK   _ENGINEERING_KB/domd/domd-terminology-and-object-model.md (4618 bytes)
-[1] OK   _ENGINEERING_KB/domd/intake-vs-interpretation-and-scope-reconciliation.md (4201 bytes)
-[1] OK   _ENGINEERING_KB/domd/layout-variants-and-alias-discovery.md (4266 bytes)
-[1] OK   _ENGINEERING_KB/domd/lineage-rule-ids-and-lookups.md (4457 bytes)
-[1] OK   _ENGINEERING_KB/domd/mapping-field-semantics.md (4735 bytes)
-[1] OK   _ENGINEERING_KB/domd/minimum-supported-structure.md (4578 bytes)
-[1] OK   _ENGINEERING_KB/glossary/data-and-domd-terms.md (4255 bytes)
-[1] OK   _ENGINEERING_KB/glossary/execution-identity-and-security-terms.md (4969 bytes)
-[1] OK   _ENGINEERING_KB/glossary/governance-and-status-terms.md (4108 bytes)
-[1] OK   _ENGINEERING_KB/manifest.md (22034 bytes)
-[1] OK   _ENGINEERING_KB/notebook-security/containment-model.md (3188 bytes)
-[1] OK   _ENGINEERING_KB/notebook-security/permission-readiness-and-verification-timeline.md (3963 bytes)
-[1] OK   _ENGINEERING_KB/notebook-security/scan-rejection-handling.md (2623 bytes)
-[1] OK   _ENGINEERING_KB/notebook-security/secrets-and-artifact-integrity.md (2897 bytes)
-[1] OK   _ENGINEERING_KB/notebook-security/service-principals-and-grants.md (4212 bytes)
-[1] OK   _ENGINEERING_KB/notebook-security/static-pre-import-gate.md (4025 bytes)
-[1] OK   _ENGINEERING_KB/qa-independence/known-independence-limits.md (3045 bytes)
-[1] OK   _ENGINEERING_KB/qa-independence/qa-design-input-boundary.md (3681 bytes)
-[1] OK   _ENGINEERING_KB/qa-independence/qa-input-manifest.md (3348 bytes)
-[1] OK   _ENGINEERING_KB/qa-independence/repair-isolation.md (2565 bytes)
-[1] OK   _ENGINEERING_KB/qa-independence/sealing-and-assertion-immutability.md (3260 bytes)
-[1] OK   _ENGINEERING_KB/quality-and-testing/grain-completeness-and-cardinality-checks.md (2948 bytes)
-[1] OK   _ENGINEERING_KB/quality-and-testing/injected-input-testing-and-eval-boundary.md (3417 bytes)
-[1] OK   _ENGINEERING_KB/quality-and-testing/qa-evidence-format.md (4380 bytes)
-[1] OK   _ENGINEERING_KB/quality-and-testing/qa-flow-and-strategy.md (4102 bytes)
-[1] OK   _ENGINEERING_KB/quality-and-testing/qa-outcome-classification.md (3651 bytes)
-[1] OK   _ENGINEERING_KB/quality-and-testing/reconciliation-and-source-grain-financial-checks.md (3085 bytes)
-[1] OK   _ENGINEERING_KB/quality-and-testing/value-rule-and-boundary-assertions.md (3061 bytes)
-[1] OK   _ENGINEERING_KB/transformation-rules/aggregation-and-window-patterns.md (3006 bytes)
-[1] OK   _ENGINEERING_KB/transformation-rules/anti-patterns-and-clarification-triggers.md (4216 bytes)
-[1] OK   _ENGINEERING_KB/transformation-rules/derivations-normalization-and-defaults.md (2939 bytes)
-[1] OK   _ENGINEERING_KB/transformation-rules/financial-arithmetic.md (2740 bytes)
-[1] OK   _ENGINEERING_KB/transformation-rules/idempotent-curated-writes.md (4671 bytes)
-[1] OK   _ENGINEERING_KB/transformation-rules/joins-filters-and-lookups.md (3518 bytes)
-[1] OK   docs/kb-verification-report.md (28002 bytes)
-[1] OK   docs/knowledge-base-coverage.md (28054 bytes)
-[1] OK   docs/knowledge-base-retrieval.md (4386 bytes)
-markdown files: 63; KB topic files: 57; categories: 9 ['agent-policies', 'data-contracts', 'databricks-operations', 'domd', 'glossary', 'notebook-security', 'qa-independence', 'quality-and-testing', 'transformation-rules']
+[1] OK   README.md (5746 bytes)
+[1] OK   _ENGINEERING_KB/README.md (6164 bytes)
+[1] OK   _ENGINEERING_KB/agent-policies/approval-envelope.md (2898 bytes)
+[1] OK   _ENGINEERING_KB/agent-policies/compute-cap-policy.md (2992 bytes)
+[1] OK   _ENGINEERING_KB/agent-policies/failure-classes.md (3666 bytes)
+[1] OK   _ENGINEERING_KB/agent-policies/human-signoff.md (2284 bytes)
+[1] OK   _ENGINEERING_KB/agent-policies/independent-object-progress.md (2450 bytes)
+[1] OK   _ENGINEERING_KB/agent-policies/model-budget-and-pre-call-check.md (3293 bytes)
+[1] OK   _ENGINEERING_KB/agent-policies/object-states.md (4327 bytes)
+[1] OK   _ENGINEERING_KB/agent-policies/repair-policy.md (2936 bytes)
+[1] OK   _ENGINEERING_KB/agent-policies/run-states-and-roll-up.md (3410 bytes)
+[1] OK   _ENGINEERING_KB/agent-policies/state-ownership-and-reconciliation.md (3140 bytes)
+[1] OK   _ENGINEERING_KB/data-contracts/keys-grain-and-cardinality.md (3797 bytes)
+[1] OK   _ENGINEERING_KB/data-contracts/null-and-blank-semantics.md (3337 bytes)
+[1] OK   _ENGINEERING_KB/data-contracts/referential-integrity-and-join-explosion.md (3294 bytes)
+[1] OK   _ENGINEERING_KB/data-contracts/soft-delete-freshness-and-deduplication.md (3345 bytes)
+[1] OK   _ENGINEERING_KB/data-contracts/source-csv-and-raw-values.md (3918 bytes)
+[1] OK   _ENGINEERING_KB/data-contracts/source-grain-vs-target-grain-rules.md (3150 bytes)
+[1] OK   _ENGINEERING_KB/data-contracts/types-and-decimal-precision.md (3087 bytes)
+[1] OK   _ENGINEERING_KB/databricks-operations/bronze-ingestion-contract.md (3139 bytes)
+[1] OK   _ENGINEERING_KB/databricks-operations/cancellation-propagation.md (2953 bytes)
+[1] OK   _ENGINEERING_KB/databricks-operations/compute-authorization-and-job-accounting.md (3402 bytes)
+[1] OK   _ENGINEERING_KB/databricks-operations/notebook-import-and-job-lifecycle.md (3805 bytes)
+[1] OK   _ENGINEERING_KB/databricks-operations/per-run-schema-layout-and-retention.md (3100 bytes)
+[1] OK   _ENGINEERING_KB/databricks-operations/platform-target-and-fact-classes.md (3116 bytes)
+[1] OK   _ENGINEERING_KB/domd/ambiguity-escalation-and-illustrative-schema.md (4831 bytes)
+[1] OK   _ENGINEERING_KB/domd/domd-terminology-and-object-model.md (4603 bytes)
+[1] OK   _ENGINEERING_KB/domd/intake-vs-interpretation-and-scope-reconciliation.md (4191 bytes)
+[1] OK   _ENGINEERING_KB/domd/layout-variants-and-alias-discovery.md (4309 bytes)
+[1] OK   _ENGINEERING_KB/domd/lineage-rule-ids-and-lookups.md (4454 bytes)
+[1] OK   _ENGINEERING_KB/domd/mapping-field-semantics.md (4753 bytes)
+[1] OK   _ENGINEERING_KB/domd/minimum-supported-structure.md (4532 bytes)
+[1] OK   _ENGINEERING_KB/glossary/data-and-domd-terms.md (4244 bytes)
+[1] OK   _ENGINEERING_KB/glossary/execution-identity-and-security-terms.md (4959 bytes)
+[1] OK   _ENGINEERING_KB/glossary/governance-and-status-terms.md (4098 bytes)
+[1] OK   _ENGINEERING_KB/manifest.md (21824 bytes)
+[1] OK   _ENGINEERING_KB/notebook-security/containment-model.md (3178 bytes)
+[1] OK   _ENGINEERING_KB/notebook-security/permission-readiness-and-verification-timeline.md (3953 bytes)
+[1] OK   _ENGINEERING_KB/notebook-security/scan-rejection-handling.md (2613 bytes)
+[1] OK   _ENGINEERING_KB/notebook-security/secrets-and-artifact-integrity.md (2887 bytes)
+[1] OK   _ENGINEERING_KB/notebook-security/service-principals-and-grants.md (4214 bytes)
+[1] OK   _ENGINEERING_KB/notebook-security/static-pre-import-gate.md (4015 bytes)
+[1] OK   _ENGINEERING_KB/qa-independence/known-independence-limits.md (3040 bytes)
+[1] OK   _ENGINEERING_KB/qa-independence/qa-design-input-boundary.md (3671 bytes)
+[1] OK   _ENGINEERING_KB/qa-independence/qa-input-manifest.md (3338 bytes)
+[1] OK   _ENGINEERING_KB/qa-independence/repair-isolation.md (2555 bytes)
+[1] OK   _ENGINEERING_KB/qa-independence/sealing-and-assertion-immutability.md (3250 bytes)
+[1] OK   _ENGINEERING_KB/quality-and-testing/grain-completeness-and-cardinality-checks.md (2943 bytes)
+[1] OK   _ENGINEERING_KB/quality-and-testing/injected-input-testing-and-eval-boundary.md (3407 bytes)
+[1] OK   _ENGINEERING_KB/quality-and-testing/qa-evidence-format.md (4370 bytes)
+[1] OK   _ENGINEERING_KB/quality-and-testing/qa-flow-and-strategy.md (4091 bytes)
+[1] OK   _ENGINEERING_KB/quality-and-testing/qa-outcome-classification.md (3641 bytes)
+[1] OK   _ENGINEERING_KB/quality-and-testing/reconciliation-and-source-grain-financial-checks.md (3080 bytes)
+[1] OK   _ENGINEERING_KB/quality-and-testing/value-rule-and-boundary-assertions.md (3056 bytes)
+[1] OK   _ENGINEERING_KB/transformation-rules/aggregation-and-window-patterns.md (3001 bytes)
+[1] OK   _ENGINEERING_KB/transformation-rules/anti-patterns-and-clarification-triggers.md (4270 bytes)
+[1] OK   _ENGINEERING_KB/transformation-rules/derivations-normalization-and-defaults.md (2955 bytes)
+[1] OK   _ENGINEERING_KB/transformation-rules/financial-arithmetic.md (2735 bytes)
+[1] OK   _ENGINEERING_KB/transformation-rules/idempotent-curated-writes.md (4688 bytes)
+[1] OK   _ENGINEERING_KB/transformation-rules/joins-filters-and-lookups.md (3544 bytes)
+[1] OK   docs/kb-verification-report.md (28657 bytes)
+[1] OK   docs/knowledge-base-coverage.md (28039 bytes)
+[1] OK   docs/knowledge-base-retrieval.md (4381 bytes)
+[1] OK   docs/reference-patterns.md (4024 bytes)
+[1] OK   docs/roadmap.md (1585 bytes)
+[1] OK   docs/specification/product-specification-v4.1.md (91690 bytes)
+markdown files: 66; KB topic files: 57; categories: 9 ['agent-policies', 'data-contracts', 'databricks-operations', 'domd', 'glossary', 'notebook-security', 'qa-independence', 'quality-and-testing', 'transformation-rules']
 [1] OK   all nine required categories present
 [1] OK   category agent-policies: 10 topic files
 [1] OK   category data-contracts: 7 topic files
@@ -141,7 +144,7 @@ markdown files: 63; KB topic files: 57; categories: 9 ['agent-policies', 'data-c
 [1] OK   category quality-and-testing: 7 topic files
 [1] OK   category transformation-rules: 6 topic files
 == Check 2: relative links and anchors
-relative links checked: 471; broken: 0
+relative links checked: 509; broken: 0
 [2] OK   all relative links and anchors resolve
 == Check 3: required sections and front matter in every topic file
 [3] OK   agent-policies/approval-envelope.md
@@ -204,7 +207,7 @@ relative links checked: 471; broken: 0
 == Check 4: manifest versus actual tree
 [4] OK   manifest lists 57, tree has 57; only-in-manifest=[] only-in-tree=[]
 == Check 5: proprietary names, reference identifiers and secrets
-[5] OK   denylist scan over 63 markdown files
+[5] OK   denylist scan over 66 markdown files
 == Check 6: hidden expected answers / eval leakage
 [6] OK   no eval/ directory in Phase 0.1
 [6] OK   no _FIXTURES/ directory in Phase 0.1
@@ -280,7 +283,7 @@ relative links checked: 471; broken: 0
 [7] OK   IDEA §17 item R17-8 in register
 [7] OK   IDEA §17 item R17-9 in register
 == Check 8: UNVERIFIED markers
-UNVERIFIED markers: 25
+UNVERIFIED markers: 26
 == SUMMARY
 check 1: PASS
 check 2: PASS
@@ -297,6 +300,7 @@ check 7: PASS
 - Check 6 matches patterns; it cannot prove that no prose implies an answer. All examples deliberately use fictional objects such as `O99`.
 - Link checking uses a GitHub-style anchor slug; other renderers may slug headings differently.
 - The fenced code blocks of this report are excluded from checks 5 and 6, because they quote the scanner's own patterns.
+- The product specification (`docs/specification/product-specification-v4.1.md`) is the verbatim source document. It is excluded from checks 5 and 6 and was reviewed by hand: it names two platforms only to rule them out (no proprietary wiki material; no single-cloud assumption) and contains no credentials or expected results.
 - The byte size shown for this report in check 1 is from before the results were pasted in.
 - Databricks permission names, exit-value size limit, volume path syntax and Spark cast behavior were not checked against current documentation; they are marked `UNVERIFIED`.
 
@@ -368,8 +372,8 @@ report(2, fails[2] == 0, "all relative links and anchors resolve")
 # Check 3: required sections and front matter
 print("== Check 3: required sections and front matter in every topic file")
 required = ["Purpose and applicability","Definitions and authority","Decision rules","Edge cases, failure conditions and escalation","Provenance","Related pages"]
-fm_keys = ["id","title","category","audience","authority","idea_sections","tags","qa_retrievable"]
-authorities = {"IDEA v4.1 policy","engineering guidance","illustrative example"}
+fm_keys = ["id","title","category","audience","authority","spec_sections","tags","qa_retrievable"]
+authorities = {"spec policy","engineering guidance","illustrative example"}
 for p in topics:
     t = p.read_text(encoding="utf-8")
     m = re.match(r"---\n(.*?)\n---\n", t, re.S)
@@ -400,7 +404,10 @@ deny = {
  "sap (case-sensitive)": r"\bSAP\b",
  "scala code": r"(?m)^\s*(val|def|object)\s+\w+.*[:=]",
 }
+SPEC = "product-specification-v4.1.md"  # verbatim source specification: reviewed by hand, excluded from checks 5 and 6
 def scan_text(p):
+    if p.name == SPEC:
+        return ""
     t = p.read_text(encoding="utf-8")
     if p.name == "kb-verification-report.md":  # its fenced blocks quote this script and its output
         t = strip_fences(t, keep_lines=True)
@@ -473,12 +480,12 @@ for p in sorted(root.glob("*/*.md")):
 out = ["# Engineering KB manifest", "",
  "Generated from each topic file's front matter. Every topic file in the KB is listed once. "
  "`QA` = may be retrieved by the QA generation and QA repair roles (see [retrieval procedure](../docs/knowledge-base-retrieval.md)). "
- "Authority classes: `IDEA v4.1 policy`, `engineering guidance`, `illustrative example` (the class of the page's main content; each page also labels policy, guidance and examples inline).", "",
+ "Authority classes: `spec policy`, `engineering guidance`, `illustrative example` (the class of the page's main content; each page also labels policy, guidance and examples inline).", "",
  f"Topic files: **{len(rows)}** across **{len({r[0].split('/')[0] for r in rows})}** categories.", "",
- "| File | Category | Topic | Intended role audience | Authority class | IDEA v4.1 sections | QA | Scope tags |",
+ "| File | Category | Topic | Intended role audience | Authority class | Spec sections | QA | Scope tags |",
  "| --- | --- | --- | --- | --- | --- | --- | --- |"]
 for path, d in rows:
-    sec = d["idea_sections"].strip("[]").replace('"', "")
+    sec = d["spec_sections"].strip("[]").replace('"', "")
     aud = d["audience"].strip("[]")
     tags = d["tags"].strip("[]")
     qa = "yes" if d["qa_retrievable"] == "true" else "no"

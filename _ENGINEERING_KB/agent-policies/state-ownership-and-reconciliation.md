@@ -3,8 +3,8 @@ id: agent-policies.state-ownership-and-reconciliation
 title: State ownership — SQLite ledger, LangGraph checkpoints and the job watcher
 category: agent-policies
 audience: [backend-orchestrator, planning, reporting, human-reviewer]
-authority: IDEA v4.1 policy
-idea_sections: ["§3", "§7", "§9", "§10E", "§10F", "§13", "§15 T10"]
+authority: spec policy
+spec_sections: ["§3", "§7", "§9", "§10E", "§10F", "§13", "§15 T10"]
 tags: [sqlite, ledger, langgraph, checkpoint, watcher, reconciliation, restart, idempotency]
 qa_retrievable: false
 ---
@@ -17,7 +17,7 @@ Who owns which truth, and how to recover after a crash. For the backend run mana
 
 ## Definitions and authority
 
-*Policy (IDEA §7, §9, §10E, §10F):*
+*Policy (Spec §7, §9, §10E, §10F):*
 - **SQLite factual ledger** (authoritative): authorizations, job submission IDs, Databricks job states, source/artifact hashes, job outputs, spend, object and run status, QA manifests, signoff.
 - **LangGraph checkpoint** (workflow position only): active object, next node, selected tool action, bounded decision summaries, artifact references. **Not** a second factual ledger.
 - **Python job watcher**: polls Databricks outside long-running graph nodes; persists observations to SQLite; emits events; resumes the graph; handles restart and cancellation; prevents duplicate submissions.
@@ -44,7 +44,7 @@ Who owns which truth, and how to recover after a crash. For the backend run mana
 
 ## Provenance
 
-IDEA v4.1 §3 (deployment), §7 (responsibility boundaries, conflict and recovery rule), §9 item 5, §10E (source of truth), §10F (restart), §13, §15 T10.
+Spec §3 (deployment), §7 (responsibility boundaries, conflict and recovery rule), §9 item 5, §10E (source of truth), §10F (restart), §13, §15 T10.
 
 ## Related pages
 

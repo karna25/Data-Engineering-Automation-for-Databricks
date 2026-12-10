@@ -3,8 +3,8 @@ id: qa-independence.qa-input-manifest
 title: QA input manifest and stored rendered request
 category: qa-independence
 audience: [backend-orchestrator, qa, human-reviewer]
-authority: IDEA v4.1 policy
-idea_sections: ["§9", "§10C", "§10F", "§15 T13", "§16", "C9"]
+authority: spec policy
+spec_sections: ["§9", "§10C", "§10F", "§15 T13", "§16", "C9"]
 tags: [qa-input-manifest, immutable, hash, rendered-request, refusal, audit]
 qa_retrievable: true
 ---
@@ -17,7 +17,7 @@ The stored proof that QA generation was isolated from Development. Built and che
 
 ## Definitions and authority
 
-*Policy (IDEA §9, C9):* before each QA generation call, the run manager stores:
+*Policy (Spec §9, C9):* before each QA generation call, the run manager stores:
 1. an **immutable QA input manifest**: every included item with its artifact ID and hash, plus the result of an **automated check that no Development artifact ID appears**;
 2. the **rendered request** with secrets removed.
 
@@ -56,7 +56,7 @@ The QA call is **refused** if the check fails.
 
 ## Provenance
 
-IDEA v4.1 §9, §10C, §10F (preserve QA input manifests), §15 T13, §16, change C9. Field list is a proposal.
+Spec §9, §10C, §10F (preserve QA input manifests), §15 T13, §16, change C9. Field list is a proposal.
 
 ## Related pages
 

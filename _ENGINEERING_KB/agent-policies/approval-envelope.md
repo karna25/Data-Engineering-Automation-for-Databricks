@@ -3,8 +3,8 @@ id: agent-policies.approval-envelope
 title: Approval envelope — unpaid intake, one bounded approval, re-approval triggers
 category: agent-policies
 audience: [planning, backend-orchestrator, intake-service, human-reviewer]
-authority: IDEA v4.1 policy
-idea_sections: ["§3", "§10A", "§12D", "§15 T3", "§15 T9", "C6"]
+authority: spec policy
+spec_sections: ["§3", "§10A", "§12D", "§15 T3", "§15 T9", "C6"]
 tags: [approval, envelope, unpaid-intake, re-approval, scope-change, paid-calls]
 qa_retrievable: false
 ---
@@ -17,7 +17,7 @@ Operating policy (for future LangGraph roles and typed tools; not built in this 
 
 ## Definitions and authority
 
-*Policy (IDEA §10A, §12D):*
+*Policy (Spec §10A, §12D):*
 - **Before any application paid call:** unpaid Python/OpenPyXL/CSV intake → show object count (or `unresolved` + user confirmation), scope, identities, model and compute caps → **one explicit bounded approval** → only then Claude calls or chargeable Databricks work.
 - **Approval envelope:** the approved object scope, `N`, planned `poc_dev` schemas, the three principals, compute profile, job ceiling, per-job and total time caps, and the $5 Claude cap.
 - No approval prompt for each normal model call inside the envelope.
@@ -40,11 +40,11 @@ Operating policy (for future LangGraph roles and typed tools; not built in this 
 ## Edge cases, failure conditions and escalation
 
 - User approves with `N = 3`: allowed only as separately authorized expanded scope; it does not count as POC acceptance.
-- Approval screen cannot show identity availability (Phase 0.2 to 4 mocks): label as mocked.
+- Approval screen cannot show identity availability (before live integration): label as mocked.
 
 ## Provenance
 
-IDEA v4.1 §3 steps 4–5, §10A steps 1–6, §12D, §15 T3 and T9, change C6.
+Spec §3 steps 4–5, §10A steps 1–6, §12D, §15 T3 and T9, change C6.
 
 ## Related pages
 

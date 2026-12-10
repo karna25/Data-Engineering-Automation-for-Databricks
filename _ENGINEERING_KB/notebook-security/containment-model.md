@@ -3,8 +3,8 @@ id: notebook-security.containment-model
 title: Containment model — run-as identity first, static scanning second
 category: notebook-security
 audience: [backend-orchestrator, development, qa, repair-development, repair-qa, human-reviewer]
-authority: IDEA v4.1 policy
-idea_sections: ["§4", "§4A", "§7", "§11", "§12C", "§15 T11"]
+authority: spec policy
+spec_sections: ["§4", "§4A", "§7", "§11", "§12C", "§15 T11"]
 tags: [security, containment, run-as, least-privilege, defense-in-depth, perimeter]
 qa_retrievable: true
 ---
@@ -17,7 +17,7 @@ Explains why generated notebooks are treated as untrusted executable code and wh
 
 ## Definitions and authority
 
-*Policy (IDEA §4A):*
+*Policy (Spec §4A):*
 - Generated PySpark is **executable Python**, not intrinsically safe.
 - **Primary containment**: the Databricks **run-as identity** (least-privilege service principal) plus workspace, compute, egress, package and storage restrictions.
 - **Defense-in-depth**: the static pre-import gate. A text/regex/AST scan cannot reliably stop dynamic Python.
@@ -44,7 +44,7 @@ Explains why generated notebooks are treated as untrusted executable code and wh
 
 ## Provenance
 
-IDEA v4.1 §4 (out of scope: arbitrary agent tool execution), §4A items 1–7 and perimeter rule, §7, §11, §12C, §15 T11.
+Spec §4 (out of scope: arbitrary agent tool execution), §4A items 1–7 and perimeter rule, §7, §11, §12C, §15 T11.
 
 ## Related pages
 

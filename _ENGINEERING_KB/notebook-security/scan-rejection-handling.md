@@ -3,8 +3,8 @@ id: notebook-security.scan-rejection-handling
 title: Security-scan rejection handling
 category: notebook-security
 audience: [backend-orchestrator, repair-development, repair-qa, human-reviewer]
-authority: IDEA v4.1 policy
-idea_sections: ["§4A", "§10D", "§10E", "§15 T12", "C5"]
+authority: spec policy
+spec_sections: ["§4A", "§10D", "§10E", "§15 T12", "C5"]
 tags: [scan-rejection, scan_rejected, targeted-repair, terminal, human-review]
 qa_retrievable: true
 ---
@@ -17,7 +17,7 @@ What happens when the static gate rejects a revision. Used by the backend run ma
 
 ## Definitions and authority
 
-*Policy (IDEA §10D, §10E, C5):*
+*Policy (Spec §10D, §10E, C5):*
 - The rejected revision and the reason are preserved.
 - **At most one** targeted repair, within the same repair bound (it counts as one of the notebook's repair rounds). The patch must remove the flagged construct.
 - A **second rejection is terminal** (`scan_rejected`) and goes to human review.
@@ -44,7 +44,7 @@ What happens when the static gate rejects a revision. Used by the backend run ma
 
 ## Provenance
 
-IDEA v4.1 §4A item 5 (retain reason and rejected revision), §10D (security-scan row and repair boundaries), §10E (state path), §15 T12, change C5.
+Spec §4A item 5 (retain reason and rejected revision), §10D (security-scan row and repair boundaries), §10E (state path), §15 T12, change C5.
 
 ## Related pages
 

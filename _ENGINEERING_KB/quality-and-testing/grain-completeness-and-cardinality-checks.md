@@ -4,7 +4,7 @@ title: Grain, key, completeness and join-cardinality checks
 category: quality-and-testing
 audience: [qa, repair-qa]
 authority: engineering guidance
-idea_sections: ["§6", "§11", "§15 T2", "§15 T14"]
+spec_sections: ["§6", "§11", "§15 T2", "§15 T14"]
 tags: [grain, key-uniqueness, completeness, missing-rows, extra-rows, missing-columns, cardinality]
 qa_retrievable: true
 ---
@@ -17,7 +17,7 @@ Structural assertions every QA notebook should include. Used by QA generation an
 
 ## Definitions and authority
 
-*Guidance (derived from IDEA §11 QA design expectations):*
+*Guidance (derived from Spec §11 QA design expectations):*
 - **Grain check**: curated row count equals distinct business-key count, and no key is null.
 - **Completeness**: the set of curated keys equals the set of expected keys derived from Bronze after documented filters. **Missing rows** = expected minus observed; **extra rows** = observed minus expected.
 - **Column completeness**: every declared target column exists with the declared type; **extra columns** beyond declared plus approved technical columns are reported.
@@ -45,7 +45,7 @@ Structural assertions every QA notebook should include. Used by QA generation an
 
 ## Provenance
 
-IDEA v4.1 §6 (assert primary-key uniqueness and source-to-target grain), §11, §15 T2 and T14.
+Spec §6 (assert primary-key uniqueness and source-to-target grain), §11, §15 T2 and T14.
 
 ## Related pages
 

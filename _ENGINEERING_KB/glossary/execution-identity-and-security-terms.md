@@ -3,8 +3,8 @@ id: glossary.execution-identity-and-security-terms
 title: "Glossary: execution, identity and security terms"
 category: glossary
 audience: [all-roles]
-authority: IDEA v4.1 policy
-idea_sections: ["§4A", "§6", "§9", "§10C", "§12C", "C2", "C3", "C4", "C9"]
+authority: spec policy
+spec_sections: ["§4A", "§6", "§9", "§10C", "§12C", "C2", "C3", "C4", "C9"]
 tags: [glossary, run-schema, evidence-volume, notebook, qa-input-manifest, static-scan, sandbox, service-principal, job-run, revision, hash]
 qa_retrievable: true
 ---
@@ -53,7 +53,7 @@ Definitions for notebooks, execution and identity. For every role.
 
 ## Provenance
 
-IDEA v4.1 §4A, §6, §9, §10C, §12C, changes C2, C3, C4, C9.
+Spec §4A, §6, §9, §10C, §12C, changes C2, C3, C4, C9.
 
 ## Related pages
 

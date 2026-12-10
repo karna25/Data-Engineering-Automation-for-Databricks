@@ -3,8 +3,8 @@ id: notebook-security.secrets-and-artifact-integrity
 title: Secrets hygiene and immutable, hash-checked artifacts
 category: notebook-security
 audience: [backend-orchestrator, development, qa, repair-development, repair-qa, reporting]
-authority: IDEA v4.1 policy
-idea_sections: ["§4A", "§8", "§9", "§12C", "§15 T10"]
+authority: spec policy
+spec_sections: ["§4A", "§8", "§9", "§12C", "§15 T10"]
 tags: [secrets, credentials, redaction, hash, immutable-revision, import]
 qa_retrievable: true
 ---
@@ -17,7 +17,7 @@ Keeps credentials out of everything the model or a reviewer can see, and guarant
 
 ## Definitions and authority
 
-*Policy (IDEA §4A items 1 and 7, §12C):*
+*Policy (Spec §4A items 1 and 7, §12C):*
 - No secrets in logs, prompts, notebooks, versioned artifacts, screenshots or archives. No personal token substitution. Secrets live in local untracked configuration.
 - Import and execute **only approved immutable notebook revisions with matching content hashes**.
 - Job parameters supply values (schemas, run ID, revision hash); never secrets.
@@ -43,7 +43,7 @@ Keeps credentials out of everything the model or a reviewer can see, and guarant
 
 ## Provenance
 
-IDEA v4.1 §4A items 1 and 7, §8 (save/version artifacts with hashes), §9 (gateway credentials from secrets), §12C, §15 T10.
+Spec §4A items 1 and 7, §8 (save/version artifacts with hashes), §9 (gateway credentials from secrets), §12C, §15 T10.
 
 ## Related pages
 

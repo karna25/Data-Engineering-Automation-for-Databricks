@@ -3,8 +3,8 @@ id: quality-and-testing.injected-input-testing-and-eval-boundary
 title: Where injected-input testing lives — _FIXTURES variants and the offline evaluator
 category: quality-and-testing
 audience: [qa, planning, human-reviewer, offline-evaluator-maintainer]
-authority: IDEA v4.1 policy
-idea_sections: ["§2", "§6", "§11", "§15 T16", "C1", "C10"]
+authority: spec policy
+spec_sections: ["§2", "§6", "§11", "§15 T16", "C1", "C10"]
 tags: [fixtures, eval, answer-keys, injected-input, mutation, leakage]
 qa_retrievable: true
 ---
@@ -17,7 +17,7 @@ Explains why runtime QA notebooks never inject test data, and where that kind of
 
 ## Definitions and authority
 
-*Policy (IDEA §6, §11, C1, C10):*
+*Policy (Spec §6, §11, C1, C10):*
 - **`_FIXTURES/`** holds only **uploadable inputs**: DOMD workbooks, CSVs, data dictionaries, relationship notes, including deliberately problematic variants (missing column, wrong join key, duplicates, nulls, source-grain traps, schema mismatches, boundary values, a DOMD without an object inventory). Nothing in `_FIXTURES/` may state or imply the expected result.
 - **`eval/`** holds everything that reveals expected results: expected row counts/keys, business-rule outcomes, scenario answer keys, mutation scripts, mutated targets and the evaluator. It is **outside** the runtime KB, the agent's context and tool access.
 - Runtime QA is **read-only** and checks the real curated output; injected-input tests are done by uploading a different fixture variant as a separate run, and by the offline evaluator.
@@ -37,12 +37,12 @@ Explains why runtime QA notebooks never inject test data, and where that kind of
 
 ## Edge cases, failure conditions and escalation
 
-- A DOMD in `_FIXTURES/` that contains "QA scenarios" (IDEA §6) must describe rules to test, not expected results (open question OQ-07).
+- A DOMD in `_FIXTURES/` that contains "QA scenarios" (Spec §6) must describe rules to test, not expected results (open question OQ-07).
 - Fixture CSV names hinting at the answer (for example `bad_rows_3.csv`): avoid in Phase 0.2.
 
 ## Provenance
 
-IDEA v4.1 §2 (synthetic data foundation), §6 (C10 placement; independent evaluator), §11, §15 T16, changes C1 and C10.
+Spec §2 (synthetic data foundation), §6 (C10 placement; independent evaluator), §11, §15 T16, changes C1 and C10.
 
 ## Related pages
 

@@ -3,8 +3,8 @@ id: databricks-operations.notebook-import-and-job-lifecycle
 title: Notebook import and job submit, poll, timeout and retry evidence
 category: databricks-operations
 audience: [backend-orchestrator, reporting, repair-development, repair-qa]
-authority: IDEA v4.1 policy
-idea_sections: ["§4A", "§7", "§8", "§9", "§10C", "§10F", "§12B", "§15 T10"]
+authority: spec policy
+spec_sections: ["§4A", "§7", "§8", "§9", "§10C", "§10F", "§12B", "§15 T10"]
 tags: [import, jobs, submit, poll, run-id, timeout, retry, idempotency-key, watcher]
 qa_retrievable: false
 ---
@@ -17,7 +17,7 @@ The life of one notebook revision from import to observed terminal state. For th
 
 ## Definitions and authority
 
-*Policy (IDEA §4A, §7, §8, §10F):*
+*Policy (Spec §4A, §7, §8, §10F):*
 - Import only approved immutable revisions with matching hashes into the allowlisted workspace folder (for example `/Workspace/<approved_root>/runs/<run_id>/`).
 - Submit jobs with approved compute, the correct **run-as** principal, per-job timeout and job-cap checks.
 - A **Python job watcher** polls outside long-running graph nodes, persists observations to SQLite, emits events and resumes the graph.
@@ -53,7 +53,7 @@ The life of one notebook revision from import to observed terminal state. For th
 
 ## Provenance
 
-IDEA v4.1 §4A item 7, §7 (run manager, watcher, recovery rule), §8 items 6–9, §9 item 8, §10C, §10F (restart), §12B, §15 T10.
+Spec §4A item 7, §7 (run manager, watcher, recovery rule), §8 items 6–9, §9 item 8, §10C, §10F (restart), §12B, §15 T10.
 
 ## Related pages
 

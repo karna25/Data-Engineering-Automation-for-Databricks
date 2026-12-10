@@ -4,7 +4,7 @@ title: Ambiguity and missing-key escalation, with an illustrative mapping schema
 category: domd
 audience: [planning, development, qa, human-reviewer]
 authority: illustrative example
-idea_sections: ["§6", "§9", "§10A", "§10D", "§12D", "§15 T4"]
+spec_sections: ["§6", "§9", "§10A", "§10D", "§12D", "§15 T4"]
 tags: [ambiguity, clarification, missing-key, REQUIRES_HUMAN_CLARIFICATION, mapping-schema, contract]
 qa_retrievable: true
 ---
@@ -17,18 +17,18 @@ Tells Planning, Development and QA when to stop and ask instead of guessing, and
 
 ## Definitions and authority
 
-- **Material ambiguity** *(Policy, IDEA §10A step 5, §10D)*: a missing or contradictory fact without which the object cannot be built or tested correctly: unknown join key, grain, merge key, null behavior, winning record among duplicates, rounding rule, or a missing referenced tab.
+- **Material ambiguity** *(Policy, Spec §10A step 5, §10D)*: a missing or contradictory fact without which the object cannot be built or tested correctly: unknown join key, grain, merge key, null behavior, winning record among duplicates, rounding rule, or a missing referenced tab.
 - **`REQUIRES_HUMAN_CLARIFICATION`** *(Guidance)*: the marker placed on a contract element that needs a human answer. An object with any open marker on a required element cannot leave `awaiting_clarification`.
 - *Policy (§12D):* a business ambiguity requires human clarification regardless of available budget.
 
 ## Decision rules
 
 1. Ask, do not guess, when the answer would change rows, keys, values or grain.
-2. Missing **merge/business key**: always clarify; never use "all columns" or a surrogate as the key (IDEA §6 "if merge keys are ambiguous, pause").
+2. Missing **merge/business key**: always clarify; never use "all columns" or a surrogate as the key (Spec §6 "if merge keys are ambiguous, pause").
 3. Missing **grain**: clarify; the object cannot reach `contract_ready`.
 4. Ambiguity on an optional, non-key, display-only field may proceed **only** if the DOMD gives a default; otherwise clarify.
 5. One clarification request may group several questions for the same object. Each question cites the DOMD cell(s).
-6. Answers are stored as **explicit authorized clarifications**, which rank above the KB in the [authority hierarchy](../README.md#authority-hierarchy).
+6. Answers are stored as **explicit authorized clarifications**, which rank above the KB in the [source precedence](../README.md#which-source-wins).
 
 ## Illustrative object-contract schema *(illustrative example)*
 
@@ -73,7 +73,7 @@ The fictional `O99` mapping says "one row per depot" on the object inventory but
 
 ## Provenance
 
-IDEA v4.1 §6 (pause on ambiguous merge keys), §9 (flags genuinely missing semantics), §10A step 5, §10D (ambiguous specification), §12D, §15 T4. Schema is an illustrative example for design review.
+Spec §6 (pause on ambiguous merge keys), §9 (flags genuinely missing semantics), §10A step 5, §10D (ambiguous specification), §12D, §15 T4. Schema is an illustrative example for design review.
 
 ## Related pages
 

@@ -4,7 +4,7 @@ title: Lineage, rule IDs, dependency graphs and the lookup data rule
 category: domd
 audience: [planning, development, qa, reporting, human-reviewer]
 authority: engineering guidance
-idea_sections: ["§1", "§9", "§10C", "§10F", "§11"]
+spec_sections: ["§1", "§9", "§10C", "§10F", "§11"]
 tags: [lineage, rule-id, dependency-graph, lookup, hidden-dependency, source-inventory]
 qa_retrievable: true
 ---
@@ -17,10 +17,10 @@ Defines how every curated field and every business rule is traced back to source
 
 ## Definitions and authority
 
-- **Lineage** *(Policy, IDEA §1 "Trust", §10F)*: the chain source file → Bronze table/column → transformation rule → curated column. Preserved per run.
+- **Lineage** *(Policy, Spec §1 "Trust", §10F)*: the chain source file → Bronze table/column → transformation rule → curated column. Preserved per run.
 - **Rule ID** *(Guidance)*: a stable identifier for a business rule within the approved contract, for example `O01-R03`. If the DOMD supplies IDs, use them verbatim. If not, Planning assigns IDs in the approved contract and records the source cell for each. QA evidence uses rule IDs as the "DOMD rule reference" ([evidence format](../quality-and-testing/qa-evidence-format.md)).
 - **Dependency graph** *(Guidance)*: nodes are source tables, lookup tables, rule tabs and objects; edges say "reads from" or "refers to". It is per object, with cross-object edges if one object's rule uses another object's output (none is assumed for the flagship).
-- **Lookup data rule** *(Guidance from the Phase 0.1 prompt §3A, pending design-review approval)*: any lookup values a transformation needs **must exist in a source file listed in the source inventory**, not only inside the workbook. A lookup tab in the workbook may *describe* the lookup, but the data comes from an ingested source. This prevents hidden source dependencies and keeps all inputs in Bronze, hashed and lineage-tracked.
+- **Lookup data rule** *(Guidance, pending design-review approval)*: any lookup values a transformation needs **must exist in a source file listed in the source inventory**, not only inside the workbook. A lookup tab in the workbook may *describe* the lookup, but the data comes from an ingested source. This prevents hidden source dependencies and keeps all inputs in Bronze, hashed and lineage-tracked.
 
 ## Decision rules
 
@@ -44,7 +44,7 @@ Defines how every curated field and every business rule is traced back to source
 
 ## Provenance
 
-IDEA v4.1 §1 (trust and lineage), §9 (decision log, retain exact DOMD rules), §10F (preserve source-to-target lineage); lookup data rule from Phase 0.1 prompt §3A, recorded as decision D-09 pending confirmation in the [register](../../docs/knowledge-base-coverage.md#risk-and-decision-register).
+Spec §1 (trust and lineage), §9 (decision log, retain exact DOMD rules), §10F (preserve source-to-target lineage); lookup data rule from [reference patterns](../../docs/reference-patterns.md), recorded as decision D-09 pending confirmation in the [register](../../docs/knowledge-base-coverage.md#risk-and-decision-register).
 
 ## Related pages
 

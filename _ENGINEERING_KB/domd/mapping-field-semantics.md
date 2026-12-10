@@ -4,7 +4,7 @@ title: Mapping field semantics and transformation text
 category: domd
 audience: [planning, development, qa]
 authority: engineering guidance
-idea_sections: ["§6", "§10A", "§10C", "§11"]
+spec_sections: ["§6", "§10A", "§10C", "§11"]
 tags: [domd, mapping, data-type, length, required, unique, consumer-api, transformation-text, N/A, lookup-tab]
 qa_retrievable: true
 ---
@@ -62,7 +62,7 @@ A **sample mapping** tab, when present, is a worked illustration. It is evidence
 
 ## Provenance
 
-Abstracted mapping patterns (Phase 0.1 prompt §2A); IDEA v4.1 §6 (visual-pattern inspiration: types, lengths, required/unique flags, transformations, join/filter conditions), §10A step 5 (unknown rules trigger clarification).
+Mapping patterns in [reference patterns](../../docs/reference-patterns.md); Spec §6 (visual-pattern inspiration: types, lengths, required/unique flags, transformations, join/filter conditions), §10A step 5 (unknown rules trigger clarification).
 
 ## Related pages
 

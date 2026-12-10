@@ -3,8 +3,8 @@ id: agent-policies.human-signoff
 title: Per-object human business signoff
 category: agent-policies
 audience: [reporting, backend-orchestrator, human-reviewer]
-authority: IDEA v4.1 policy
-idea_sections: ["§3", "§7", "§10E", "§11", "§16", "C12"]
+authority: spec policy
+spec_sections: ["§3", "§7", "§10E", "§11", "§16", "C12"]
 tags: [signoff, accepted, rejected, pending, human-review, business-correctness]
 qa_retrievable: false
 ---
@@ -17,7 +17,7 @@ Keeps business acceptance separate from technical status. For Reporting, the bac
 
 ## Definitions and authority
 
-*Policy (IDEA §10E, C12):*
+*Policy (Spec §10E, C12):*
 - Signoff is recorded **per object**: `pending | accepted | rejected`, with approver, time and notes.
 - Run summary: `accepted` only when every object is accepted; `rejected` if any object is rejected; otherwise `pending`.
 - Signoff **cannot be inferred** from Databricks task success or QA completion. Technical PASS is not signoff (§11, §16).
@@ -42,7 +42,7 @@ Keeps business acceptance separate from technical status. For Reporting, the bac
 
 ## Provenance
 
-IDEA v4.1 §3 step 8, §7 (Human responsibility), §10E (C12), §11, §16.
+Spec §3 step 8, §7 (Human responsibility), §10E (C12), §11, §16.
 
 ## Related pages
 

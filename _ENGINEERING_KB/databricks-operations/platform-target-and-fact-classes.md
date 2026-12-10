@@ -3,8 +3,8 @@ id: databricks-operations.platform-target-and-fact-classes
 title: Platform-neutral Databricks target and observed facts versus examples
 category: databricks-operations
 audience: [backend-orchestrator, planning, reporting, human-reviewer]
-authority: IDEA v4.1 policy
-idea_sections: ["§4", "§6", "§7", "§9", "§13", "§15", "§17"]
+authority: spec policy
+spec_sections: ["§4", "§6", "§7", "§9", "§13", "§15", "§17"]
 tags: [databricks, unity-catalog, poc_dev, platform-neutral, observed-fact, illustrative, evidence-gate]
 qa_retrievable: true
 ---
@@ -17,13 +17,13 @@ States what the POC assumes about Databricks and how to label any statement abou
 
 ## Definitions and authority
 
-*Policy (IDEA §4, §6, §13, §17):*
+*Policy (Spec §4, §6, §13, §17):*
 - Target: **Databricks with Unity Catalog, Delta, PySpark and Jobs**, accessed through the Databricks Python SDK as the orchestrator principal. **No cloud-vendor-specific assumption.**
 - Default catalog: **`poc_dev`** (sandbox). No production access; nothing outside the sandbox.
 - Layers: Bronze → curated Delta; **no Silver layer**.
 - Workspace, account, compute type, egress policy and paths are design-review items; any unapproved setting is a **proposed** design choice, not a statement that the environment has it.
 
-*Fact classes (Guidance, from IDEA §9 evidence gate and §15):*
+*Fact classes (Guidance, from Spec §9 evidence gate and §15):*
 
 | Class | Meaning | Example label |
 | --- | --- | --- |
@@ -51,7 +51,7 @@ States what the POC assumes about Databricks and how to label any statement abou
 
 ## Provenance
 
-IDEA v4.1 §4 (sandbox only), §6 (real data platform), §7, §9 item 9 (evidence gate), §13, §15 (test categories), §17.
+Spec §4 (sandbox only), §6 (real data platform), §7, §9 item 9 (evidence gate), §13, §15 (test categories), §17.
 
 ## Related pages
 

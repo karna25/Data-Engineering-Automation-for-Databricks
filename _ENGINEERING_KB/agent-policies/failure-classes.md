@@ -3,8 +3,8 @@ id: agent-policies.failure-classes
 title: Failure classes and allowed responses
 category: agent-policies
 audience: [planning, repair-development, repair-qa, backend-orchestrator, reporting, human-reviewer]
-authority: IDEA v4.1 policy
-idea_sections: ["§10D", "§12D", "§15 T6", "§15 T7", "§15 T12", "C5", "C6"]
+authority: spec policy
+spec_sections: ["§10D", "§12D", "§15 T6", "§15 T7", "§15 T12", "C5", "C6"]
 tags: [failure-class, infrastructure, permission, scan-rejection, code-exception, assertion-failure, ambiguity, scope-change, budget]
 qa_retrievable: true
 ---
@@ -17,7 +17,7 @@ Classify **before** deciding on any repair. For every role that reacts to a fail
 
 ## Definitions and authority
 
-*Policy (IDEA §10D):*
+*Policy (Spec §10D):*
 
 | Class | Example | Allowed response |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ Classify **before** deciding on any repair. For every role that reacts to a fail
 
 ## Provenance
 
-IDEA v4.1 §10D (table and repair boundaries), §12D, §15 T6, T7, T12, changes C5 and C6.
+Spec §10D (table and repair boundaries), §12D, §15 T6, T7, T12, changes C5 and C6.
 
 ## Related pages
 

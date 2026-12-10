@@ -3,8 +3,8 @@ id: databricks-operations.compute-authorization-and-job-accounting
 title: Compute authorization and job-cap accounting
 category: databricks-operations
 audience: [backend-orchestrator, planning, reporting, human-reviewer]
-authority: IDEA v4.1 policy
-idea_sections: ["§10A", "§12A", "§12B", "§15 T9", "§17", "C7"]
+authority: spec policy
+spec_sections: ["§10A", "§12A", "§12B", "§15 T9", "§17", "C7"]
 tags: [compute, serverless, job-cap, accounting, ingestion-cap, timeout, model-vs-compute]
 qa_retrievable: false
 ---
@@ -17,7 +17,7 @@ How compute is authorized and how submissions are counted against the caps. For 
 
 ## Definitions and authority
 
-*Policy (IDEA §12B, C7):*
+*Policy (Spec §12B, C7):*
 - **Compute spend is separate from Claude's $5 cap.** Approval covers compute mode (serverless if supported/authorized, else an approved small fixed cluster), region/workspace, run-as identities, scope, job ceiling, per-job timeout and overall elapsed cap.
 - **Counts toward the notebook job cap:** every Development or QA job submission: initial runs, reruns after repair, infrastructure retries.
 - **Does not count twice:** a deduplicated resubmission after a lost response (same idempotency key).
@@ -45,7 +45,7 @@ How compute is authorized and how submissions are counted against the caps. For 
 
 ## Provenance
 
-IDEA v4.1 §10A step 3 (show caps before approval), §12A (separate from model cap), §12B, §15 T9, §17 (profile to confirm), change C7. Worst-case arithmetic from the earlier v4.1 review (OQ-04).
+Spec §10A step 3 (show caps before approval), §12A (separate from model cap), §12B, §15 T9, §17 (profile to confirm), change C7. Worst-case arithmetic from the earlier v4.1 review (OQ-04).
 
 ## Related pages
 

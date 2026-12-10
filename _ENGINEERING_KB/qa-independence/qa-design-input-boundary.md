@@ -3,8 +3,8 @@ id: qa-independence.qa-design-input-boundary
 title: QA design-time input boundary — allowed and forbidden inputs
 category: qa-independence
 audience: [qa, backend-orchestrator, planning, human-reviewer]
-authority: IDEA v4.1 policy
-idea_sections: ["§9", "§10C", "§11", "§15 T13", "C9"]
+authority: spec policy
+spec_sections: ["§9", "§10C", "§11", "§15 T13", "C9"]
 tags: [qa-independence, allowed-inputs, forbidden-inputs, envelope, development-context]
 qa_retrievable: true
 ---
@@ -17,7 +17,7 @@ Defines exactly what the QA generation role may see before its QA artifact is se
 
 ## Definitions and authority
 
-*Policy (IDEA §9 QA role, §10C, §11):*
+*Policy (Spec §9 QA role, §10C, §11):*
 
 | **Allowed at QA design time** | **Forbidden at QA design time** |
 | --- | --- |
@@ -53,7 +53,7 @@ Defines exactly what the QA generation role may see before its QA artifact is se
 
 ## Provenance
 
-IDEA v4.1 §9 (QA role and C9), §10C (separate QA generation node), §11 (independent QA design contract), §15 T13, change C9.
+Spec §9 (QA role and C9), §10C (separate QA generation node), §11 (independent QA design contract), §15 T13, change C9.
 
 ## Related pages
 

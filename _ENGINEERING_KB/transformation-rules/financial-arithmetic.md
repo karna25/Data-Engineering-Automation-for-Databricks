@@ -4,7 +4,7 @@ title: Financial arithmetic with exact decimals
 category: transformation-rules
 audience: [planning, development, qa]
 authority: engineering guidance
-idea_sections: ["§6", "§11", "§15 T5"]
+spec_sections: ["§6", "§11", "§15 T5"]
 tags: [financial, decimal, rounding, money, reconciliation, tolerance]
 qa_retrievable: true
 ---
@@ -22,7 +22,7 @@ Rules for money and other exact quantities. Used by Development (calculation) an
 - **Rounding mode**: half-up, half-even (banker's) or truncation. Must come from the DOMD.
 - **Rounding point**: round per line then sum, or sum then round. Different results; must come from the DOMD.
 - **Tolerance**: an allowed difference in reconciliation. Zero unless the DOMD states otherwise.
-- *Policy (IDEA §11):* QA covers financial equations and reconciliations derived from the DOMD.
+- *Policy (Spec §11):* QA covers financial equations and reconciliations derived from the DOMD.
 
 ## Decision rules
 
@@ -46,7 +46,7 @@ Rules for money and other exact quantities. Used by Development (calculation) an
 
 ## Provenance
 
-IDEA v4.1 §6 (O02 financial totals), §11 (financial equations), §15 T5. Decimal and rounding rules are engineering guidance.
+Spec §6 (O02 financial totals), §11 (financial equations), §15 T5. Decimal and rounding rules are engineering guidance.
 
 ## Related pages
 

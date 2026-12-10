@@ -4,7 +4,7 @@ title: Types, lengths and decimal precision
 category: data-contracts
 audience: [planning, development, qa]
 authority: engineering guidance
-idea_sections: ["§6", "§11", "§15 T5"]
+spec_sections: ["§6", "§11", "§15 T5"]
 tags: [types, decimal, precision, scale, dates, length, casting]
 qa_retrievable: true
 ---
@@ -17,7 +17,7 @@ Defines how string Bronze values become typed curated values without silent loss
 
 ## Definitions and authority
 
-- *Policy (IDEA §6):* conversion to typed business columns happens in Development curation according to the DOMD.
+- *Policy (Spec §6):* conversion to typed business columns happens in Development curation according to the DOMD.
 - *Guidance:* **money and quantities use exact decimals** (`DECIMAL(p,s)`), never binary floating point. Precision `p` and scale `s` come from the DOMD; if missing, clarify for amounts and keys.
 - *Guidance:* **length** is a maximum; values that exceed it are reported, never silently truncated.
 - *Guidance:* **dates and timestamps** need an explicit input format and time zone. Ambiguous formats (`03/04/2026`) need a DOMD rule.
@@ -44,7 +44,7 @@ Defines how string Bronze values become typed curated values without silent loss
 
 ## Provenance
 
-IDEA v4.1 §6 (typing in curation), §11 (boundary values, financial equations), §15 T5. Casting and precision rules are engineering guidance. Spark cast/ANSI behavior is `UNVERIFIED — confirm during design review`.
+Spec §6 (typing in curation), §11 (boundary values, financial equations), §15 T5. Casting and precision rules are engineering guidance. Spark cast/ANSI behavior is `UNVERIFIED — confirm during design review`.
 
 ## Related pages
 

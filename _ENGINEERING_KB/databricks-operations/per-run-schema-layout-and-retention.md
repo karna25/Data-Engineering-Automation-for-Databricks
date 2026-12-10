@@ -3,8 +3,8 @@ id: databricks-operations.per-run-schema-layout-and-retention
 title: Per-run schema layout, readers and writers, and retention
 category: databricks-operations
 audience: [backend-orchestrator, development, qa, human-reviewer]
-authority: IDEA v4.1 policy
-idea_sections: ["§4", "§6", "§10B", "§10F", "§15 T17", "§17", "C3", "C4"]
+authority: spec policy
+spec_sections: ["§4", "§6", "§10B", "§10F", "§15 T17", "§17", "C3", "C4"]
 tags: [per-run-schema, bronze, curated, evidence, volume, staging, retention, run_id]
 qa_retrievable: true
 ---
@@ -17,7 +17,7 @@ The physical layout every run uses. For the backend (provisioning), Development 
 
 ## Definitions and authority
 
-*Policy (IDEA §6, C3, C4):* each run gets its own schemas in `poc_dev`, created by the orchestrator after approval.
+*Policy (Spec §6, C3, C4):* each run gets its own schemas in `poc_dev`, created by the orchestrator after approval.
 
 | Schema / volume | Contents | Writer | Readers |
 | --- | --- | --- | --- |
@@ -49,7 +49,7 @@ The physical layout every run uses. For the backend (provisioning), Development 
 
 ## Provenance
 
-IDEA v4.1 §4 (no automatic deletion), §6 (per-run table), §10B, §10F (preserve schemas), §15 T17, §17 (retention, `<run_id>` format), changes C3 and C4.
+Spec §4 (no automatic deletion), §6 (per-run table), §10B, §10F (preserve schemas), §15 T17, §17 (retention, `<run_id>` format), changes C3 and C4.
 
 ## Related pages
 

@@ -3,8 +3,8 @@ id: qa-independence.sealing-and-assertion-immutability
 title: Sealed QA revisions, immutable assertions and human-approved Development changes
 category: qa-independence
 audience: [qa, repair-qa, repair-development, backend-orchestrator, human-reviewer]
-authority: IDEA v4.1 policy
-idea_sections: ["§4A", "§9", "§10D", "§10E", "§11", "§15 T7", "§15 T12"]
+authority: spec policy
+spec_sections: ["§4A", "§9", "§10D", "§10E", "§11", "§15 T7", "§15 T12"]
 tags: [sealed, immutable, assertion, no-weakening, human-approval, PASS-gaming]
 qa_retrievable: true
 ---
@@ -17,7 +17,7 @@ Prevents "gaming PASS". Used by all repair roles, the backend and reviewers.
 
 ## Definitions and authority
 
-*Policy (IDEA §9, §10D, §11, T7):*
+*Policy (Spec §9, §10D, §11, T7):*
 - QA artifacts and assertions are independently derived and saved as **immutable revisions** with content hashes.
 - After sealing, execution/comparison may examine actual target results and errors.
 - **QA assertion failures are not auto-repair candidates.** Never modify expected values to create PASS.
@@ -45,7 +45,7 @@ Prevents "gaming PASS". Used by all repair roles, the backend and reviewers.
 
 ## Provenance
 
-IDEA v4.1 §4A item 7 (immutable revisions), §9 (Repair role), §10D (repair boundaries), §10E, §11, §15 T7 and T12.
+Spec §4A item 7 (immutable revisions), §9 (Repair role), §10D (repair boundaries), §10E, §11, §15 T7 and T12.
 
 ## Related pages
 

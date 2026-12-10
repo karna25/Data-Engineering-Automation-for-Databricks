@@ -3,8 +3,8 @@ id: notebook-security.service-principals-and-grants
 title: The three service principals and their per-run grants
 category: notebook-security
 audience: [backend-orchestrator, human-reviewer, planning]
-authority: IDEA v4.1 policy
-idea_sections: ["§4A", "§6", "§10B", "§12C", "§15 T11", "§17", "C2", "C3", "C4"]
+authority: spec policy
+spec_sections: ["§4A", "§6", "§10B", "§12C", "§15 T11", "§17", "C2", "C3", "C4"]
 tags: [service-principal, oauth-m2m, orchestrator, development-principal, qa-principal, grants, unity-catalog]
 qa_retrievable: true
 ---
@@ -13,11 +13,11 @@ qa_retrievable: true
 
 ## Purpose and applicability
 
-Defines who can do what in Databricks. For the backend (which applies grants and sets run-as identities), reviewers, and Phase 0.2's grant design. Nothing here is provisioned in Phase 0.1.
+Defines who can do what in Databricks. For the backend (which applies grants and sets run-as identities), reviewers, and Phase 0.2's grant design. This page describes the design; it provisions nothing.
 
 ## Definitions and authority
 
-*Policy (IDEA §4A, §12C, C2).* All three are **OAuth machine-to-machine** service principals. No personal tokens. No credentials visible to the model.
+*Policy (Spec §4A, §12C, C2).* All three are **OAuth machine-to-machine** service principals. No personal tokens. No credentials visible to the model.
 
 | Principal | May | Must never |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ Defines who can do what in Databricks. For the backend (which applies grants and
 | **Development** (run-as) | `USE SCHEMA` + `SELECT` on `run_<id>_bronze`; `USE SCHEMA`, `CREATE TABLE`, `MODIFY`, `SELECT` on `run_<id>_curated`; read/run its own notebook path | Touch other runs, other catalogs, production data; write Bronze or evidence |
 | **QA** (run-as) | `USE SCHEMA` + `SELECT` on run Bronze and curated; session temp views; `WRITE VOLUME` on the run's `qa_evidence` volume only | `CREATE`, `MODIFY`, `DELETE`, `DROP` or any persistent table write; run the Development notebook |
 
-*`UNVERIFIED — confirm during design review`:* the exact Databricks permission that lets the orchestrator launch jobs **as** another service principal; whether schema ownership gives the orchestrator `READ VOLUME` on the evidence volume; whether volume creation needs a separate `CREATE VOLUME` privilege; whether temp views need any privilege beyond `SELECT`; how workspace-folder permissions are named. The privilege names in the table are copied from IDEA v4.1 and have not been checked against current Databricks documentation in this phase.
+*`UNVERIFIED — confirm during design review`:* the exact Databricks permission that lets the orchestrator launch jobs **as** another service principal; whether schema ownership gives the orchestrator `READ VOLUME` on the evidence volume; whether volume creation needs a separate `CREATE VOLUME` privilege; whether temp views need any privilege beyond `SELECT`; how workspace-folder permissions are named. The privilege names in the table are copied from the spec and have not been checked against current Databricks documentation in this phase.
 
 ## Decision rules
 
@@ -47,7 +47,7 @@ Defines who can do what in Databricks. For the backend (which applies grants and
 
 ## Provenance
 
-IDEA v4.1 §4A items 1–4, §6 (per-run schema table), §10B, §12C, §15 T11, §17 (service-principal creation and run-as permission are design-review items), changes C2, C3, C4.
+Spec §4A items 1–4, §6 (per-run schema table), §10B, §12C, §15 T11, §17 (service-principal creation and run-as permission are design-review items), changes C2, C3, C4.
 
 ## Related pages
 

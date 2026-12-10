@@ -3,8 +3,8 @@ id: databricks-operations.bronze-ingestion-contract
 title: Deterministic Bronze ingestion contract
 category: databricks-operations
 audience: [backend-orchestrator, development, qa]
-authority: IDEA v4.1 policy
-idea_sections: ["§6", "§8", "§10B", "§11", "§12B", "C3", "C7"]
+authority: spec policy
+spec_sections: ["§6", "§8", "§10B", "§11", "§12B", "C3", "C7"]
 tags: [bronze, ingestion, audit-columns, raw-string, staging, replace, ingestion-cap]
 qa_retrievable: true
 ---
@@ -17,7 +17,7 @@ How uploaded CSVs become Bronze tables. Implemented by the backend in Phase 1 wi
 
 ## Definitions and authority
 
-*Policy (IDEA §6 Bronze contract, §10B, §12B):*
+*Policy (Spec §6 Bronze contract, §10B, §12B):*
 - Ingestion is **deterministic, repository-versioned** Python/Databricks code run by the orchestrator, **not** an AI-generated notebook.
 - Bronze columns are **strings** preserving raw CSV values, plus technical audit columns: **`_ingest_run_id`, `_ingested_at`, `_source_file`, `_file_sha256`, `_source_row_number`**.
 - Reject malformed headers, unsafe paths and unresolvable column collisions; input files immutable per run.
@@ -46,7 +46,7 @@ How uploaded CSVs become Bronze tables. Implemented by the backend in Phase 1 wi
 
 ## Provenance
 
-IDEA v4.1 §6 (Bronze contract), §8 item 5, §10B, §11 (deterministic controls), §12B (separate ingestion cap), changes C3 and C7.
+Spec §6 (Bronze contract), §8 item 5, §10B, §11 (deterministic controls), §12B (separate ingestion cap), changes C3 and C7.
 
 ## Related pages
 

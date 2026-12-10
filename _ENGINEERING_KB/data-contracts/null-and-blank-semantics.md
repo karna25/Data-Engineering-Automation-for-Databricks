@@ -4,7 +4,7 @@ title: Null, blank and placeholder semantics
 category: data-contracts
 audience: [planning, development, qa]
 authority: engineering guidance
-idea_sections: ["§6", "§10D", "§11"]
+spec_sections: ["§6", "§10D", "§11"]
 tags: [null, blank, empty-string, placeholder, default, required]
 qa_retrievable: true
 ---
@@ -22,8 +22,8 @@ Prevents silent loss of meaning when values are missing. Used by Planning to wri
 - **Blank**: an empty string `""` in Bronze.
 - **Whitespace-only**: a string such as `"  "`. Not blank until trimmed.
 - **Placeholder text**: strings such as `NULL`, `N/A`, `-`, `0000`. They are values until a DOMD rule says they mean "missing".
-- *Policy anchor (IDEA §10D):* unknown expected null behavior is an **ambiguous specification** → human clarification.
-- *Anti-pattern (Phase 0.1 prompt §2A):* blanket null fill (for example all nulls → `""`) is forbidden unless the DOMD states the default per column.
+- *Policy anchor (Spec §10D):* unknown expected null behavior is an **ambiguous specification** → human clarification.
+- *Anti-pattern ([reference patterns](../../docs/reference-patterns.md)):* blanket null fill (for example all nulls → `""`) is forbidden unless the DOMD states the default per column.
 
 ## Decision rules
 
@@ -47,7 +47,7 @@ Prevents silent loss of meaning when values are missing. Used by Planning to wri
 
 ## Provenance
 
-IDEA v4.1 §6 (raw strings in Bronze; typing in curation by DOMD), §10D (unknown null behavior is ambiguous), §11 (cover nulls in QA). Anti-pattern from Phase 0.1 prompt §2A.
+Spec §6 (raw strings in Bronze; typing in curation by DOMD), §10D (unknown null behavior is ambiguous), §11 (cover nulls in QA). Anti-pattern from [reference patterns](../../docs/reference-patterns.md).
 
 ## Related pages
 

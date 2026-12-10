@@ -4,7 +4,7 @@ title: Layout variants, grouped headers and alias discovery
 category: domd
 audience: [intake-service, planning, development, qa]
 authority: engineering guidance
-idea_sections: ["§4", "§6", "§10A", "§17"]
+spec_sections: ["§4", "§6", "§10A", "§17"]
 tags: [domd, worksheet-layout, grouped-header, two-row-header, alias, target-first]
 qa_retrievable: true
 ---
@@ -17,14 +17,14 @@ Explains how to read DOMD worksheets without assuming one universal template. Us
 
 ## Definitions and authority
 
-- **Target-first layout** *(Guidance, from abstracted reference patterns)*: one mapping sheet per object, **one row per target field**.
+- **Target-first layout** *(Guidance, from [reference patterns](../../docs/reference-patterns.md))*: one mapping sheet per object, **one row per target field**.
 - **Grouped two-row header** *(Guidance)*: a top row of merged **band labels** over a second row of column labels. Three bands appear left to right:
   1. *Target/consumer band*: target field name, consumer API object name, consumer API field name, data type, length, required (Y/N), unique (Y/N).
   2. *Bronze landing band*: Bronze column name, Bronze table name.
   3. *Source-system band*: source field name, field label, length, data type, source table, transformation (free text), join/filter condition.
 - **Single-header layout** *(Guidance)*: one header row, no bands; band membership is inferred from column names.
 - **Alias** *(Guidance)*: an accepted alternative spelling of a sheet or column name (for example `object_id`, `Object ID`, `Obj ID`). The alias list is a Phase 0.2 deliverable.
-- *Policy (IDEA §4, §10A):* flexible interpretation is allowed **within** the minimum supported structure; universal DOMD format support is out of scope.
+- *Policy (Spec §4, §10A):* flexible interpretation is allowed **within** the minimum supported structure; universal DOMD format support is out of scope.
 
 ## Decision rules
 
@@ -49,7 +49,7 @@ Explains how to read DOMD worksheets without assuming one universal template. Us
 
 ## Provenance
 
-Abstracted mapping-workbook patterns (Phase 0.1 prompt §2A); IDEA v4.1 §4 (flexible interpretation within the minimum structure), §6 (visual-pattern inspiration only), §17 (final worksheet/column variations).
+Mapping-workbook patterns in [reference patterns](../../docs/reference-patterns.md); Spec §4 (flexible interpretation within the minimum structure), §6 (visual-pattern inspiration only), §17 (final worksheet/column variations).
 
 ## Related pages
 

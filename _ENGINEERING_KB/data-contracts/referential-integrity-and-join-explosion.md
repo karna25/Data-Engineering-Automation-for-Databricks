@@ -4,7 +4,7 @@ title: Referential integrity, join explosion and reconciliation errors
 category: data-contracts
 audience: [planning, development, qa]
 authority: engineering guidance
-idea_sections: ["§6", "§11", "§15 T5"]
+spec_sections: ["§6", "§11", "§15 T5"]
 tags: [referential-integrity, orphan, join-explosion, one-to-many, reconciliation, language-filter]
 qa_retrievable: true
 ---
@@ -45,7 +45,7 @@ Shows how to detect rows that multiply or disappear in joins, and how to separat
 
 ## Provenance
 
-Data traps from abstracted reference patterns (Phase 0.1 prompt §2A); IDEA v4.1 §11 (join completeness, cardinality, reconciliations), §15 T5.
+Data traps in [reference patterns](../../docs/reference-patterns.md); Spec §11 (join completeness, cardinality, reconciliations), §15 T5.
 
 ## Related pages
 

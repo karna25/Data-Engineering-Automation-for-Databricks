@@ -3,8 +3,8 @@ id: notebook-security.permission-readiness-and-verification-timeline
 title: Permission readiness checklist and verification timeline
 category: notebook-security
 audience: [backend-orchestrator, human-reviewer, planning]
-authority: IDEA v4.1 policy
-idea_sections: ["§4A", "§12C", "§14", "§15 T11", "§17", "C2"]
+authority: spec policy
+spec_sections: ["§4A", "§12C", "§14", "§15 T11", "§17", "C2"]
 tags: [permissions, readiness, checklist, timeline, mocked, live-checks, phase-gates]
 qa_retrievable: false
 ---
@@ -60,7 +60,7 @@ Records **when** each identity and grant claim is checked, and the readiness che
 
 ## Provenance
 
-Project owner's standing decision (this thread's brief); IDEA v4.1 §4A, §12C, §14 (phase gates unchanged), §15 T11, §17.
+Project owner's standing decision (this thread's brief); Spec §4A, §12C, §14 (phase gates unchanged), §15 T11, §17.
 
 ## Related pages
 

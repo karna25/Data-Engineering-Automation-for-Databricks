@@ -3,8 +3,8 @@ id: agent-policies.repair-policy
 title: Repair policy — bounds, revisions and isolation
 category: agent-policies
 audience: [repair-development, repair-qa, backend-orchestrator, human-reviewer]
-authority: IDEA v4.1 policy
-idea_sections: ["§9", "§10D", "§10E", "§15 T6", "§17", "C11"]
+authority: spec policy
+spec_sections: ["§9", "§10D", "§10E", "§15 T6", "§17", "C11"]
 tags: [repair, bound, two-rounds, diff, immutable-revision, targeted-patch, no-regeneration]
 qa_retrievable: true
 ---
@@ -17,7 +17,7 @@ Rules for the Repair role (Development repair and QA repair). Also used by the b
 
 ## Definitions and authority
 
-*Policy (IDEA §10D, §9, C11):*
+*Policy (Spec §10D, §9, C11):*
 - Default **at most two** targeted repair rounds per failing notebook (configurable downward, never unbounded). A security-scan repair counts as one. Final bound is a §17 design-review item (proposal: two).
 - Each patch: new immutable revision, before/after **diff**, reason, content hash, new job run ID.
 - **No wholesale regeneration** as a normal repair method.
@@ -46,7 +46,7 @@ Rules for the Repair role (Development repair and QA repair). Also used by the b
 
 ## Provenance
 
-IDEA v4.1 §9 (Repair role), §10D (repair boundaries), §10E (repair loops), §15 T6, §17 (final repair bound), change C11.
+Spec §9 (Repair role), §10D (repair boundaries), §10E (repair loops), §15 T6, §17 (final repair bound), change C11.
 
 ## Related pages
 

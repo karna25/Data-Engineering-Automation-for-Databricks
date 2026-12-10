@@ -3,8 +3,8 @@ id: domd.minimum-supported-structure
 title: Minimum supported DOMD structure and the N = unresolved path
 category: domd
 audience: [intake-service, planning, human-reviewer]
-authority: IDEA v4.1 policy
-idea_sections: ["§3", "§4", "§10A", "§15 T3", "§15 T4", "§17", "C6"]
+authority: spec policy
+spec_sections: ["§3", "§4", "§10A", "§15 T3", "§15 T4", "§17", "C6"]
 tags: [domd, object-inventory, source-inventory, mapping-sheet, N-unresolved, intake]
 qa_retrievable: true
 ---
@@ -17,13 +17,13 @@ Defines what a workbook must contain so the **unpaid deterministic intake** can 
 
 ## Definitions and authority
 
-*Policy (IDEA v4.1 §10A, C6).* The minimum supported structure has three parts:
+*Policy (Spec §10A, C6).* The minimum supported structure has three parts:
 
 1. **Object inventory**: a sheet (or agreed equivalent marker) listing each curated object's **ID** (for example `O01`), **name**, **target table** and **declared grain**.
 2. **Source inventory**: a sheet listing the source files/tables the workbook relies on.
 3. **Mapping sheets**: one or more sheets whose rows can be tied to an object ID.
 
-*Conflict noted.* IDEA §10A says each mapping **row** carries the object ID. The Phase 0.1 prompt also allows an object-inventory entry that **names the mapping sheet**. IDEA v4.1 wins: a row-level object-ID column is the policy. Sheet-level binding is recorded as a **proposed alternative** for design review (open question OQ-06 in [coverage](../../docs/knowledge-base-coverage.md#open-questions)).
+*Conflict noted.* Spec §10A says each mapping **row** carries the object ID. An alternative layout would let an object-inventory entry **name the mapping sheet** instead. The spec wins: a row-level object-ID column is the policy. Sheet-level binding is recorded as a **proposed alternative** for design review (open question OQ-06 in [coverage](../../docs/knowledge-base-coverage.md#open-questions)).
 
 ## Decision rules
 
@@ -52,7 +52,7 @@ Defines what a workbook must contain so the **unpaid deterministic intake** can 
 
 ## Provenance
 
-IDEA v4.1 §10A step 2, §3 step 4, §4 (flexible interpretation within the minimum structure), §15 T3/T4, §17 (final sheet/column variations), change C6. Phase 0.1 prompt §2 and §3A.
+Spec §10A step 2, §3 step 4, §4 (flexible interpretation within the minimum structure), §15 T3/T4, §17 (final sheet/column variations), change C6.
 
 ## Related pages
 

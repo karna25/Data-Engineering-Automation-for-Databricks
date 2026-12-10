@@ -3,8 +3,8 @@ id: transformation-rules.idempotent-curated-writes
 title: Idempotent curated writes, technical columns and rerun semantics
 category: transformation-rules
 audience: [planning, development, repair-development, backend-orchestrator]
-authority: IDEA v4.1 policy
-idea_sections: ["§4A", "§6", "§10C", "§10D", "§15 T14", "§15 T17", "C3"]
+authority: spec policy
+spec_sections: ["§4A", "§6", "§10C", "§10D", "§15 T14", "§15 T17", "C3"]
 tags: [merge, scoped-overwrite, idempotency, technical-columns, _pk, revision-lineage, rerun]
 qa_retrievable: false
 ---
@@ -17,7 +17,7 @@ Defines how Development writes the curated table so that reruns never duplicate 
 
 ## Definitions and authority
 
-*Policy (IDEA §6, C3):*
+*Policy (Spec §6, C3):*
 - Curated outputs use contract-approved **idempotent `MERGE` or scoped overwrite**, based on target grain and keys, **within the run's curated schema** (`poc_dev.run_<run_id>_curated`).
 - Repeated Development jobs for the same input/version must not duplicate rows (T14).
 - Deletion/replacement is limited to explicitly authorized targets. If merge keys are ambiguous, pause for clarification.
@@ -52,7 +52,7 @@ Defines how Development writes the curated table so that reruns never duplicate 
 
 ## Provenance
 
-IDEA v4.1 §4A (Development principal writes only the run's curated schema), §6 (layering, idempotency), §10C, §10D, §15 T14 and T17, change C3. Technical columns from abstracted Development notebook patterns (Phase 0.1 prompt §2A), proposed only.
+Spec §4A (Development principal writes only the run's curated schema), §6 (layering, idempotency), §10C, §10D, §15 T14 and T17, change C3. Technical columns from the Development notebook patterns in [reference patterns](../../docs/reference-patterns.md), proposed only.
 
 ## Related pages
 

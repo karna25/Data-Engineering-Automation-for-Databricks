@@ -3,8 +3,8 @@ id: domd.intake-vs-interpretation
 title: Unpaid technical intake versus Claude interpretation, and scope reconciliation
 category: domd
 audience: [intake-service, planning, backend-orchestrator, human-reviewer]
-authority: IDEA v4.1 policy
-idea_sections: ["§3", "§10A", "§12D", "§15 T3", "§15 T9", "C6"]
+authority: spec policy
+spec_sections: ["§3", "§10A", "§12D", "§15 T3", "§15 T9", "C6"]
 tags: [intake, unpaid, semantic-interpretation, scope-reconciliation, awaiting_approval, re-approval]
 qa_retrievable: false
 ---
@@ -49,7 +49,7 @@ Separates two very different activities that both "read the DOMD", and defines w
 
 ## Provenance
 
-IDEA v4.1 §3 step 4–5, §10A steps 1, 5, 6, §12D, §15 T3 and T9, change C6.
+Spec §3 step 4–5, §10A steps 1, 5, 6, §12D, §15 T3 and T9, change C6.
 
 ## Related pages
 

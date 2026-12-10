@@ -4,7 +4,7 @@ title: Conditional derivations, string normalization and mapping defaults
 category: transformation-rules
 audience: [planning, development, qa]
 authority: engineering guidance
-idea_sections: ["§6", "§10A", "§11"]
+spec_sections: ["§6", "§10A", "§11"]
 tags: [derivation, case-when, normalization, trim, concatenation, default, constant]
 qa_retrievable: true
 ---
@@ -22,7 +22,7 @@ How to implement and check derived fields, normalized strings and defaults from 
 - **String normalization**: trimming, case changes, separator handling, padding. Each is a rule, never an assumption.
 - **Mapping default**: the value used when the source is null/blank/unmatched. Defaults are **per column** and must be stated.
 - **Constant**: a literal from the DOMD for every row.
-- *Policy anchor (IDEA §6, §11):* do not encode hidden fixture-specific transformations; deterministic code is not a fixture-specific generator.
+- *Policy anchor (Spec §6, §11):* do not encode hidden fixture-specific transformations; deterministic code is not a fixture-specific generator.
 
 ## Decision rules
 
@@ -46,7 +46,7 @@ How to implement and check derived fields, normalized strings and defaults from 
 
 ## Provenance
 
-Transformation text styles and patterns (Phase 0.1 prompt §2A); IDEA v4.1 §6, §10A step 5, §11.
+Transformation text styles in [reference patterns](../../docs/reference-patterns.md); Spec §6, §10A step 5, §11.
 
 ## Related pages
 

@@ -3,8 +3,8 @@ id: quality-and-testing.qa-flow-and-strategy
 title: QA strategy and the v4.1 QA execution flow
 category: quality-and-testing
 audience: [qa, repair-qa, backend-orchestrator, reporting, human-reviewer]
-authority: IDEA v4.1 policy
-idea_sections: ["§4A", "§9", "§10C", "§10E", "§11", "C1", "C4", "C9"]
+authority: spec policy
+spec_sections: ["§4A", "§9", "§10C", "§10E", "§11", "C1", "C4", "C9"]
 tags: [qa, flow, temp-views, read-only, evidence, exit-value, hash, per-object]
 qa_retrievable: true
 ---
@@ -17,9 +17,9 @@ The single reference for how a per-object QA notebook is designed and executed. 
 
 ## Definitions and authority
 
-*Policy (IDEA §10C, §11, C1, C4):* one QA notebook per curated object, designed independently from the approved contract and Bronze/target schemas. It reads the **real** Bronze and curated tables, using **session temp views only**, and reports through an exit-value summary plus an evidence file in the run's evidence volume. **No persistent test tables, no target-notebook invocation, no cleanup writes.**
+*Policy (Spec §10C, §11, C1, C4):* one QA notebook per curated object, designed independently from the approved contract and Bronze/target schemas. It reads the **real** Bronze and curated tables, using **session temp views only**, and reports through an exit-value summary plus an evidence file in the run's evidence volume. **No persistent test tables, no target-notebook invocation, no cleanup writes.**
 
-## The flow (as IDEA v4.1 defines it)
+## The flow (as the spec defines it)
 
 1. **Sealed QA revision.** The QA artifact is generated from the stored [QA input manifest](../qa-independence/qa-input-manifest.md), sealed as an immutable revision with a content hash, scanned and imported.
 2. **Prerequisite.** QA never runs before the object is `dev_succeeded` (§10E).
@@ -52,7 +52,7 @@ The single reference for how a per-object QA notebook is designed and executed. 
 
 ## Provenance
 
-IDEA v4.1 §4A item 4, §9 (QA role), §10C, §10E, §11, changes C1, C4, C9.
+Spec §4A item 4, §9 (QA role), §10C, §10E, §11, changes C1, C4, C9.
 
 ## Related pages
 

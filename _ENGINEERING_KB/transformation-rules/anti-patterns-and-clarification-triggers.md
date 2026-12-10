@@ -3,8 +3,8 @@ id: transformation-rules.anti-patterns-and-clarification-triggers
 title: Anti-patterns and human-clarification triggers
 category: transformation-rules
 audience: [planning, development, qa, repair-development, repair-qa, human-reviewer]
-authority: IDEA v4.1 policy
-idea_sections: ["§4A", "§6", "§10A", "§10D", "§11", "C1"]
+authority: spec policy
+spec_sections: ["§4A", "§6", "§10A", "§10D", "§11", "C1"]
 tags: [anti-pattern, dropDuplicates, null-fill, scala, %run, clarification, hard-coded]
 qa_retrievable: true
 ---
@@ -17,20 +17,20 @@ A checklist of patterns observed in real-world notebooks that this project **doe
 
 ## Definitions and authority
 
-*Policy (Phase 0.1 prompt §2A adaptation table, binding for the KB; IDEA v4.1 where cited):*
+*Policy (the adaptation table in [reference patterns](../../docs/reference-patterns.md); spec where cited):*
 
 | Observed pattern | Decision |
 | --- | --- |
 | Scala notebooks | **PySpark only** |
-| Shared `%run` utility library | Generated notebooks are **self-contained**; `%run` / `dbutils.notebook.run` outside the allowlist is rejected by the static gate (IDEA §4A item 5) |
+| Shared `%run` utility library | Generated notebooks are **self-contained**; `%run` / `dbutils.notebook.run` outside the allowlist is rejected by the static gate (Spec §4A item 5) |
 | Widgets/parameters | Allowed; values supplied as job parameters by the backend, never typed secrets |
 | Silent `dropDuplicates` on the key | **Anti-pattern.** Needs an explicit DOMD winner rule or `REQUIRES_HUMAN_CLARIFICATION` |
 | Blanket null fill | **Anti-pattern** unless the DOMD states the default per column |
-| QA injects test data and runs the target notebook | **Not adopted** (IDEA C1). QA is read-only against real output |
-| HTML test report | JSON evidence file (optional HTML) plus exit-value summary (IDEA C4) |
+| QA injects test data and runs the target notebook | **Not adopted** (spec change C1). QA is read-only against real output |
+| HTML test report | JSON evidence file (optional HTML) plus exit-value summary (spec change C4) |
 | `MERGE` on configured key | Adopted; key from the approved object contract |
 
-*Further anti-patterns (Guidance, from IDEA §6, §11):* hard-coding fixture-specific values or answers into code; treating a source table as an object; deferring source-grain rules to target grain; using floating point for money; truncating values to fit declared lengths; a "generator template" that produces the same code regardless of the contract.
+*Further anti-patterns (Guidance, from Spec §6, §11):* hard-coding fixture-specific values or answers into code; treating a source table as an object; deferring source-grain rules to target grain; using floating point for money; truncating values to fit declared lengths; a "generator template" that produces the same code regardless of the contract.
 
 ## Clarification triggers (always ask)
 
@@ -62,7 +62,7 @@ A checklist of patterns observed in real-world notebooks that this project **doe
 
 ## Provenance
 
-Phase 0.1 prompt §2A adaptation table; IDEA v4.1 §4A item 5, §6 (pause on ambiguous merge keys; no fixture-specific code), §10A step 5, §10D, §11, change C1.
+[reference patterns](../../docs/reference-patterns.md) (adaptation table); Spec §4A item 5, §6 (pause on ambiguous merge keys; no fixture-specific code), §10A step 5, §10D, §11, change C1.
 
 ## Related pages
 

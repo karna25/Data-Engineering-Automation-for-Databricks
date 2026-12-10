@@ -3,8 +3,8 @@ id: glossary.governance-and-status-terms
 title: "Glossary: governance, budget and status terms"
 category: glossary
 audience: [all-roles]
-authority: IDEA v4.1 policy
-idea_sections: ["§7", "§10A", "§10E", "§10F", "§11", "§12", "C5", "C6", "C12"]
+authority: spec policy
+spec_sections: ["§7", "§10A", "§10E", "§10F", "§11", "§12", "C5", "C6", "C12"]
 tags: [glossary, approval-envelope, scope-reconciliation, sqlite-ledger, checkpoint, roll-up, cancellation_pending, technical-pass, signoff, qa_failed, qa_error, partial_success]
 qa_retrievable: true
 ---
@@ -49,7 +49,7 @@ Definitions for approvals, ledgers and statuses. For every role.
 
 ## Provenance
 
-IDEA v4.1 §7, §10A, §10E, §10F, §11, §12, changes C5, C6, C12.
+Spec §7, §10A, §10E, §10F, §11, §12, changes C5, C6, C12.
 
 ## Related pages
 

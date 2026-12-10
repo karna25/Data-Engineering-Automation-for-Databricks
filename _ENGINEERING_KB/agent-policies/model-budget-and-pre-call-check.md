@@ -3,8 +3,8 @@ id: agent-policies.model-budget-and-pre-call-check
 title: Claude model budget and the pre-call worst-case check
 category: agent-policies
 audience: [planning, backend-orchestrator, reporting, human-reviewer]
-authority: IDEA v4.1 policy
-idea_sections: ["§9", "§12A", "§15 T9", "§17", "C8"]
+authority: spec policy
+spec_sections: ["§9", "§12A", "§15 T9", "§17", "C8"]
 tags: [budget, $5, tokens, output-limit, pre-call-check, allocation, prompt-caching]
 qa_retrievable: false
 ---
@@ -17,7 +17,7 @@ How model spend is bounded per run. For the model gateway (Phase 6), Planning (f
 
 ## Definitions and authority
 
-*Policy (IDEA §12A, C8):*
+*Policy (Spec §12A, C8):*
 - **Estimated Claude API cap: $5 USD per workflow run.** Not a workspace, lifetime, billing-account or Databricks cap. The guard **does not guarantee** the provider's bill equals the estimate.
 - **Per-request output limit: up to 15,000 output tokens per individual request**, where the selected model/API supports it. Not per run.
 - **Illustrative allocation** (planning targets, **not separate hard caps**; the $5 total wins): Planning 10% ($0.50), Development 35% ($1.75), QA 30% ($1.50), repairs 20% ($1.00), reporting 5% ($0.25).
@@ -40,13 +40,13 @@ How model spend is bounded per run. For the model gateway (Phase 6), Planning (f
 
 ## Edge cases, failure conditions and escalation
 
-- What output size counts as "useful" is not defined in IDEA (open question OQ-16).
+- What output size counts as "useful" is not defined in the spec (open question OQ-16).
 - How the reserve for other objects is computed is not defined (open question OQ-17).
 - Provider-reported usage differs from estimate: record both; the cap logic uses the larger (proposal).
 
 ## Provenance
 
-IDEA v4.1 §9 item 1, §12A, §15 T9, §17 (model ID, pricing, caching to confirm), change C8.
+Spec §9 item 1, §12A, §15 T9, §17 (model ID, pricing, caching to confirm), change C8.
 
 ## Related pages
 

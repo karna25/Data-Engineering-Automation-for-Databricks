@@ -3,8 +3,8 @@ id: quality-and-testing.qa-evidence-format
 title: QA evidence format (proposal for design review)
 category: quality-and-testing
 audience: [qa, repair-qa, backend-orchestrator, reporting, human-reviewer]
-authority: IDEA v4.1 policy
-idea_sections: ["§10C", "§11", "§15 T18", "§17", "C4"]
+authority: spec policy
+spec_sections: ["§10C", "§11", "§15 T18", "§17", "C4"]
 tags: [evidence, json, exit-value, sha256, evidence-volume, assertion, summary]
 qa_retrievable: true
 ---
@@ -13,11 +13,11 @@ qa_retrievable: true
 
 ## Purpose and applicability
 
-Defines the two-part QA evidence channel and a **proposed** JSON shape. Used by QA generation (to emit it), the backend (to verify and record it), Reporting and reviewers. The final schema and size bounds are an IDEA §17 design-review item.
+Defines the two-part QA evidence channel and a **proposed** JSON shape. Used by QA generation (to emit it), the backend (to verify and record it), Reporting and reviewers. The final schema and size bounds are an Spec §17 design-review item.
 
 ## Definitions and authority
 
-*Policy (IDEA §10C, C4):*
+*Policy (Spec §10C, C4):*
 1. **Exit-value summary**: a small, schema-validated JSON in the notebook exit value: run ID, object ID, QA revision hash, assertion counts by status, overall verdict, and the path and SHA-256 of the evidence file. Kept well under the Databricks exit-value size limit (exact limit `UNVERIFIED — confirm during design review`).
 2. **Detailed evidence file**: JSON (optional HTML rendering) at the logical location `poc_dev.run_<run_id>_evidence / qa_evidence / <object_id> / <qa_revision_hash>.json`, listing every assertion. The physical Unity Catalog volume path syntax is `UNVERIFIED — confirm during design review`.
 3. The backend reads the file as the orchestrator principal, checks its hash against the summary and records it in SQLite. **Missing, unparseable or hash-mismatched evidence → `qa_error`, never `qa_passed`.**
@@ -83,7 +83,7 @@ The summary says `evidence_sha256 = 9ab0…` but the file the backend reads hash
 
 ## Provenance
 
-IDEA v4.1 §10C (evidence channel), §11, §15 T18, §17 (QA evidence JSON schema is a design-review item), change C4. JSON shapes are a proposal.
+Spec §10C (evidence channel), §11, §15 T18, §17 (QA evidence JSON schema is a design-review item), change C4. JSON shapes are a proposal.
 
 ## Related pages
 

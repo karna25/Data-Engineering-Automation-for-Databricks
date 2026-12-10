@@ -3,8 +3,8 @@ id: glossary.data-and-domd-terms
 title: "Glossary: data and DOMD terms"
 category: glossary
 audience: [all-roles]
-authority: IDEA v4.1 policy
-idea_sections: ["§1", "§5", "§6", "§10A", "§11", "C3", "C6"]
+authority: spec policy
+spec_sections: ["§1", "§5", "§6", "§10A", "§11", "C3", "C6"]
 tags: [glossary, domd, object-inventory, source-inventory, curated-object, bronze, grain, idempotency, technical-columns, mapping, lineage]
 qa_retrievable: true
 ---
@@ -38,7 +38,7 @@ Short, non-ambiguous definitions for data and DOMD vocabulary. For every role. E
 ## Decision rules
 
 1. When a term is used in prompts, contracts or reports, use it exactly as defined here.
-2. If a page and this glossary disagree, the topic page and IDEA v4.1 win; report the conflict.
+2. If a page and this glossary disagree, the topic page and the spec win; report the conflict.
 
 ## Synthetic examples
 
@@ -50,7 +50,7 @@ Short, non-ambiguous definitions for data and DOMD vocabulary. For every role. E
 
 ## Provenance
 
-IDEA v4.1 §1, §5 (glossary category), §6, §10A, §11, changes C3 and C6.
+Spec §1, §5 (glossary category), §6, §10A, §11, changes C3 and C6.
 
 ## Related pages
 

@@ -3,8 +3,8 @@ id: agent-policies.independent-object-progress
 title: Independent object progress — continue eligible work, show blocked as blocked
 category: agent-policies
 audience: [planning, backend-orchestrator, reporting]
-authority: IDEA v4.1 policy
-idea_sections: ["§3", "§9", "§10C", "§10E", "§15 T8"]
+authority: spec policy
+spec_sections: ["§3", "§9", "§10C", "§10E", "§15 T8"]
 tags: [independence, per-object, blocked, skipped, continue, isolation]
 qa_retrievable: false
 ---
@@ -17,7 +17,7 @@ Ensures one object's failure does not stop or hide another's. For Planning, the 
 
 ## Definitions and authority
 
-*Policy (IDEA §3 step 7, §10C, §15 T8):* an individual failure must not silently stop independent, eligible work. A blocked dependent job becomes `skipped`/`blocked` with a reason, never `passed`.
+*Policy (Spec §3 step 7, §10C, §15 T8):* an individual failure must not silently stop independent, eligible work. A blocked dependent job becomes `skipped`/`blocked` with a reason, never `passed`.
 
 - **Independent objects**: no rule of one reads the other's output (the flagship assumes O01 and O02 are independent; Phase 0.2 confirms).
 - **Eligible work**: work whose prerequisites are met and which fits remaining approvals and caps.
@@ -43,7 +43,7 @@ Ensures one object's failure does not stop or hide another's. For Planning, the 
 
 ## Provenance
 
-IDEA v4.1 §3 step 7, §9 (run manager prerequisites), §10C (continue independent objects), §10E, §15 T8.
+Spec §3 step 7, §9 (run manager prerequisites), §10C (continue independent objects), §10E, §15 T8.
 
 ## Related pages
 

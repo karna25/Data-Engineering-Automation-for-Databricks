@@ -3,8 +3,8 @@ id: databricks-operations.cancellation-propagation
 title: Job cancellation propagation and cancellation_pending
 category: databricks-operations
 audience: [backend-orchestrator, reporting, human-reviewer]
-authority: IDEA v4.1 policy
-idea_sections: ["§3", "§8", "§10E", "§10F", "§15 T15", "C5"]
+authority: spec policy
+spec_sections: ["§3", "§8", "§10E", "§10F", "§15 T15", "C5"]
 tags: [cancellation, cancellation_pending, cancelled, propagation, watcher, confirmation]
 qa_retrievable: false
 ---
@@ -17,7 +17,7 @@ What a user's cancel does, and how its outcome is recorded truthfully. For the b
 
 ## Definitions and authority
 
-*Policy (IDEA §10F, §10E, C5):*
+*Policy (Spec §10F, §10E, C5):*
 - Cancellation calls Databricks Jobs cancellation for **all active jobs** of the run, stops new submissions, and sets the run to **`cancellation_pending`**.
 - The run becomes **`cancelled`** only when Databricks confirms termination. If confirmation is unavailable, keep the truthful `cancellation_pending` observation; never claim successful termination.
 - Stopping the graph is not enough; cancellation must reach Databricks (§8).
@@ -28,7 +28,7 @@ What a user's cancel does, and how its outcome is recorded truthfully. For the b
 2. The watcher keeps polling those runs; each confirmation is recorded.
 3. When all are confirmed terminal → run `cancelled` (roll-up rule 1). Objects with work in flight → `cancelled`.
 4. Cancellation of a job never triggers repair or retry.
-5. **No timeout is defined for `cancellation_pending`** in IDEA v4.1 (open question **OQ-02**). Until decided, the run stays `cancellation_pending` and the UI shows which run IDs are unconfirmed and since when; this KB does not invent a timeout.
+5. **No timeout is defined for `cancellation_pending`** in the spec (open question **OQ-02**). Until decided, the run stays `cancellation_pending` and the UI shows which run IDs are unconfirmed and since when; this KB does not invent a timeout.
 
 ## Synthetic examples
 
@@ -43,7 +43,7 @@ What a user's cancel does, and how its outcome is recorded truthfully. For the b
 
 ## Provenance
 
-IDEA v4.1 §3 (cancellation propagation as UX priority), §8 (Databricks-side cancellation), §10E (roll-up rule 1), §10F, §15 T15, change C5. Timeout gap from the earlier v4.1 review (OQ-02).
+Spec §3 (cancellation propagation as UX priority), §8 (Databricks-side cancellation), §10E (roll-up rule 1), §10F, §15 T15, change C5. Timeout gap from the earlier v4.1 review (OQ-02).
 
 ## Related pages
 

@@ -4,7 +4,7 @@ title: Grouping, line-to-header aggregation and window patterns
 category: transformation-rules
 audience: [planning, development, qa]
 authority: engineering guidance
-idea_sections: ["§6", "§11", "§15 T5"]
+spec_sections: ["§6", "§11", "§15 T5"]
 tags: [aggregation, group-by, line-to-header, window, row_number, ranking, nested]
 qa_retrievable: true
 ---
@@ -21,7 +21,7 @@ How to reduce many source rows to the target grain safely. Used by Development; 
 - **Line-to-header aggregation**: summarizing detail lines (for example amounts per line) into one header row per key.
 - **Window pattern**: computing a value over a partition without collapsing rows (`row_number`, `rank`, running totals), often used for winner rules.
 - **Nested pattern**: aggregate first in a subquery, then join to the driver, to avoid join explosion.
-- *Policy (IDEA §6, §11):* validate line rules at source grain **before** aggregation.
+- *Policy (Spec §6, §11):* validate line rules at source grain **before** aggregation.
 
 ## Decision rules
 
@@ -53,7 +53,7 @@ deliveries = spark.table(f"{bronze}.deliveries").join(totals, "delivery_id", "le
 
 ## Provenance
 
-IDEA v4.1 §6 (O02 line-level amounts and claim-level totals), §11, §15 T5. Window/nested patterns are engineering guidance.
+Spec §6 (O02 line-level amounts and claim-level totals), §11, §15 T5. Window/nested patterns are engineering guidance.
 
 ## Related pages
 

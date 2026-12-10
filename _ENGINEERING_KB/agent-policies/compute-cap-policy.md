@@ -3,8 +3,8 @@ id: agent-policies.compute-cap-policy
 title: Compute cap policy for agent roles
 category: agent-policies
 audience: [planning, repair-development, repair-qa, backend-orchestrator, reporting]
-authority: IDEA v4.1 policy
-idea_sections: ["§9", "§10D", "§12B", "§15 T9", "§17", "C7"]
+authority: spec policy
+spec_sections: ["§9", "§10D", "§12B", "§15 T9", "§17", "C7"]
 tags: [compute-cap, job-cap, budget_exhausted, proposal, time-cap]
 qa_retrievable: false
 ---
@@ -17,7 +17,7 @@ How agent roles behave around Databricks caps. Accounting mechanics are in [comp
 
 ## Definitions and authority
 
-*Policy (IDEA §12B, C7) — proposal pending user approval, not an approved fact:* up to **14 notebook job submissions per run** (4 initial + up to 8 repair reruns + 2 infrastructure retries; idempotent resubmissions not double-counted), **2 ingestion attempts**, **20 min per job, 90 min total**, plus approved serverless or small cluster. Reaching a cap ends work as **`budget_exhausted`**. These are safeguards, not a financial spending guarantee.
+*Policy (Spec §12B, C7) — proposal pending user approval, not an approved fact:* up to **14 notebook job submissions per run** (4 initial + up to 8 repair reruns + 2 infrastructure retries; idempotent resubmissions not double-counted), **2 ingestion attempts**, **20 min per job, 90 min total**, plus approved serverless or small cluster. Reaching a cap ends work as **`budget_exhausted`**. These are safeguards, not a financial spending guarantee.
 
 ## Decision rules
 
@@ -31,7 +31,7 @@ How agent roles behave around Databricks caps. Accounting mechanics are in [comp
 
 *Example (illustrative).* 12 of 14 jobs used, 80 of 90 min elapsed. A Development repair is eligible, but rerun (timeout 20 min) would exceed the time cap. Repair role does not patch; object ends `budget_exhausted` with reason "elapsed cap".
 
-*Non-happy path.* A role asks to retry an infrastructure failure a third time "because it's cheap". The proposal sizes the 14-job cap with 2 infrastructure retries, but IDEA v4.1 does not say whether those are a separate sub-cap or just part of the arithmetic (open question OQ-18). Until decided, the tool counts every retry against the 14-job total and needs the retry to be authorized; it never retries outside the cap.
+*Non-happy path.* A role asks to retry an infrastructure failure a third time "because it's cheap". The proposal sizes the 14-job cap with 2 infrastructure retries, but the spec does not say whether those are a separate sub-cap or just part of the arithmetic (open question OQ-18). Until decided, the tool counts every retry against the 14-job total and needs the retry to be authorized; it never retries outside the cap.
 
 ## Edge cases, failure conditions and escalation
 
@@ -39,7 +39,7 @@ How agent roles behave around Databricks caps. Accounting mechanics are in [comp
 
 ## Provenance
 
-IDEA v4.1 §9 (run manager enforces prerequisites), §10D (budget exhausted row), §12B, §15 T9, §17, change C7.
+Spec §9 (run manager enforces prerequisites), §10D (budget exhausted row), §12B, §15 T9, §17, change C7.
 
 ## Related pages
 

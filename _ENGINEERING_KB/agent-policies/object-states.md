@@ -3,8 +3,8 @@ id: agent-policies.object-states
 title: Per-object states and transitions
 category: agent-policies
 audience: [planning, backend-orchestrator, reporting, human-reviewer, qa, repair-development, repair-qa]
-authority: IDEA v4.1 policy
-idea_sections: ["§10C", "§10E", "§15 T8", "C5"]
+authority: spec policy
+spec_sections: ["§10C", "§10E", "§15 T8", "C5"]
 tags: [object-state, state-machine, transitions, terminal, qa_passed, qa_failed, dev_failed]
 qa_retrievable: true
 ---
@@ -17,9 +17,9 @@ The truthful state vocabulary for one curated object. For the backend (state mac
 
 ## Definitions and authority
 
-*Policy (IDEA §10E, C5).* States: `pending`, `contract_ready`, `awaiting_clarification`, `dev_generated`, `qa_generated`, `scanning`, `scan_rejected`, `dev_running`, `dev_failed`, `repairing`, `dev_succeeded`, `qa_running`, `qa_error`, `qa_repairing`, `qa_passed`, `qa_failed`, `awaiting_human_decision`, plus `blocked`, `skipped`, `cancelled`, `budget_exhausted`.
+*Policy (Spec §10E, C5).* States: `pending`, `contract_ready`, `awaiting_clarification`, `dev_generated`, `qa_generated`, `scanning`, `scan_rejected`, `dev_running`, `dev_failed`, `repairing`, `dev_succeeded`, `qa_running`, `qa_error`, `qa_repairing`, `qa_passed`, `qa_failed`, `awaiting_human_decision`, plus `blocked`, `skipped`, `cancelled`, `budget_exhausted`.
 
-Transitions as written in IDEA v4.1:
+Transitions as written in the spec:
 
 ```
 pending
@@ -37,7 +37,7 @@ pending
  qa_failed → awaiting_human_decision      (optional diagnosis; never auto-repaired)
 ```
 
-**Terminal object states (IDEA):** `qa_passed`, `qa_failed`, `dev_failed` / `qa_error` / `scan_rejected` once the repair bound is used up, `blocked`, `skipped`, `cancelled`, `budget_exhausted`.
+**Terminal object states (spec):** `qa_passed`, `qa_failed`, `dev_failed` / `qa_error` / `scan_rejected` once the repair bound is used up, `blocked`, `skipped`, `cancelled`, `budget_exhausted`.
 
 ## Decision rules
 
@@ -68,7 +68,7 @@ Until design review decides, this KB **reports** the state with a separate `repa
 
 ## Provenance
 
-IDEA v4.1 §10C (prerequisites), §10E (state diagram and terminal list), §15 T8, change C5. Contradictions from the earlier v4.1 review (OQ-01, OQ-12).
+Spec §10C (prerequisites), §10E (state diagram and terminal list), §15 T8, change C5. Contradictions from the earlier v4.1 review (OQ-01, OQ-12).
 
 ## Related pages
 

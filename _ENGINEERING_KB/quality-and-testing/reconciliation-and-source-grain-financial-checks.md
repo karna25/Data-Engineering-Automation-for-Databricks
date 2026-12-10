@@ -4,7 +4,7 @@ title: Reconciliation, source-grain financial checks and audit traceability
 category: quality-and-testing
 audience: [qa, repair-qa, reporting]
 authority: engineering guidance
-idea_sections: ["§6", "§10F", "§11", "§15 T5"]
+spec_sections: ["§6", "§10F", "§11", "§15 T5"]
 tags: [reconciliation, financial, source-grain, totals, audit, traceability, lineage]
 qa_retrievable: true
 ---
@@ -17,7 +17,7 @@ How QA proves totals and line rules, and how it checks that curated rows trace b
 
 ## Definitions and authority
 
-- *Policy (IDEA §6, §11, T5):* line-level rules are validated at **source grain before aggregation**, and header-level financial totals are also checked.
+- *Policy (Spec §6, §11, T5):* line-level rules are validated at **source grain before aggregation**, and header-level financial totals are also checked.
 - *Guidance:* **reconciliation** compares a target measure with the same measure recomputed from Bronze using the contract. **Audit traceability** checks that curated technical columns (for example `_run_id`, `_dev_revision_sha`) match the run and the sealed Development revision recorded by the backend, and that Bronze audit columns are present.
 
 ## Decision rules
@@ -42,7 +42,7 @@ How QA proves totals and line rules, and how it checks that curated rows trace b
 
 ## Provenance
 
-IDEA v4.1 §6 (O02 line-level rules and claim totals), §10F (lineage preserved), §11, §15 T5.
+Spec §6 (O02 line-level rules and claim totals), §10F (lineage preserved), §11, §15 T5.
 
 ## Related pages
 

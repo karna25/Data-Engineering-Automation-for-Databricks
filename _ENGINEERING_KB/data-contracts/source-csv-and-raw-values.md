@@ -3,8 +3,8 @@ id: data-contracts.source-csv-and-raw-values
 title: Source CSV contract, raw-string preservation and trimming
 category: data-contracts
 audience: [intake-service, backend-orchestrator, development, qa]
-authority: IDEA v4.1 policy
-idea_sections: ["§6", "§10B", "§11"]
+authority: spec policy
+spec_sections: ["§6", "§10B", "§11"]
 tags: [csv, header, raw-string, schema-inference, leading-zeros, trimming, bronze]
 qa_retrievable: true
 ---
@@ -17,7 +17,7 @@ Defines what an uploaded CSV must look like and how its values are preserved bef
 
 ## Definitions and authority
 
-*Policy (IDEA §6 Bronze contract):*
+*Policy (Spec §6 Bronze contract):*
 - Bronze columns preserve original CSV values **as strings**, including **leading zeros** and **untrimmed business codes**.
 - Typing and validation happen in Development curation according to the DOMD, not in ingestion.
 - Ingestion rejects malformed headers, unsafe paths and unresolvable column collisions, and keeps input files immutable per run.
@@ -52,7 +52,7 @@ Defines what an uploaded CSV must look like and how its values are preserved bef
 
 ## Provenance
 
-IDEA v4.1 §6 (Bronze contract), §10B (deterministic ingestion preserving raw text), §11 (deterministic controls). Inference caveats are engineering guidance.
+Spec §6 (Bronze contract), §10B (deterministic ingestion preserving raw text), §11 (deterministic controls). Inference caveats are engineering guidance.
 
 ## Related pages
 

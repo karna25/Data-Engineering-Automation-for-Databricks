@@ -4,7 +4,7 @@ title: Joins, filters and lookup validation
 category: transformation-rules
 audience: [planning, development, qa]
 authority: engineering guidance
-idea_sections: ["§1", "§6", "§10D", "§11"]
+spec_sections: ["§1", "§6", "§10D", "§11"]
 tags: [join, left-join, inner-join, filter, lookup, lookup-validation, trim-before-join]
 qa_retrievable: true
 ---
@@ -22,7 +22,7 @@ Guidance for turning DOMD join/filter conditions and lookups into PySpark withou
 - **Join type**: inner (keep only matches), left (keep all driver rows), anti (find non-matches for checks).
 - **Filter placement**: a filter on a joined table belongs **before** a left join (or in the join condition); placing it in a `WHERE` after a left join turns the left join into an inner join.
 - **Lookup validation**: checking that every code used has a lookup entry, and that the lookup has one row per code after its documented filter.
-- *Policy anchor (IDEA §10D):* an unknown join is an ambiguous specification → clarification.
+- *Policy anchor (Spec §10D):* an unknown join is an ambiguous specification → clarification.
 
 ## Decision rules
 
@@ -54,7 +54,7 @@ joined = shipments.join(regions_xx, on="region_code", how="left")
 
 ## Provenance
 
-Development notebook patterns (left joins, flag/language filters) from Phase 0.1 prompt §2A; IDEA v4.1 §1, §6, §10D, §11 (join completeness).
+Development notebook patterns (left joins, flag/language filters) in [reference patterns](../../docs/reference-patterns.md); Spec §1, §6, §10D, §11 (join completeness).
 
 ## Related pages
 
