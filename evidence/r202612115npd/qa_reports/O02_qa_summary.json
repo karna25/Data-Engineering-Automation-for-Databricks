@@ -1,0 +1,14 @@
+{
+  "object_id": "O02",
+  "submission_id": "sub-68701eee6807",
+  "qa_revision_sha": "7f90eda509d22463e40c289e51395fe1e669b4efb9856b85f9847028c5163e08",
+  "evidence_path": "/Volumes/poc_dev/run_r202612115npd_evidence/qa_evidence/O02/7f90eda509d22463e40c289e51395fe1e669b4efb9856b85f9847028c5163e08.json",
+  "claimed_sha256": "7d5ccc6ec667e60180bbab7fa7f57b54de82b6b35dab6b389a1984870865db24",
+  "actual_sha256": "7d5ccc6ec667e60180bbab7fa7f57b54de82b6b35dab6b389a1984870865db24",
+  "verdict": "pass",
+  "outcome": "qa_passed",
+  "reason": "all non-skipped assertions passed",
+  "at": "2026-12-11T16:06:35.848+00:00",
+  "sha256_recomputed_now": "7d5ccc6ec667e60180bbab7fa7f57b54de82b6b35dab6b389a1984870865db24",
+  "matches": true
+}
