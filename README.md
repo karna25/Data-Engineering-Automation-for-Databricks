@@ -16,7 +16,7 @@ It runs locally for a single user and uses only synthetic data.
                 │
                 ▼
  2. Approval          You approve one bounded envelope: object scope, identities,
-                      $5 model budget per run, compute and job limits
+                       budget per run, compute and job limits
                 │
                 ▼
  3. Planning          Claude turns the DOMD into a structured contract per object
