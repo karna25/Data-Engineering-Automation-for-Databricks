@@ -1,4 +1,4 @@
-"""Start the Databricks Automation POC locally: backend (FastAPI) and frontend (Vite), in one step.
+"""Start the Data Engineering Automation for Databricks locally: backend (FastAPI) and frontend (Vite), in one step.
 
 START_POC.cmd runs this script. It can also be run directly:  python scripts/start_poc.py [options]
 
@@ -39,7 +39,7 @@ FRONTEND_DIR = REPO / "app" / "frontend"
 STATE_DIR = REPO / "local_runs" / ".poc"
 IS_WINDOWS = os.name == "nt"
 APP_MARKER = "databricks-automation"
-PAGE_TITLE = "<title>Databricks Automation</title>"
+PAGE_TITLE = "<title>Data Engineering Automation for Databricks</title>"
 BACKEND_MODULES = ("fastapi", "uvicorn", "multipart", "langgraph", "anthropic", "openpyxl")
 
 sys.path.insert(0, str(BACKEND_DIR))
@@ -360,7 +360,7 @@ def start(args: argparse.Namespace) -> int:
         wait_until(lambda: is_our_frontend(fport), frontend, 90, "frontend")
 
         say("")
-        say("Databricks Automation POC is running:")
+        say("Data Engineering Automation for Databricks is running:")
         say(f"  App (open this):  {frontend_url}/")
         say(f"  Backend API:      {backend_url}/api/health")
         say(f"  API docs:         {backend_url}/docs")
@@ -385,7 +385,7 @@ def start(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Start the Databricks Automation POC (backend and frontend).")
+    ap = argparse.ArgumentParser(description="Start Data Engineering Automation for Databricks locally (backend and frontend).")
     ap.add_argument("--no-browser", action="store_true", help="do not open the browser")
     ap.add_argument("--setup-secrets", action="store_true", help="ask for missing secrets (input hidden) and save them to .env")
     ap.add_argument("--check", action="store_true", help="set up and run the readiness check, then exit without starting")

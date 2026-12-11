@@ -1,4 +1,4 @@
-# Exact versions installed and tested for Phase 6 (generated with: uv pip freeze). Use as: pip install -e '.[dev,live]' -c constraints.txt
+# Exact versions installed and tested (generated with: uv pip freeze). Use as: pip install -e '.[dev,live]' -c constraints.txt
 aiosqlite==0.22.1
 annotated-doc==0.0.7
 annotated-types==0.8.0

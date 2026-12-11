@@ -1,0 +1,186 @@
+{
+  "facts": {
+    "run_id": "r202612115npd",
+    "status": "success",
+    "stop_reason": null,
+    "databricks_evidence": "LIVE",
+    "model_evidence": [
+      "live"
+    ],
+    "inputs": {
+      "workbook_sha256": "72eea921d0c84feed11a9ea98a416132287f2cc07bd0c811bafa2453c4a79424",
+      "sources": [
+        {
+          "file": "claim_lines.csv",
+          "sha256": "710f0d9c3c17b53746ab821c861087cfb1983a8b04231937f437b0eca86553d4"
+        },
+        {
+          "file": "claims.csv",
+          "sha256": "00deb8f333ed7d62d97fe749202f541c4df5faaee0f0f2ce3f622d9534a9ec80"
+        },
+        {
+          "file": "encounters.csv",
+          "sha256": "cb0b19e4424cf39d0c9fbc895648b028991d33b4bf0b12f643e0a2bbf53133da"
+        },
+        {
+          "file": "patients.csv",
+          "sha256": "2bd38fb5871de7c2c673e2836b9096fb3dbf7fdd52a912c86abab307f9e4d19d"
+        }
+      ]
+    },
+    "objects": [
+      {
+        "object_id": "O01",
+        "name": "Curated Encounter",
+        "state": "qa_passed",
+        "is_terminal": 1,
+        "dev_repairs_used": 0,
+        "qa_repairs_used": 0,
+        "stale": 0,
+        "signoff": "pending",
+        "signoff_by": null,
+        "signoff_at": null,
+        "signoff_notes": null,
+        "reason": "all non-skipped assertions passed",
+        "revisions": [
+          {
+            "artifact_id": "development_notebook:O01:r202612115npd:r1",
+            "type": "development_notebook",
+            "sha256": "ed0937ebd4658eb0386889aa2b370d6ecea20155552c10369a84eade1933c576",
+            "parent_id": null,
+            "produced_by": "development"
+          },
+          {
+            "artifact_id": "qa_notebook:O01:r202612115npd:r1",
+            "type": "qa_notebook",
+            "sha256": "3ab8bd6cb0e0dfecb5fa1d29f6c2af4dce4ce48917565158ee50e2115118277a",
+            "parent_id": null,
+            "produced_by": "qa"
+          }
+        ],
+        "jobs": [
+          {
+            "submission_id": "sub-f7d26ccb69fb",
+            "kind": "development",
+            "artifact_id": "development_notebook:O01:r202612115npd:r1",
+            "databricks_run_id": "641041960293513",
+            "run_as": "<redacted>",
+            "state": "TERMINATED",
+            "result_state": "SUCCESS",
+            "failure_class": null,
+            "attempt": 1
+          },
+          {
+            "submission_id": "sub-e76e3f72ee22",
+            "kind": "qa",
+            "artifact_id": "qa_notebook:O01:r202612115npd:r1",
+            "databricks_run_id": "377636934710612",
+            "run_as": "<redacted>",
+            "state": "TERMINATED",
+            "result_state": "SUCCESS",
+            "failure_class": null,
+            "attempt": 1
+          }
+        ],
+        "qa_evidence": [
+          {
+            "submission_id": "sub-e76e3f72ee22",
+            "outcome": "qa_passed",
+            "verdict": "pass",
+            "reason": "all non-skipped assertions passed",
+            "evidence_path": "/Volumes/poc_dev/run_r202612115npd_evidence/qa_evidence/O01/3ab8bd6cb0e0dfecb5fa1d29f6c2af4dce4ce48917565158ee50e2115118277a.json",
+            "claimed_sha256": "a4386c24d942a5919a11405e741c58e5d4585f9a13fecef9f926abdec0357349",
+            "actual_sha256": "a4386c24d942a5919a11405e741c58e5d4585f9a13fecef9f926abdec0357349"
+          }
+        ],
+        "human_decisions": [],
+        "outstanding": "signoff"
+      },
+      {
+        "object_id": "O02",
+        "name": "Curated Claim Reconciliation",
+        "state": "qa_passed",
+        "is_terminal": 1,
+        "dev_repairs_used": 0,
+        "qa_repairs_used": 0,
+        "stale": 0,
+        "signoff": "pending",
+        "signoff_by": null,
+        "signoff_at": null,
+        "signoff_notes": null,
+        "reason": "all non-skipped assertions passed",
+        "revisions": [
+          {
+            "artifact_id": "development_notebook:O02:r202612115npd:r2",
+            "type": "development_notebook",
+            "sha256": "47bd2e14089de524018d0764cbf0239654ddae895d2ab4156073357a2b8b3e45",
+            "parent_id": null,
+            "produced_by": "development"
+          },
+          {
+            "artifact_id": "qa_notebook:O02:r202612115npd:r2",
+            "type": "qa_notebook",
+            "sha256": "7f90eda509d22463e40c289e51395fe1e669b4efb9856b85f9847028c5163e08",
+            "parent_id": null,
+            "produced_by": "qa"
+          }
+        ],
+        "jobs": [
+          {
+            "submission_id": "sub-2d52f147908e",
+            "kind": "development",
+            "artifact_id": "development_notebook:O02:r202612115npd:r2",
+            "databricks_run_id": "1000235577326988",
+            "run_as": "<redacted>",
+            "state": "TERMINATED",
+            "result_state": "SUCCESS",
+            "failure_class": null,
+            "attempt": 1
+          },
+          {
+            "submission_id": "sub-68701eee6807",
+            "kind": "qa",
+            "artifact_id": "qa_notebook:O02:r202612115npd:r2",
+            "databricks_run_id": "366148186557286",
+            "run_as": "<redacted>",
+            "state": "TERMINATED",
+            "result_state": "SUCCESS",
+            "failure_class": null,
+            "attempt": 1
+          }
+        ],
+        "qa_evidence": [
+          {
+            "submission_id": "sub-68701eee6807",
+            "outcome": "qa_passed",
+            "verdict": "pass",
+            "reason": "all non-skipped assertions passed",
+            "evidence_path": "/Volumes/poc_dev/run_r202612115npd_evidence/qa_evidence/O02/7f90eda509d22463e40c289e51395fe1e669b4efb9856b85f9847028c5163e08.json",
+            "claimed_sha256": "7d5ccc6ec667e60180bbab7fa7f57b54de82b6b35dab6b389a1984870865db24",
+            "actual_sha256": "7d5ccc6ec667e60180bbab7fa7f57b54de82b6b35dab6b389a1984870865db24"
+          }
+        ],
+        "human_decisions": [],
+        "outstanding": "signoff"
+      }
+    ],
+    "jobs": {
+      "used": 4,
+      "cap": 14
+    },
+    "model": {
+      "cap": "10.00",
+      "spent": "1.5607476",
+      "held": "0",
+      "remaining": "8.4392524",
+      "model": "claude-opus-5-5",
+      "price_version": "2026-11-03",
+      "calls": 24
+    },
+    "signoff_summary": "pending",
+    "generated_at": "2026-12-11T16:06:35.925+00:00"
+  },
+  "narrative": "# Run r202612115npd: summary\n\nThe run finished with status **success**. Both the Databricks jobs and the model calls ran **live**. The run used 4 of its 14 allowed jobs and $1.56 of its $10.00 model budget across 24 calls.\n\n**O01, Curated Encounter: QA passed.** The development job and the QA job each succeeded on their first attempt, and no repairs were needed. The QA verdict was a pass because all non-skipped assertions passed. The evidence file's hash matches the hash the QA job reported (a4386c24\u2026).\n\n**O02, Curated Claim Reconciliation: QA passed.** The development job and the QA job each succeeded on their first attempt, and no repairs were needed. The QA verdict was a pass because all non-skipped assertions passed. The evidence file's hash matches the hash the QA job reported (7d5ccc6e\u2026).\n\n**Points for the reviewer:**\n- Both passes cover only the assertions that weren't skipped. The records don't show which assertions were skipped or how many, so the reviewer should check the evi",
+  "narrative_provenance": "live",
+  "note": "Facts come from the ledger. The narrative is a model summary of those facts and is never evidence."
+}

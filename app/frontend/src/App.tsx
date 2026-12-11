@@ -16,7 +16,7 @@ export function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <span className="brand">Databricks Automation</span>
+        <span className="brand">Data Engineering Automation for Databricks</span>
         <span className="muted">local single-user workspace</span>
       </header>
       <ModeBanner mode={api.mode} synthetic={synthetic} />

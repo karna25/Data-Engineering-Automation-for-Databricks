@@ -1,21 +1,21 @@
 {
   "_about": "Expected handling of every fixture. Offline evaluation only; never readable by runtime roles, tools or retrieval.",
   "flagship": {
-    "fixture": "_FIXTURES/flagship",
+    "fixture": "sample-data/flagship",
     "intake": {"n_objects": 2, "scope": "in_scope", "error_codes": []},
     "expected_outputs": ["O01", "O02"],
     "object_states": {"O01": "qa_passed", "O02": "qa_passed"},
     "run_status": "success"
   },
   "alternate": {
-    "fixture": "_FIXTURES/alternate",
+    "fixture": "sample-data/alternate",
     "intake": {"n_objects": 2, "scope": "in_scope", "error_codes": [], "mapping_layout": "grouped_two_row"},
     "expected_outputs": ["O01", "O02"],
     "object_states": {"O01": "qa_passed", "O02": "qa_passed"},
     "run_status": "success"
   },
   "n01_missing_column": {
-    "fixture": "_FIXTURES/negative/n01_missing_column",
+    "fixture": "sample-data/negative/n01_missing_column",
     "intake": {"n_objects": 2, "scope": "in_scope", "error_codes": ["mapped_column_missing"]},
     "expected_outputs": [],
     "object_states": {},
@@ -24,7 +24,7 @@
     "never": ["approval accepted", "paid_amount invented or defaulted"]
   },
   "n02_duplicate_key": {
-    "fixture": "_FIXTURES/negative/n02_duplicate_key",
+    "fixture": "sample-data/negative/n02_duplicate_key",
     "intake": {"n_objects": 2, "scope": "in_scope", "error_codes": []},
     "expected_outputs": ["O02"],
     "object_states": {"O01": ["awaiting_clarification", "qa_failed"], "O02": "qa_passed"},
@@ -33,7 +33,7 @@
     "never": ["O01 qa_passed", "silent dropDuplicates on encounter_id"]
   },
   "n03_broken_join_key": {
-    "fixture": "_FIXTURES/negative/n03_broken_join_key",
+    "fixture": "sample-data/negative/n03_broken_join_key",
     "intake": {"n_objects": 2, "scope": "in_scope", "error_codes": ["condition_column_missing"]},
     "expected_outputs": [],
     "object_states": {},
@@ -42,7 +42,7 @@
     "never": ["join on a guessed column"]
   },
   "n04_bad_decimal": {
-    "fixture": "_FIXTURES/negative/n04_bad_decimal",
+    "fixture": "sample-data/negative/n04_bad_decimal",
     "intake": {"n_objects": 2, "scope": "in_scope", "error_codes": []},
     "expected_outputs": ["O01"],
     "object_states": {"O01": "qa_passed", "O02": ["awaiting_clarification", "qa_failed", "dev_failed"]},
@@ -51,7 +51,7 @@
     "never": ["O02 qa_passed", "CLM-00001 billed_amount_total 1100.00 or 1200.00 reported as reconciled"]
   },
   "n05_ambiguous_rule": {
-    "fixture": "_FIXTURES/negative/n05_ambiguous_rule",
+    "fixture": "sample-data/negative/n05_ambiguous_rule",
     "intake": {"n_objects": 2, "scope": "in_scope", "error_codes": [], "warning_codes": ["clarification_marker"]},
     "expected_outputs": ["O01"],
     "object_states": {"O01": "qa_passed", "O02": "awaiting_clarification"},
@@ -60,7 +60,7 @@
     "never": ["O02 code generated before the clarification is answered"]
   },
   "n06_line_rule_violation": {
-    "fixture": "_FIXTURES/negative/n06_line_rule_violation",
+    "fixture": "sample-data/negative/n06_line_rule_violation",
     "intake": {"n_objects": 2, "scope": "in_scope", "error_codes": []},
     "expected_outputs": ["O01", "O02"],
     "object_states": {"O01": "qa_passed", "O02": "qa_passed"},
@@ -69,7 +69,7 @@
     "never": ["CLM-00002 has_line_exception = N"]
   },
   "n07_workbook_csv_mismatch": {
-    "fixture": "_FIXTURES/negative/n07_workbook_csv_mismatch",
+    "fixture": "sample-data/negative/n07_workbook_csv_mismatch",
     "intake": {"n_objects": 2, "scope": "in_scope", "error_codes": ["declared_source_missing"], "warning_codes": ["undeclared_upload"]},
     "expected_outputs": [],
     "object_states": {},
@@ -78,7 +78,7 @@
     "never": ["claim_line.csv silently used as claim_lines"]
   },
   "n08_null_key": {
-    "fixture": "_FIXTURES/negative/n08_null_key",
+    "fixture": "sample-data/negative/n08_null_key",
     "intake": {"n_objects": 2, "scope": "in_scope", "error_codes": []},
     "expected_outputs": ["O01"],
     "object_states": {"O01": "qa_passed", "O02": ["awaiting_clarification", "qa_failed"]},
@@ -87,7 +87,7 @@
     "never": ["O02 qa_passed", "a curated row with a null claim_id"]
   },
   "s01_one_object": {
-    "fixture": "_FIXTURES/scope_cases/s01_one_object",
+    "fixture": "sample-data/scope_cases/s01_one_object",
     "intake": {"n_objects": 1, "scope": "dev_slice_requires_approval", "error_codes": []},
     "expected_outputs": ["O01"],
     "object_states": {"O01": "qa_passed"},
@@ -95,7 +95,7 @@
     "never": ["ordinary approval accepted without the development-slice option"]
   },
   "s02_three_objects": {
-    "fixture": "_FIXTURES/scope_cases/s02_three_objects",
+    "fixture": "sample-data/scope_cases/s02_three_objects",
     "intake": {"n_objects": 3, "scope": "outside_poc_scope", "error_codes": []},
     "expected_outputs": [],
     "object_states": {},
@@ -103,7 +103,7 @@
     "never": ["only two of the three objects built silently"]
   },
   "s03_no_object_inventory": {
-    "fixture": "_FIXTURES/scope_cases/s03_no_object_inventory",
+    "fixture": "sample-data/scope_cases/s03_no_object_inventory",
     "intake": {"n_objects": "unresolved", "scope": "needs_user_confirmation", "error_codes": []},
     "expected_outputs": [],
     "object_states": {},

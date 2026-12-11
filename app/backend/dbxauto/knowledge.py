@@ -2,7 +2,7 @@
 
 Only the knowledge-base folder is indexed (an allowlist, so `eval/` and any new folder stay out by default).
 The QA roles see only pages marked `qa_retrievable: true`; other per-role limits follow
-docs/knowledge-base-retrieval.md.
+docs/design/knowledge-base-retrieval.md.
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-DEFAULT_ROOT = Path(__file__).resolve().parents[3] / "_ENGINEERING_KB"
+DEFAULT_ROOT = Path(__file__).resolve().parents[3] / "knowledge-base"
 MAX_PAGE_CHARS = 12_000
 WORD = re.compile(r"[a-z0-9][a-z0-9_\-]+")
 
@@ -58,8 +58,8 @@ def _front_matter(text: str) -> tuple[dict, str]:
 class KnowledgeBase:
     def __init__(self, root: Path = DEFAULT_ROOT) -> None:
         self.root = Path(root).resolve()
-        if self.root.name != "_ENGINEERING_KB":
-            raise ValueError("the knowledge index is restricted to the _ENGINEERING_KB folder")
+        if self.root.name != "knowledge-base":
+            raise ValueError("the knowledge index is restricted to the knowledge-base folder")
         self.pages: dict[str, Page] = {}
         for p in sorted(self.root.glob("*/*.md")):
             raw = p.read_text(encoding="utf-8")

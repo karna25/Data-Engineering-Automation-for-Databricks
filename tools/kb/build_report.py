@@ -1,4 +1,4 @@
-"""Rebuild docs/kb-verification-report.md.
+"""Rebuild docs/quality/kb-verification-report.md.
 Usage: python tools/kb/build_report.py <repo_root> <results.txt> <date> [selftest.txt]
 """
 import sys, pathlib, subprocess
@@ -21,7 +21,7 @@ python3 -I verify_kb.py /tmp/kbselftest
 python3 -I verify_kb.py <repo_root>
 {fence}
 
-The scripts live in [`tools/kb/`](../tools/kb/) and are reproduced below. `tests/test_knowledge_base.py` runs the checks with the rest of the test suite.
+The scripts live in [`tools/kb/`](../../tools/kb/) and are reproduced below. `tests/test_knowledge_base.py` runs the checks with the rest of the test suite.
 
 ## What each check does
 
@@ -29,11 +29,11 @@ The scripts live in [`tools/kb/`](../tools/kb/) and are reproduced below. `tests
 | --- | --- |
 | 1 | Enumerates every file; each is non-empty; all nine categories exist with at least three topic files each |
 | 2 | Every relative Markdown link resolves to a file, and every `#anchor` matches a heading (GitHub-style slug); external links are flagged |
-| 3 | Every topic file has front matter (`id`, `title`, `category`, `audience`, `authority`, `idea_sections`, `tags`, `qa_retrievable`), a valid authority class, the six required sections, an examples section and a non-happy path |
+| 3 | Every topic file has front matter (`id`, `title`, `category`, `audience`, `authority`, `spec_sections`, `tags`, `qa_retrievable`), a valid authority class, the six required sections, an examples section and a non-happy path |
 | 4 | The manifest lists exactly the topic files in the tree |
 | 5 | Denylist audit: URLs, emails, workspace host names, common access-token shapes (Databricks, Anthropic, cloud access keys, GitHub), private keys, quoted secret assignments, vendor and system names, Scala-style declarations |
-| 6 | No `eval/`, `_FIXTURES/` or `app/` folders; no flagship (O01/O02) expected counts, expected outcome values or answer-key assignments in any document |
-| 7 | Glossary defines all 40 required terms; crosswalk has at least 60 requirement rows; open questions OQ-01 to OQ-18 and the nine IDEA §17 items are in the register |
+| 6 | No `eval/`, `sample-data/` or `app/` folders; no flagship (O01/O02) expected counts, expected outcome values or answer-key assignments in any document |
+| 7 | Glossary defines all 40 required terms; crosswalk has at least 60 requirement rows; open questions OQ-01 to OQ-18 and the nine Spec §17 items are in the register |
 | 8 | Counts `UNVERIFIED` markers (informational) |
 
 ## Check 3 — Required sections in every topic file
@@ -66,7 +66,7 @@ Passed. The self-test confirmed a planted sentence giving a flagship object a ro
 - Check 6 matches patterns; it cannot prove that no prose implies an answer. All examples deliberately use fictional objects such as `O99`.
 - Link checking uses a GitHub-style anchor slug; other renderers may slug headings differently.
 - The fenced code blocks of this report are excluded from checks 5 and 6, because they quote the scanner's own patterns.
-- The product specification (`docs/specification/product-specification-v4.1.md`) is the verbatim source document. It is excluded from checks 5 and 6 and was reviewed by hand: it names two platforms only to rule them out (no proprietary wiki material; no single-cloud assumption) and contains no credentials or expected results.
+- The product specification is an internal source document and is not part of the repository. Knowledge-base pages cite its sections as `Spec §N`.
 - The byte size shown for this report in check 1 is from before the results were pasted in.
 - Databricks permission names, exit-value size limit, volume path syntax and Spark cast behavior were not checked against current documentation; they are marked `UNVERIFIED`.
 
@@ -82,4 +82,4 @@ Passed. The self-test confirmed a planted sentence giving a flagship object a ro
 {manifest.strip()}
 {fence}
 """
-(root / "docs/kb-verification-report.md").write_text(doc, encoding="utf-8")
+(root / "docs/quality/kb-verification-report.md").write_text(doc, encoding="utf-8")

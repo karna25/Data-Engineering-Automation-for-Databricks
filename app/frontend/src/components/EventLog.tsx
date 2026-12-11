@@ -24,7 +24,7 @@ function describe(e: RunEvent): string {
     case "signoff": return `Signoff ${p.decision} by ${p.by}`;
     case "approved": return p.kind === "reapproval" ? `Run re-approved (version ${p.version})` : "Run approved";
     case "start_step": return `Safe start, ${p.step}: ${p.status}. ${p.detail}`;
-    case "agent_phase_pending": return "Safe checks finished; waiting for the agent phase. No notebook or job has started";
+    case "agent_phase_pending": return "Safe checks finished; waiting for the agent workflow. No notebook or job has started";
     case "reconciled_after_restart": return `Reconciled after a backend restart (now ${label(String(p.status))})`;
     case "notebook_imported": return "Notebook imported";
     case "cancel_requested": return "Cancellation requested";

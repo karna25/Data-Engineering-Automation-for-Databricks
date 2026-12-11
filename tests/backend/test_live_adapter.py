@@ -25,7 +25,7 @@ from dbxauto.runs import Approval, RunError, RunManager
 
 from test_harness import FakeClaude, generic_executor, upload  # noqa: E402
 
-ORCH, DEV, QA = "f21a740c-adb4-49f7-b827-a7ae179805d0", "58458b83-14a6-46f9-8291-b45620a2f3a3", "7016f102-6330-40b1-a2ba-58dd2def6886"
+ORCH, DEV, QA = "11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222", "33333333-3333-4333-8333-333333333333"
 ROOT = "/Workspace/Shared/databricks_automation/runs"
 
 

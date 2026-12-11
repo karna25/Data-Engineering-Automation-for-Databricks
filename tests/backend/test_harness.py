@@ -1,4 +1,4 @@
-"""Phase 6 harness tests: scripted Claude (no paid calls) and the fake Databricks workspace (no live jobs).
+"""Agent harness tests: scripted Claude (no paid calls) and the fake Databricks workspace (no live jobs).
 
 Every model response here comes from `FakeClaude`, whose provenance is `mock`; every job runs in `FakeDatabricks`.
 """
@@ -23,7 +23,7 @@ from dbxauto.model_gateway import BlockedLive, Block, ModelGateway, ModelRespons
 from dbxauto.runs import Approval, RunError, RunManager
 from dbxauto.watcher import Watcher
 
-FIX = ROOT / "_FIXTURES"
+FIX = ROOT / "sample-data"
 QA_LIKE = ("qa", "qa_repair")
 
 

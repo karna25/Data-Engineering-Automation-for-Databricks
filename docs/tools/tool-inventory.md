@@ -2,7 +2,7 @@
 
 The model roles (Planning, Development, QA, the two repair roles and Reporting) act only through a small set of typed tools. Every tool calls the run manager, which still enforces approvals, caps, object states and identities, so a tool can never do more than the business API behind it allows. The catalog lives in [`app/backend/dbxauto/tools.py`](../../app/backend/dbxauto/tools.py) and is served at `GET /api/tools`.
 
-This page is the prioritized inventory required by [Spec §8](../specification/product-specification-v4.1.md#8-business-apis-versus-agentic-apis--separate-action-surfaces): what became a tool, what was merged, what was deferred, and what is deliberately kept out of the model's reach.
+This page is the prioritized inventory required by the product specification (Spec §8): what became a tool, what was merged, what was deferred, and what is deliberately kept out of the model's reach.
 
 ## Design rules
 
@@ -11,7 +11,7 @@ This page is the prioritized inventory required by [Spec §8](../specification/p
 - **Bounded, attributable results.** Error traces are cut to 4,000 characters, exit values to 4,096, knowledge pages to 12,000. Results carry artifact IDs and hashes so decisions can cite exactly what they used.
 - **Structured failures.** A failed call returns `ok: false` with one of `not_allowed`, `invalid_input`, `not_found`, `refused`, `permission_denied`, `cap_reached`, `timeout` or `internal`, a short message and whether a retry could help. Failures are observations for the model, not exceptions in the graph.
 - **Every call is logged.** Each call writes a `tool_call` event with the role, tool, outcome and duration.
-- **Notebook kind follows the role.** Development roles can save, run and read only Development notebooks and jobs; QA roles only QA notebooks and jobs. This enforces the [QA design input boundary](../../_ENGINEERING_KB/qa-independence/qa-design-input-boundary.md) and [repair isolation](../../_ENGINEERING_KB/qa-independence/repair-isolation.md) at the tool layer as well as in the prompt.
+- **Notebook kind follows the role.** Development roles can save, run and read only Development notebooks and jobs; QA roles only QA notebooks and jobs. This enforces the [QA design input boundary](../../knowledge-base/qa-independence/qa-design-input-boundary.md) and [repair isolation](../../knowledge-base/qa-independence/repair-isolation.md) at the tool layer as well as in the prompt.
 
 ## Side-effect labels
 
@@ -65,8 +65,8 @@ This page is the prioritized inventory required by [Spec §8](../specification/p
 | Answer a clarification | Person |
 | Provision the sandbox, ingest Bronze | Run manager, deterministically, after approval |
 | Cancel a run | Person; cancellation must not depend on model judgment |
-| Record signoff | Person only ([human signoff](../../_ENGINEERING_KB/agent-policies/human-signoff.md)) |
-| Open a repair round | Harness, from the classified failure ([repair policy](../../_ENGINEERING_KB/agent-policies/repair-policy.md)) |
+| Record signoff | Person only ([human signoff](../../knowledge-base/agent-policies/human-signoff.md)) |
+| Open a repair round | Harness, from the classified failure ([repair policy](../../knowledge-base/agent-policies/repair-policy.md)) |
 | Arbitrary SQL, shell, file system or network access | Never offered |
 
 ## Role matrix
@@ -83,7 +83,7 @@ This page is the prioritized inventory required by [Spec §8](../specification/p
 | get_qa_evidence | | | ✓ | | ✓ | ✓ |
 | get_run_summary | ✓ | | | | | ✓ |
 
-The knowledge scopes follow the [retrieval procedure](../knowledge-base-retrieval.md). The index is built from the `_ENGINEERING_KB/` folder only, so `eval/` is never reachable.
+The knowledge scopes follow the [retrieval procedure](../design/knowledge-base-retrieval.md). The index is built from the `knowledge-base/` folder only, so `eval/` is never reachable.
 
 ## Agentic API (frontend to backend)
 

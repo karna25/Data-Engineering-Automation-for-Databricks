@@ -172,9 +172,9 @@ def validate_expected(root: Path) -> list[Issue]:
 
 
 def leakage(root: Path) -> list[Issue]:
-    """Nothing under _FIXTURES may carry an expected result."""
+    """Nothing under sample-data may carry an expected result."""
     issues = []
-    fx = root / "_FIXTURES"
+    fx = root / "sample-data"
     expected_lines = set()
     for p in (root / "eval" / "expected_outcomes").glob("*/O*.csv"):
         expected_lines.update(line for line in p.read_text(encoding="utf-8").splitlines()[1:])
@@ -189,7 +189,7 @@ def leakage(root: Path) -> list[Issue]:
 
 
 def run(root: Path = ROOT) -> dict:
-    fx = root / "_FIXTURES"
+    fx = root / "sample-data"
     report: dict = {"datasets": {}, "cases": {}, "expected": [], "leakage": []}
     for name in ("flagship", "alternate"):
         report["datasets"][name] = validate_folder(fx / name)
@@ -226,7 +226,7 @@ def main(root: Path = ROOT) -> int:
         print(f"[case] {name}: {', '.join(codes) if codes else 'no structural finding'}")
     n_exp = len(list((root / 'eval' / 'expected_outcomes').glob('*/O*.csv')))
     print(f"[expected] {n_exp} expected output files, one row per key: {'yes' if not report['expected'] else 'NO'}")
-    print(f"[leakage] expected results under _FIXTURES: {'none' if not report['leakage'] else len(report['leakage'])}")
+    print(f"[leakage] expected results under sample-data: {'none' if not report['leakage'] else len(report['leakage'])}")
     problems = check(report)
     for p in problems:
         print("PROBLEM:", p)

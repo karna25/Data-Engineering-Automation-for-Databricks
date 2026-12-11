@@ -77,7 +77,7 @@ CREATE TABLE IF NOT EXISTS human_decisions (
 );
 """
 
-# Phase 6: model budget holds, planning's reported scope, graph threads and job observation history.
+# Agent harness: model budget holds, planning's reported scope, graph threads and job observation history.
 SCHEMA += """
 CREATE TABLE IF NOT EXISTS budget_reservations (
   id INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT NOT NULL, object_id TEXT, role TEXT, amount TEXT NOT NULL,

@@ -20,7 +20,7 @@ const ACTIONS: Record<string, string> = {
   adapter_unavailable: "Databricks is not configured for this backend.",
   evidence_corrupt: "Stored content no longer matches its hash. Do not trust this artifact.",
   eval_path_denied: "Evaluator files are never available to the app.",
-  NOT_IMPLEMENTED_AGENT_PHASE: "This arrives with the agent phase.",
+  NOT_IMPLEMENTED_AGENT_PHASE: "This runs only when the agent workflow is enabled.",
   test_events_disabled: "Test events need the fake workspace.",
   cap_reached: "A run limit was reached.",
   network: "The backend did not answer. Check that it is running on this machine.",

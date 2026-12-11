@@ -4,7 +4,7 @@ Full output of the fixture checks on 2026-12-10, including commands that print e
 
 ```text
 $ python scripts/generate_synthetic_fixtures.py
-wrote 13 fixtures under _FIXTURES
+wrote 13 fixtures under sample-data
 
 $ python scripts/validate_synthetic_fixtures.py
 [dataset] flagship: clean
@@ -21,7 +21,7 @@ $ python scripts/validate_synthetic_fixtures.py
 [case] s02_three_objects: object_count_3
 [case] s03_no_object_inventory: no_object_inventory
 [expected] 11 expected output files, one row per key: yes
-[leakage] expected results under _FIXTURES: none
+[leakage] expected results under sample-data: none
 RESULT: PASS
 
 $ python eval/build_expected.py

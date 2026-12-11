@@ -49,9 +49,10 @@ def test_env_created_from_example_only_when_missing(tmp_path):
     assert env.read_text() == "DBX_CATALOG=mine\nANTHROPIC_API_KEY=" + SECRET + "\n"
 
 
-def test_repository_example_has_known_values_and_only_placeholder_secrets():
+def test_repository_example_has_defaults_and_only_placeholder_identifiers_and_secrets():
     values = envfile.parse_env((REPO / ".env.example").read_text())
-    assert values["DBX_HOST"] == "https://dbc-7caf7691-0fc0.cloud.databricks.com"
+    for key in ("DBX_HOST", "DBX_ORCHESTRATOR_CLIENT_ID", "DBX_DEVELOPMENT_APP_ID", "DBX_QA_APP_ID", "DBX_WORKSPACE_ID"):
+        assert envfile.is_placeholder(values[key]), key  # workspace identifiers are never committed
     assert values["DBX_WORKSPACE_ROOT"] == "/Workspace/Shared/databricks_automation/runs"
     assert values["DBXAUTO_MODEL_ID"] == "claude-opus-5-5"
     assert values["DBX_LIVE_ENABLED"] == values["DBXAUTO_PAID_CALLS"] == values["DBXAUTO_AGENT_PHASE"] == "false"
@@ -70,7 +71,7 @@ def test_gitignore_excludes_env_and_local_data():
 def test_load_overrides_shell_skips_placeholders_and_maps_sdk_names(tmp_path):
     env = tmp_path / ".env"
     env.write_text('# comment\nexport DBX_HOST="https://x.cloud.databricks.com"\nDBX_CATALOG=poc_dev  # inline\n'
-                   "DBX_ORCHESTRATOR_CLIENT_ID=f21a740c-adb4-49f7-b827-a7ae179805d0\n"
+                   "DBX_ORCHESTRATOR_CLIENT_ID=11111111-1111-4111-8111-111111111111\n"
                    f"DBX_ORCHESTRATOR_CLIENT_SECRET={SECRET}\nANTHROPIC_API_KEY=<set-locally>\nDBX_QA_APP_ID=\n")
     environ = {"DBX_CATALOG": "stale_from_shell", "ANTHROPIC_API_KEY": "from-shell"}
     res = envfile.load_env_file(env, environ)
@@ -161,8 +162,15 @@ def _example_env() -> dict:
     return envfile.parse_env((REPO / ".env.example").read_text())
 
 
+# What a filled-in local .env adds to the template (fictional identifiers).
+FILLED_IDENTIFIERS = {"DBX_HOST": "https://dbc-00000000-0000.cloud.databricks.com",
+                      "DBX_ORCHESTRATOR_CLIENT_ID": "11111111-1111-4111-8111-111111111111",
+                      "DBX_DEVELOPMENT_APP_ID": "22222222-2222-4222-8222-222222222222",
+                      "DBX_QA_APP_ID": "33333333-3333-4333-8333-333333333333"}
+
+
 def test_readiness_with_example_values_is_ready_offline(tmp_path, clean_env):
-    env = {k: v for k, v in _example_env().items() if not envfile.is_placeholder(v)}
+    env = {k: v for k, v in _example_env().items() if not envfile.is_placeholder(v)} | FILLED_IDENTIFIERS
     for k, v in env.items():
         clean_env.setenv(k, v)
     (tmp_path / ".env").write_text("x=1\n")
@@ -178,8 +186,8 @@ def test_readiness_with_example_values_is_ready_offline(tmp_path, clean_env):
 
 
 def test_readiness_flags_bad_values_and_never_prints_secrets(tmp_path, clean_env):
-    env = {"DBX_HOST": "http://not-databricks.example", "DBX_ORCHESTRATOR_CLIENT_ID": "f21a740c-adb4-49f7-b827-a7ae179805d0",
-           "DBX_DEVELOPMENT_APP_ID": "f21a740c-adb4-49f7-b827-a7ae179805d0", "DBX_QA_APP_ID": "nope",
+    env = {"DBX_HOST": "http://not-databricks.example", "DBX_ORCHESTRATOR_CLIENT_ID": "11111111-1111-4111-8111-111111111111",
+           "DBX_DEVELOPMENT_APP_ID": "11111111-1111-4111-8111-111111111111", "DBX_QA_APP_ID": "nope",
            "DBX_ORCHESTRATOR_CLIENT_SECRET": SECRET, "ANTHROPIC_API_KEY": SECRET, "DBXAUTO_MODEL_ID": "claude-unknown"}
     for k, v in env.items():
         clean_env.setenv(k, v)
@@ -232,7 +240,7 @@ def test_launcher_identifies_only_this_poc():
     sp = load_launcher()
     ours, p1 = _serve(json.dumps({"status": "ok", "app": "databricks-automation"}).encode())
     other, p2 = _serve(b'{"status": "ok"}')
-    page, p3 = _serve(b"<html><head><title>Databricks Automation</title></head></html>")
+    page, p3 = _serve(b"<html><head><title>Data Engineering Automation for Databricks</title></head></html>")
     try:
         assert sp.is_our_backend(p1) and not sp.is_our_backend(p2) and not sp.is_our_backend(p3)
         assert sp.is_our_frontend(p3) and not sp.is_our_frontend(p2)

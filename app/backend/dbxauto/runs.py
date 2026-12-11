@@ -27,7 +27,7 @@ from .states import RUN_HELD, RUN_TERMINAL, ObjView, check_transition, is_termin
 
 HUMAN_DECISIONS = {"accept_finding": "qa_failed", "reject_assertion": "qa_failed",
                    "request_development_change": "repairing", "clarify_contract": "contract_ready"}
-AGENT_PHASE_MESSAGE = ("Safe checks finished. Planning, notebook generation and Databricks jobs are added in a later phase; "
+AGENT_PHASE_MESSAGE = ("Safe checks finished. Planning, notebook generation and Databricks jobs run only when the agent workflow is enabled; "
                        "no Development, QA or job step has started.")
 
 
@@ -203,7 +203,7 @@ class RunManager:
                                                                   if live[label]) +
                            "; tick the live authorization for this specific run to approve it", "live_authorization_required")
         # Every intake error blocks approval: file faults and contract-to-file faults (a mapped or joined column that
-        # the uploaded CSV does not have) alike. Found by the Phase 7 offline probes on n01 and n03.
+        # the uploaded CSV does not have) alike. Found by the offline probes on n01 and n03.
         errors = [f for f in rep.get("findings", []) if f["severity"] == "error"]
         if errors:
             raise RunError("intake found file errors that must be fixed before approval: " + "; ".join(e["message"] for e in errors), "validation")
@@ -628,7 +628,7 @@ class RunManager:
         self._event(run_id, "clarification_answered", object_id, {"artifact_id": new["artifact_id"], "by": by})
         return {"clarification_id": new["artifact_id"], "state": self.obj(run_id, object_id)["state"]}
 
-    # ------------------------------------------------------------------ Phase 4: safe non-AI start
+    # ------------------------------------------------------------------ safe non-AI start
     def adapter_status(self) -> dict:
         """Report adapter configuration without creating or calling anything chargeable."""
         import os
@@ -675,11 +675,11 @@ class RunManager:
                 "objects": after["objects"]}
 
     def start(self, run_id: str) -> dict:
-        """The Phase 4 safe path: re-run intake, check adapters (creating nothing), then provision and load Bronze
+        """The safe path: re-run intake, check adapters (creating nothing), then provision and load Bronze
         against the configured adapter. Stops in awaiting_agent_phase; never generates notebooks or submits jobs."""
         r = self.run(run_id)
         if r["status"] == "awaiting_agent_phase" and not self.s.agent_phase_enabled:
-            return {"status": r["status"], "steps": [], "message": "already waiting for the agent phase; nothing was repeated"}
+            return {"status": r["status"], "steps": [], "message": "already waiting for the agent workflow; nothing was repeated"}
         if r["status"] == "awaiting_agent_phase":
             self._set_run(run_id, "approved", "agent workflow enabled after the safe start")
             r = self.run(run_id)
@@ -716,7 +716,7 @@ class RunManager:
             return {"status": "running", "steps": steps, "message": "The agent workflow is running."}
 
         if not self.synthetic:
-            # Real provisioning or ingestion needs a separate, explicit approval that Phase 4 does not grant.
+            # Real provisioning or ingestion needs a separate, explicit live authorization that this path does not grant.
             step("provisioning", "NOT_CONFIGURED", "local", "live provisioning needs a separate approval; skipped")
             step("bronze", "NOT_CONFIGURED", "local", "live ingestion needs a separate approval; skipped")
         else:

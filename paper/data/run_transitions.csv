@@ -1,0 +1,37 @@
+run_id,at,from_status,to_status,reason
+r20261211wgbv,2026-12-11T05:20:52.423+00:00,created,intake_complete,deterministic intake finished
+r20261211wgbv,2026-12-11T05:25:47.983+00:00,intake_complete,approved,approval v1 recorded
+r20261211wgbv,2026-12-11T05:42:11.903+00:00,approved,running,safe non-AI start
+r20261211wgbv,2026-12-11T05:42:14.369+00:00,running,blocked,roll-up
+r202612115vqi,2026-12-11T14:38:01.463+00:00,created,intake_complete,deterministic intake finished
+r202612115vqi,2026-12-11T14:38:07.680+00:00,intake_complete,approved,approval v1 recorded
+r202612115vqi,2026-12-11T14:38:07.853+00:00,approved,running,safe non-AI start
+r202612115vqi,2026-12-11T14:45:29.733+00:00,running,failed,roll-up
+r20261211wgog,2026-12-11T15:00:21.513+00:00,created,intake_complete,deterministic intake finished
+r20261211wgog,2026-12-11T15:00:21.665+00:00,intake_complete,approved,approval v1 recorded
+r20261211wgog,2026-12-11T15:00:21.828+00:00,approved,running,safe non-AI start
+r20261211wgog,2026-12-11T15:05:54.743+00:00,running,cancellation_pending,"no Databricks job was active, so no cancel request was sent"
+r20261211wgog,2026-12-11T15:05:56.407+00:00,cancellation_pending,cancelled,roll-up
+r20261211gi0y,2026-12-11T15:19:57.591+00:00,created,intake_complete,deterministic intake finished
+r20261211gi0y,2026-12-11T15:19:57.593+00:00,intake_complete,approved,approval v1 recorded
+r20261211gi0y,2026-12-11T15:19:57.593+00:00,approved,running,approved work started
+r2026121104da,2026-12-11T15:32:52.709+00:00,created,intake_complete,deterministic intake finished
+r2026121104da,2026-12-11T15:32:52.709+00:00,intake_complete,approved,approval v1 recorded
+r2026121104da,2026-12-11T15:32:52.710+00:00,approved,running,approved work started
+r20261211777q,2026-12-11T15:36:03.590+00:00,created,intake_complete,deterministic intake finished
+r20261211777q,2026-12-11T15:36:03.773+00:00,intake_complete,approved,approval v1 recorded
+r20261211777q,2026-12-11T15:36:04.093+00:00,approved,running,safe non-AI start
+r20261211gi0y,2026-12-11T15:37:27.812+00:00,running,cancellation_pending,"no Databricks job was active, so no cancel request was sent"
+r20261211gi0y,2026-12-11T15:37:27.814+00:00,cancellation_pending,cancelled,roll-up
+r2026121104da,2026-12-11T15:37:28.031+00:00,running,cancellation_pending,"no Databricks job was active, so no cancel request was sent"
+r2026121104da,2026-12-11T15:37:28.032+00:00,cancellation_pending,cancelled,roll-up
+r20261211777q,2026-12-11T15:44:55.858+00:00,running,partial_success,roll-up
+r20261211sqbq,2026-12-11T15:53:20.472+00:00,created,intake_complete,deterministic intake finished
+r20261211sqbq,2026-12-11T15:53:20.475+00:00,intake_complete,approved,approval v1 recorded
+r20261211sqbq,2026-12-11T15:53:20.476+00:00,approved,running,approved work started
+r20261211sqbq,2026-12-11T15:55:20.733+00:00,running,cancellation_pending,"no Databricks job was active, so no cancel request was sent"
+r20261211sqbq,2026-12-11T15:55:20.735+00:00,cancellation_pending,cancelled,roll-up
+r202612115npd,2026-12-11T15:56:33.556+00:00,created,intake_complete,deterministic intake finished
+r202612115npd,2026-12-11T15:56:33.849+00:00,intake_complete,approved,approval v1 recorded
+r202612115npd,2026-12-11T15:56:34.124+00:00,approved,running,safe non-AI start
+r202612115npd,2026-12-11T16:06:35.852+00:00,running,success,roll-up

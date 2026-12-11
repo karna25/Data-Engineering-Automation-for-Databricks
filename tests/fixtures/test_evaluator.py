@@ -20,7 +20,7 @@ def by_key(rows, key):
 
 
 def test_every_fixture_has_an_outcome_and_vice_versa():
-    folders = {"flagship", "alternate"} | {p.name for g in ("negative", "scope_cases") for p in (ROOT / "_FIXTURES" / g).iterdir()}
+    folders = {"flagship", "alternate"} | {p.name for g in ("negative", "scope_cases") for p in (ROOT / "sample-data" / g).iterdir()}
     assert folders == set(CASES)
     for name, c in CASES.items():
         assert (ROOT / c["fixture"] / "domd.xlsx").exists(), name
@@ -39,8 +39,8 @@ def test_expected_files_match_the_reference(tmp_path, monkeypatch):
 
 def test_hand_checked_flagship_values():
     """Values worked out by hand from the Rules sheet, independent of the reference code."""
-    o1 = by_key(flagship.build_o01(ROOT / "_FIXTURES/flagship"), "encounter_id")
-    o2 = by_key(flagship.build_o02(ROOT / "_FIXTURES/flagship"), "claim_id")
+    o1 = by_key(flagship.build_o01(ROOT / "sample-data/flagship"), "encounter_id")
+    o2 = by_key(flagship.build_o02(ROOT / "sample-data/flagship"), "claim_id")
     assert len(o1) == 18 and "ENC-0015" not in o1 and "ENC-0016" not in o1
     assert o1["ENC-0005"]["patient_age_years"] == 15 and o1["ENC-0006"]["patient_age_years"] == 16
     assert o1["ENC-0011"]["patient_age_years"] == 25                       # 29 Feb birthday not yet reached on 28 Feb
@@ -62,8 +62,8 @@ def test_hand_checked_flagship_values():
 
 
 def test_line_rule_case_differs_only_at_the_violating_claim():
-    base = by_key(flagship.build_o02(ROOT / "_FIXTURES/flagship"), "claim_id")
-    n06 = by_key(flagship.build_o02(ROOT / "_FIXTURES/negative/n06_line_rule_violation"), "claim_id")
+    base = by_key(flagship.build_o02(ROOT / "sample-data/flagship"), "claim_id")
+    n06 = by_key(flagship.build_o02(ROOT / "sample-data/negative/n06_line_rule_violation"), "claim_id")
     diff = {k for k in base if base[k] != n06[k]}
     assert diff == {"CLM-00002"} and n06["CLM-00002"]["has_line_exception"] == "Y"
     assert n06["CLM-00002"]["reconciliation_status"] == "BALANCED"
@@ -71,7 +71,7 @@ def test_line_rule_case_differs_only_at_the_violating_claim():
 
 def test_reference_refuses_the_bad_decimal():
     with pytest.raises(ValueError):
-        flagship.build_o02(ROOT / "_FIXTURES/negative/n04_bad_decimal")
+        flagship.build_o02(ROOT / "sample-data/negative/n04_bad_decimal")
 
 
 def test_reference_helpers():

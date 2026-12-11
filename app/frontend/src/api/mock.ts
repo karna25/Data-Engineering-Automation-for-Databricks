@@ -1,5 +1,5 @@
 // In-browser mock of the backend, used to review the interface before it is wired to real services.
-// Sample data comes only from the synthetic fixtures (src/mock/catalog.json, generated from _FIXTURES/).
+// Sample data comes only from the synthetic fixtures (src/mock/catalog.json, generated from sample-data/).
 // Every record it produces is flagged `synthetic`, events carry `mock: true`, and IDs start with "mock-".
 // The UI shows a permanent MOCK banner whenever this implementation is active.
 
@@ -275,7 +275,7 @@ function unknownIntake(input: NewRun): IntakeReport {
   return {
     workbook: input.workbook.name, workbook_sha256: "", sheets: [], n_objects: "unresolved", scope: "needs_user_confirmation", objects: [],
     sources: input.files.map((f) => ({ source_id: null, file_name: f.name, declared: false, uploaded: true, sha256: null, rows: null, columns: [] })),
-    findings: [{ severity: "warning", code: "mock_cannot_read", message: "The mock cannot read workbooks. Upload a sample bundle, or connect the backend (Phase 4) for real intake.", where: input.workbook.name }],
+    findings: [{ severity: "warning", code: "mock_cannot_read", message: "The mock cannot read workbooks. Upload a sample bundle, or connect the backend for real intake.", where: input.workbook.name }],
     mapping_layout: null,
   };
 }

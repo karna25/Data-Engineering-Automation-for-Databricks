@@ -44,7 +44,7 @@ export function label(s: string): string {
     qa_repairing: "QA repairing", dev_running: "Development running", dev_failed: "Development failed",
     dev_succeeded: "Development succeeded", dev_generated: "Development generated", partial_success: "Partial success",
     budget_exhausted: "Cap reached", intake_complete: "Intake complete", cancellation_pending: "Cancelling",
-    awaiting_agent_phase: "Waiting for agent phase", approved: "Approved, not started",
+    awaiting_agent_phase: "Waiting for agent workflow", approved: "Approved, not started",
   };
   if (special[s]) return special[s];
   const t = s.replace(/_/g, " ");

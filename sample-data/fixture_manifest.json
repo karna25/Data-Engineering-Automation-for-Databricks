@@ -1,0 +1,405 @@
+{
+  "generator": "scripts/generate_synthetic_fixtures.py",
+  "seed": 4102,
+  "note": "All data is fictional. Workbook hashes cover cell contents, because .xlsx files embed a save timestamp.",
+  "fixtures": [
+    {
+      "folder": "sample-data/flagship",
+      "kind": "dataset",
+      "description": "Clinic encounters and claims: 4 sources, objects O01 and O02, single-header layout with one mapping sheet for all objects",
+      "files": [
+        {
+          "file": "claim_lines.csv",
+          "sha256": "4edc23d6c6124d4501f1dc7bdf3fa997fc931060e22edf8f3e78d2cc7ea91981",
+          "data_rows": 23
+        },
+        {
+          "file": "claims.csv",
+          "sha256": "f9f21c7e4c889d08d93831e18f7116bcf5dc09dee8e1eebe097130f278636755",
+          "data_rows": 15
+        },
+        {
+          "file": "domd.xlsx",
+          "cells_sha256": "c3dcf3be90ea1820b131c5a4bc218af5b50aa9980df157bcd83ec09d14a50c95"
+        },
+        {
+          "file": "encounters.csv",
+          "sha256": "0eecf811b6fe738c80dd8a629edfbed19256c525e672ca66ace62ddf1c87dd50",
+          "data_rows": 20
+        },
+        {
+          "file": "patients.csv",
+          "sha256": "7f4a6aabbe5c84d0a4e557e898eb8ee13f2d8955e870867b8b45932ed6275469",
+          "data_rows": 12
+        }
+      ]
+    },
+    {
+      "folder": "sample-data/alternate",
+      "kind": "dataset",
+      "description": "Plan visits and claims: 5 sources including a lookup table, objects O01 and O02, one grouped-header mapping sheet per object and a lookup sheet",
+      "files": [
+        {
+          "file": "claim_details.csv",
+          "sha256": "d3b19f7675b4e6d3d95e45bd083ea567bd8e25417d40c46db4fa6cc90d1039ed",
+          "data_rows": 10
+        },
+        {
+          "file": "claim_headers.csv",
+          "sha256": "ef6f3f1400934ae951e7900d9d00888fe3d7ee45fa99aef4d1fa3604c6c14ef6",
+          "data_rows": 8
+        },
+        {
+          "file": "domd.xlsx",
+          "cells_sha256": "b290b3bf96397c966e6208f0f3d405d2e582aa99163f658b156c2cd12a6e24ad"
+        },
+        {
+          "file": "members.csv",
+          "sha256": "61ec9fa6472a99a59c65d7520fb1ca1431be0862801e536e076239609e637247",
+          "data_rows": 7
+        },
+        {
+          "file": "visit_types.csv",
+          "sha256": "ea9bd2dfd33d6ae1b353ba2efdaf27b2c4bcbc76e89187d9bc55ff7cbb86d64e",
+          "data_rows": 4
+        },
+        {
+          "file": "visits.csv",
+          "sha256": "3b77f58bf8d502f6291f84e0b374f1f4f9bbfd12a38c2708646a5316fb74a9c0",
+          "data_rows": 10
+        }
+      ]
+    },
+    {
+      "folder": "sample-data/negative/n01_missing_column",
+      "kind": "negative",
+      "description": "claim_lines.csv has no paid_amount column",
+      "files": [
+        {
+          "file": "claim_lines.csv",
+          "sha256": "f20f409063b3085a0d75ec1b61163bbd699898f4137040e17c4dbcee5e566111",
+          "data_rows": 23
+        },
+        {
+          "file": "claims.csv",
+          "sha256": "f9f21c7e4c889d08d93831e18f7116bcf5dc09dee8e1eebe097130f278636755",
+          "data_rows": 15
+        },
+        {
+          "file": "domd.xlsx",
+          "cells_sha256": "c3dcf3be90ea1820b131c5a4bc218af5b50aa9980df157bcd83ec09d14a50c95"
+        },
+        {
+          "file": "encounters.csv",
+          "sha256": "0eecf811b6fe738c80dd8a629edfbed19256c525e672ca66ace62ddf1c87dd50",
+          "data_rows": 20
+        },
+        {
+          "file": "patients.csv",
+          "sha256": "7f4a6aabbe5c84d0a4e557e898eb8ee13f2d8955e870867b8b45932ed6275469",
+          "data_rows": 12
+        }
+      ]
+    },
+    {
+      "folder": "sample-data/negative/n02_duplicate_key",
+      "kind": "negative",
+      "description": "encounters.csv repeats ENC-0002 with a different date and type",
+      "files": [
+        {
+          "file": "claim_lines.csv",
+          "sha256": "4edc23d6c6124d4501f1dc7bdf3fa997fc931060e22edf8f3e78d2cc7ea91981",
+          "data_rows": 23
+        },
+        {
+          "file": "claims.csv",
+          "sha256": "f9f21c7e4c889d08d93831e18f7116bcf5dc09dee8e1eebe097130f278636755",
+          "data_rows": 15
+        },
+        {
+          "file": "domd.xlsx",
+          "cells_sha256": "c3dcf3be90ea1820b131c5a4bc218af5b50aa9980df157bcd83ec09d14a50c95"
+        },
+        {
+          "file": "encounters.csv",
+          "sha256": "a64064c44b85e5d55b2c5b9357f57d5d78225e9b8f3d122928821fc8657ed280",
+          "data_rows": 21
+        },
+        {
+          "file": "patients.csv",
+          "sha256": "7f4a6aabbe5c84d0a4e557e898eb8ee13f2d8955e870867b8b45932ed6275469",
+          "data_rows": 12
+        }
+      ]
+    },
+    {
+      "folder": "sample-data/negative/n03_broken_join_key",
+      "kind": "negative",
+      "description": "the patient join condition names encounters.pat_id, which does not exist",
+      "files": [
+        {
+          "file": "claim_lines.csv",
+          "sha256": "4edc23d6c6124d4501f1dc7bdf3fa997fc931060e22edf8f3e78d2cc7ea91981",
+          "data_rows": 23
+        },
+        {
+          "file": "claims.csv",
+          "sha256": "f9f21c7e4c889d08d93831e18f7116bcf5dc09dee8e1eebe097130f278636755",
+          "data_rows": 15
+        },
+        {
+          "file": "domd.xlsx",
+          "cells_sha256": "baf0e92de1f49bed9a3985759b51492bc14f7442a57c514837dbe73a73eb715f"
+        },
+        {
+          "file": "encounters.csv",
+          "sha256": "0eecf811b6fe738c80dd8a629edfbed19256c525e672ca66ace62ddf1c87dd50",
+          "data_rows": 20
+        },
+        {
+          "file": "patients.csv",
+          "sha256": "7f4a6aabbe5c84d0a4e557e898eb8ee13f2d8955e870867b8b45932ed6275469",
+          "data_rows": 12
+        }
+      ]
+    },
+    {
+      "folder": "sample-data/negative/n04_bad_decimal",
+      "kind": "negative",
+      "description": "one claim line's billed_amount is '1O0.00' (letter O instead of zero)",
+      "files": [
+        {
+          "file": "claim_lines.csv",
+          "sha256": "ae86012420995414e1402e281f00fb9e8e34b3fb2e8bdd4d17b7c1542a4129d5",
+          "data_rows": 23
+        },
+        {
+          "file": "claims.csv",
+          "sha256": "f9f21c7e4c889d08d93831e18f7116bcf5dc09dee8e1eebe097130f278636755",
+          "data_rows": 15
+        },
+        {
+          "file": "domd.xlsx",
+          "cells_sha256": "c3dcf3be90ea1820b131c5a4bc218af5b50aa9980df157bcd83ec09d14a50c95"
+        },
+        {
+          "file": "encounters.csv",
+          "sha256": "0eecf811b6fe738c80dd8a629edfbed19256c525e672ca66ace62ddf1c87dd50",
+          "data_rows": 20
+        },
+        {
+          "file": "patients.csv",
+          "sha256": "7f4a6aabbe5c84d0a4e557e898eb8ee13f2d8955e870867b8b45932ed6275469",
+          "data_rows": 12
+        }
+      ]
+    },
+    {
+      "folder": "sample-data/negative/n05_ambiguous_rule",
+      "kind": "negative",
+      "description": "rule O02-R01 leaves resubmitted-claim handling to a person (REQUIRES_HUMAN_CLARIFICATION)",
+      "files": [
+        {
+          "file": "claim_lines.csv",
+          "sha256": "4edc23d6c6124d4501f1dc7bdf3fa997fc931060e22edf8f3e78d2cc7ea91981",
+          "data_rows": 23
+        },
+        {
+          "file": "claims.csv",
+          "sha256": "f9f21c7e4c889d08d93831e18f7116bcf5dc09dee8e1eebe097130f278636755",
+          "data_rows": 15
+        },
+        {
+          "file": "domd.xlsx",
+          "cells_sha256": "dc595aba92fcf34317a6dba17ca201dfc4bd6fa1cd5bc3285dfc7601a9a92b66"
+        },
+        {
+          "file": "encounters.csv",
+          "sha256": "0eecf811b6fe738c80dd8a629edfbed19256c525e672ca66ace62ddf1c87dd50",
+          "data_rows": 20
+        },
+        {
+          "file": "patients.csv",
+          "sha256": "7f4a6aabbe5c84d0a4e557e898eb8ee13f2d8955e870867b8b45932ed6275469",
+          "data_rows": 12
+        }
+      ]
+    },
+    {
+      "folder": "sample-data/negative/n06_line_rule_violation",
+      "kind": "negative",
+      "description": "claim CLM-00002's single line bills 150.00 for 2 x 70.00, while the header total still agrees with the line",
+      "files": [
+        {
+          "file": "claim_lines.csv",
+          "sha256": "5d00286a6b07dc5e5ce25f81f22320524d3bfecae818bc7d02b5df48e2dcb889",
+          "data_rows": 23
+        },
+        {
+          "file": "claims.csv",
+          "sha256": "f9f21c7e4c889d08d93831e18f7116bcf5dc09dee8e1eebe097130f278636755",
+          "data_rows": 15
+        },
+        {
+          "file": "domd.xlsx",
+          "cells_sha256": "c3dcf3be90ea1820b131c5a4bc218af5b50aa9980df157bcd83ec09d14a50c95"
+        },
+        {
+          "file": "encounters.csv",
+          "sha256": "0eecf811b6fe738c80dd8a629edfbed19256c525e672ca66ace62ddf1c87dd50",
+          "data_rows": 20
+        },
+        {
+          "file": "patients.csv",
+          "sha256": "7f4a6aabbe5c84d0a4e557e898eb8ee13f2d8955e870867b8b45932ed6275469",
+          "data_rows": 12
+        }
+      ]
+    },
+    {
+      "folder": "sample-data/negative/n07_workbook_csv_mismatch",
+      "kind": "negative",
+      "description": "the workbook declares claim_lines.csv but the upload contains claim_line.csv",
+      "files": [
+        {
+          "file": "claim_line.csv",
+          "sha256": "4edc23d6c6124d4501f1dc7bdf3fa997fc931060e22edf8f3e78d2cc7ea91981",
+          "data_rows": 23
+        },
+        {
+          "file": "claims.csv",
+          "sha256": "f9f21c7e4c889d08d93831e18f7116bcf5dc09dee8e1eebe097130f278636755",
+          "data_rows": 15
+        },
+        {
+          "file": "domd.xlsx",
+          "cells_sha256": "c3dcf3be90ea1820b131c5a4bc218af5b50aa9980df157bcd83ec09d14a50c95"
+        },
+        {
+          "file": "encounters.csv",
+          "sha256": "0eecf811b6fe738c80dd8a629edfbed19256c525e672ca66ace62ddf1c87dd50",
+          "data_rows": 20
+        },
+        {
+          "file": "patients.csv",
+          "sha256": "7f4a6aabbe5c84d0a4e557e898eb8ee13f2d8955e870867b8b45932ed6275469",
+          "data_rows": 12
+        }
+      ]
+    },
+    {
+      "folder": "sample-data/negative/n08_null_key",
+      "kind": "negative",
+      "description": "one claim header has a blank claim_id",
+      "files": [
+        {
+          "file": "claim_lines.csv",
+          "sha256": "4edc23d6c6124d4501f1dc7bdf3fa997fc931060e22edf8f3e78d2cc7ea91981",
+          "data_rows": 23
+        },
+        {
+          "file": "claims.csv",
+          "sha256": "175c268b3407ca4db98e700365383065ec290fd5722fc45fc597f7225bdabb43",
+          "data_rows": 15
+        },
+        {
+          "file": "domd.xlsx",
+          "cells_sha256": "c3dcf3be90ea1820b131c5a4bc218af5b50aa9980df157bcd83ec09d14a50c95"
+        },
+        {
+          "file": "encounters.csv",
+          "sha256": "0eecf811b6fe738c80dd8a629edfbed19256c525e672ca66ace62ddf1c87dd50",
+          "data_rows": 20
+        },
+        {
+          "file": "patients.csv",
+          "sha256": "7f4a6aabbe5c84d0a4e557e898eb8ee13f2d8955e870867b8b45932ed6275469",
+          "data_rows": 12
+        }
+      ]
+    },
+    {
+      "folder": "sample-data/scope_cases/s01_one_object",
+      "kind": "scope",
+      "description": "the object inventory lists only O01; only its two sources are included",
+      "files": [
+        {
+          "file": "domd.xlsx",
+          "cells_sha256": "a3392e3e58f0d3939c9b4643f0592578bfb8063026827f6c25d9caf6e580f441"
+        },
+        {
+          "file": "encounters.csv",
+          "sha256": "0eecf811b6fe738c80dd8a629edfbed19256c525e672ca66ace62ddf1c87dd50",
+          "data_rows": 20
+        },
+        {
+          "file": "patients.csv",
+          "sha256": "7f4a6aabbe5c84d0a4e557e898eb8ee13f2d8955e870867b8b45932ed6275469",
+          "data_rows": 12
+        }
+      ]
+    },
+    {
+      "folder": "sample-data/scope_cases/s02_three_objects",
+      "kind": "scope",
+      "description": "the object inventory lists O01, O02 and O03",
+      "files": [
+        {
+          "file": "claim_lines.csv",
+          "sha256": "4edc23d6c6124d4501f1dc7bdf3fa997fc931060e22edf8f3e78d2cc7ea91981",
+          "data_rows": 23
+        },
+        {
+          "file": "claims.csv",
+          "sha256": "f9f21c7e4c889d08d93831e18f7116bcf5dc09dee8e1eebe097130f278636755",
+          "data_rows": 15
+        },
+        {
+          "file": "domd.xlsx",
+          "cells_sha256": "e79568c78856b3180434b2bb2be19177782ecc5f22ff71ce364dfe5dd5d1271c"
+        },
+        {
+          "file": "encounters.csv",
+          "sha256": "0eecf811b6fe738c80dd8a629edfbed19256c525e672ca66ace62ddf1c87dd50",
+          "data_rows": 20
+        },
+        {
+          "file": "patients.csv",
+          "sha256": "7f4a6aabbe5c84d0a4e557e898eb8ee13f2d8955e870867b8b45932ed6275469",
+          "data_rows": 12
+        }
+      ]
+    },
+    {
+      "folder": "sample-data/scope_cases/s03_no_object_inventory",
+      "kind": "scope",
+      "description": "the workbook has no object inventory sheet",
+      "files": [
+        {
+          "file": "claim_lines.csv",
+          "sha256": "4edc23d6c6124d4501f1dc7bdf3fa997fc931060e22edf8f3e78d2cc7ea91981",
+          "data_rows": 23
+        },
+        {
+          "file": "claims.csv",
+          "sha256": "f9f21c7e4c889d08d93831e18f7116bcf5dc09dee8e1eebe097130f278636755",
+          "data_rows": 15
+        },
+        {
+          "file": "domd.xlsx",
+          "cells_sha256": "cf6956c818149058161e7c96b07982db5e60480ea9c265f05903a7edbe1bdbe0"
+        },
+        {
+          "file": "encounters.csv",
+          "sha256": "0eecf811b6fe738c80dd8a629edfbed19256c525e672ca66ace62ddf1c87dd50",
+          "data_rows": 20
+        },
+        {
+          "file": "patients.csv",
+          "sha256": "7f4a6aabbe5c84d0a4e557e898eb8ee13f2d8955e870867b8b45932ed6275469",
+          "data_rows": 12
+        }
+      ]
+    }
+  ]
+}
