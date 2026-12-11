@@ -29,7 +29,7 @@ The scripts live in [`tools/kb/`](../../tools/kb/) and are reproduced below. `te
 | --- | --- |
 | 1 | Enumerates every file; each is non-empty; all nine categories exist with at least three topic files each |
 | 2 | Every relative Markdown link resolves to a file, and every `#anchor` matches a heading (GitHub-style slug); external links are flagged |
-| 3 | Every topic file has front matter (`id`, `title`, `category`, `audience`, `authority`, `idea_sections`, `tags`, `qa_retrievable`), a valid authority class, the six required sections, an examples section and a non-happy path |
+| 3 | Every topic file has front matter (`id`, `title`, `category`, `audience`, `authority`, `spec_sections`, `tags`, `qa_retrievable`), a valid authority class, the six required sections, an examples section and a non-happy path |
 | 4 | The manifest lists exactly the topic files in the tree |
 | 5 | Denylist audit: URLs, emails, workspace host names, common access-token shapes (Databricks, Anthropic, cloud access keys, GitHub), private keys, quoted secret assignments, vendor and system names, Scala-style declarations |
 | 6 | No `eval/`, `sample-data/` or `app/` folders; no flagship (O01/O02) expected counts, expected outcome values or answer-key assignments in any document |
