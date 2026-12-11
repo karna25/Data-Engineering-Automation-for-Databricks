@@ -35,3 +35,21 @@ Either of these works, on the machine that runs the backend:
 - an API key from that Console account, in `ANTHROPIC_API_KEY` in the local `.env`.
 
 Model calls are then billed to that Console account. No call is made until paid calls are switched on and a run is approved.
+
+
+## Preflight (`START_POC.cmd --preflight`)
+
+The preflight is opt-in and runs on the owner's machine with the local `.env`. It makes read-only, non-billable calls only, and prints a fix for every blocker. It never creates a job, cluster, schema, folder or grant, never sends a Claude message, and never prints a secret (error text is scrubbed). A JSON report is saved under `local_runs/preflight/`. Passing it does not switch on live runs or paid calls.
+
+| Area | What it checks | Call used |
+| --- | --- | --- |
+| Databricks authentication | OAuth M2M sign-in as the orchestrator; the identity is the orchestrator; not a workspace admin; workspace ID matches `DBX_WORKSPACE_ID` | current user, workspace ID |
+| Service principals | Development and QA exist and are active in the workspace | service-principal lookup |
+| Job run-as | The orchestrator holds the "Service principal: User" role on Development and QA (needs `DBX_ACCOUNT_ID`; otherwise UNVERIFIED) | rule-set read |
+| Unity Catalog | Catalog exists; standing grants from the [permission design](platform/unity-catalog-permissions.md); Development and QA hold nothing broader on the catalog | catalog lookup, effective grants |
+| Workspace folder | The run folder exists and the orchestrator has Can manage | folder status and permissions |
+| Compute | Profile is `serverless_jobs`; serverless indicator from warehouse listing. Serverless jobs with a service-principal run-as stay UNVERIFIED until the first approved run | warehouse listing |
+| Claude | Credentials accepted, the exact model ID exists for the account, the request output cap fits the model | model lookup (not billed) |
+| Budget | The configured per-run model budget covers a realistic two-object run at the request cap, from the local price table | offline |
+
+Items it cannot read are MANUAL: the Anthropic credit balance and spend limit, and the current prices.

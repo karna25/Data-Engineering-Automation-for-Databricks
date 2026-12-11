@@ -86,6 +86,7 @@ Double-click `START_POC.cmd` in the project folder. On the first run it creates 
 
 - `START_POC.cmd --setup-secrets` asks for the Databricks orchestrator secret and the Anthropic API key with hidden input and saves them to `.env`, only where the value is still empty or a placeholder.
 - `START_POC.cmd --check` sets up and prints the readiness check without starting anything.
+- `START_POC.cmd --preflight` runs the live-readiness preflight: read-only, non-billable checks against the real workspace and the Anthropic API, with a specific fix for every blocker. See [live readiness](docs/live-readiness.md).
 - Live Databricks and paid Claude calls stay off until `DBX_LIVE_ENABLED`, `DBXAUTO_AGENT_PHASE` and `DBXAUTO_PAID_CALLS` are switched on in `.env` after explicit authorization.
 
 ## Development

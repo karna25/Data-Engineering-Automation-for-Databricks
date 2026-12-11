@@ -102,7 +102,7 @@ def run_checks(environ: dict | None = None, *, env_path: Path = ENV_PATH, live: 
         f"{model} (in the local price table; prices are estimates to re-check before paid use)" if model in PRICES
         else f"{model} has no entry in the price table, so the per-run budget check cannot run")
     add("model", "API availability", UNVERIFIED,
-        "the model ID is not yet confirmed against the Anthropic API; that lookup needs authorization")
+        "not yet confirmed against the Anthropic API; START_POC.cmd --preflight checks it (model lookup, not billed)")
     key = env.get("ANTHROPIC_API_KEY")
     if not is_placeholder(key):
         add("model", "Anthropic credentials", PASS, "ANTHROPIC_API_KEY is set (value not shown)")
@@ -126,8 +126,8 @@ def run_checks(environ: dict | None = None, *, env_path: Path = ENV_PATH, live: 
 
     # ---------------------------------------------------------------- live-only checks
     live_status = BLOCKED if live else UNVERIFIED
-    why = ("needs the live permission check, which requires your explicit authorization; the live adapter is inert in this build"
-           if live else "confirmed only by the authorized live permission check")
+    why = ("checked by START_POC.cmd --preflight (read-only); the run adapter stays inert in this build"
+           if live else "run START_POC.cmd --preflight for the read-only live check")
     add("live", "approved compute", live_status, f"{s.compute_profile}: {why}")
     add("live", "catalog access", live_status, f"{s.catalog}: {why}")
     add("live", "service-principal permissions", live_status, f"orchestrator, Development and QA grants: {why}")

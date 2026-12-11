@@ -19,6 +19,7 @@ Interactive API documentation is served at the `/docs` path. By default it uses 
 | --- | --- |
 | `config.py` | Settings and caps (job count, ingestion attempts, timeouts, repair rounds, model budget) |
 | `envfile.py` | Root `.env`: create from `.env.example` only if missing, load at startup, fill placeholder secrets on request |
+| `preflight.py` | Opt-in, read-only live-readiness preflight against Databricks and Anthropic (`START_POC.cmd --preflight`) |
 | `readiness.py` | Offline configuration readiness check (`python -m dbxauto.readiness`, `GET /api/readiness`) |
 | `ids.py` | Run IDs (`r<YYYYMMDD><4 chars>`) and per-run schema names |
 | `ledger.py` | SQLite ledger: runs, objects, transitions, artifacts, scans, jobs, ingestions, model calls, QA evidence, events |

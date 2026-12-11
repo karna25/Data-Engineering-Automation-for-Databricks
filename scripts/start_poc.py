@@ -171,8 +171,8 @@ def venv_python() -> Path:
     return REPO / ".venv" / ("Scripts/python.exe" if IS_WINDOWS else "bin/python")
 
 
-def has_modules(python: str) -> bool:
-    code = "import importlib.util,sys; sys.exit(0 if all(importlib.util.find_spec(m) for m in %r) else 1)" % (BACKEND_MODULES,)
+def has_modules(python: str, modules: tuple[str, ...] = BACKEND_MODULES) -> bool:
+    code = "import importlib.util,sys; sys.exit(0 if all(importlib.util.find_spec(m) for m in %r) else 1)" % (modules,)
     return subprocess.run([python, "-c", code], cwd=REPO, capture_output=True).returncode == 0
 
 
@@ -209,6 +209,18 @@ def ensure_python(skip_install: bool) -> str:
     if not has_modules(python):
         raise StartError("backend packages are still missing after installation; see the pip output above")
     return python
+
+
+def ensure_live_sdk(python: str, skip_install: bool) -> None:
+    """The preflight needs the pinned Databricks SDK (the `live` extra). Installed on first use only."""
+    if has_modules(python, ("databricks.sdk",)):
+        return
+    if skip_install:
+        raise StartError("databricks-sdk is missing; run START_POC.cmd --preflight without --skip-install")
+    if subprocess.run([python, "-m", "pip", "--version"], capture_output=True).returncode != 0 and shutil.which("uv"):
+        run_step(["uv", "pip", "install", "--python", python, "-e", ".[dev,live]", "-c", "constraints.txt"], REPO, "Installing the Databricks SDK (uv)")
+    else:
+        run_step([python, "-m", "pip", "install", "-e", ".[dev,live]", "-c", "constraints.txt"], REPO, "Installing the Databricks SDK (first preflight only)")
 
 
 def ensure_frontend(skip_install: bool) -> str:
@@ -296,6 +308,14 @@ def start(args: argparse.Namespace) -> int:
         say(line)
 
     python = ensure_python(args.skip_install)
+    if args.preflight:
+        prompt_secrets(args.setup_secrets)
+        ensure_live_sdk(python, args.skip_install)
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(BACKEND_DIR) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+        env["PYTHONIOENCODING"] = "utf-8"
+        say("Running the live-readiness preflight (read-only; no jobs, no paid Claude calls).")
+        return subprocess.run([python, "-m", "dbxauto.preflight"], cwd=REPO, env=env).returncode
     node = ensure_frontend(args.skip_install)
     prompt_secrets(args.setup_secrets)
     for key in envfile.missing_for_enabled_features():
@@ -359,6 +379,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--no-browser", action="store_true", help="do not open the browser")
     ap.add_argument("--setup-secrets", action="store_true", help="ask for missing secrets (input hidden) and save them to .env")
     ap.add_argument("--check", action="store_true", help="set up and run the readiness check, then exit without starting")
+    ap.add_argument("--preflight", action="store_true",
+                    help="run the read-only live-readiness preflight against Databricks and Anthropic, then exit")
     ap.add_argument("--skip-install", action="store_true", help="never install packages; fail if any are missing")
     args = ap.parse_args(argv)
     try:
