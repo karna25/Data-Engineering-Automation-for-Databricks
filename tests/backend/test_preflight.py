@@ -32,7 +32,8 @@ class AuthenticationError(Exception):
 def env(**extra):
     base = {"DBX_HOST": "https://dbc-7caf7691-0fc0.cloud.databricks.com", "DBX_ORCHESTRATOR_CLIENT_ID": ORCH,
             "DBX_ORCHESTRATOR_CLIENT_SECRET": SECRET, "DBX_DEVELOPMENT_APP_ID": DEV, "DBX_QA_APP_ID": QA,
-            "DBX_WORKSPACE_ID": "7474647103381322", "DBX_ACCOUNT_ID": "acct-1", "ANTHROPIC_API_KEY": KEY}
+            "DBX_WORKSPACE_ID": "7474647103381322", "DBX_ACCOUNT_ID": "acct-1", "ANTHROPIC_API_KEY": KEY,
+            "DBX_WAREHOUSE_ID": "wh123"}
     base.update(extra)
     return base
 
@@ -71,9 +72,15 @@ class FakeWorkspace:
         self.grants = NS(get_effective=lambda t, n, principal: r.rec("grants.get_effective", NS(privilege_assignments=[
             NS(principal=principal, privileges=[NS(privilege=NS(value=p)) for p in grants.get(principal, [])])])))
         self.workspace = NS(get_status=self._status, get_permissions=lambda t, i: r.rec("workspace.get_permissions", NS(access_control_list=[
-            NS(service_principal_name=ORCH, user_name=None, all_permissions=[NS(permission_level=NS(value=over.get("folder_level", "CAN_MANAGE")))])]),
+            NS(service_principal_name=ORCH, user_name=None, group_name=None,
+               all_permissions=[NS(permission_level=NS(value=over.get("folder_level", "CAN_MANAGE")))])] + over.get("extra_acl", [])),
             over.get("perm_exc")))
-        self.warehouses = NS(list=lambda: r.rec("warehouses.list", [NS(enable_serverless_compute=True)]))
+        self.warehouses = NS(
+            list=lambda: r.rec("warehouses.list", [NS(enable_serverless_compute=True)]),
+            get=lambda i: r.rec("warehouses.get", NS(name="poc", enable_serverless_compute=True, auto_stop_mins=over.get("auto_stop", 10)),
+                                over.get("wh_exc")),
+            get_permissions=lambda i: r.rec("warehouses.get_permissions", NS(access_control_list=[
+                NS(service_principal_name=ORCH, user_name=None, all_permissions=[NS(permission_level=NS(value=over.get("wh_level", "CAN_USE")))])])))
 
     def _status(self, path):
         if self.o.get("folder_missing"):
@@ -103,7 +110,7 @@ def by_name(findings):
 
 
 READ_ONLY = {"current_user.me", "service_principals.list", "rule_sets.get", "catalogs.get", "grants.get_effective",
-             "workspace.get_status", "workspace.get_permissions", "warehouses.list", "get_workspace_id", "models.retrieve", "models.list"}
+             "workspace.get_status", "workspace.get_permissions", "warehouses.list", "warehouses.get", "warehouses.get_permissions", "get_workspace_id", "models.retrieve", "models.list"}
 
 
 def test_healthy_setup_has_no_blockers_and_only_reads(settings):
@@ -240,3 +247,24 @@ def test_launcher_has_preflight_flag():
     from pathlib import Path
     src = (Path(__file__).resolve().parents[2] / "scripts" / "start_poc.py").read_text()
     assert '"--preflight"' in src and "dbxauto.preflight" in src
+
+
+def test_warehouse_required_and_checked(settings, monkeypatch):
+    r = Recorder()
+    n = by_name(run(settings, r))
+    assert n["SQL warehouse"].status == pf.PASS and n["SQL warehouse access"].status == pf.PASS
+    r2 = Recorder()
+    n2 = by_name(run(settings, r2, ws=FakeWorkspace(r2, wh_level="CAN_MONITOR", auto_stop=0)))
+    assert n2["SQL warehouse access"].status == pf.BLOCKER and n2["SQL warehouse"].status == pf.WARN
+    monkeypatch.delenv("DBX_WAREHOUSE_ID")
+    r3 = Recorder()
+    n3 = by_name(run(Settings(data_dir=settings.data_dir), r3))
+    assert n3["SQL warehouse"].status == pf.BLOCKER and "DBX_WAREHOUSE_ID" in n3["SQL warehouse"].fix
+
+
+def test_shared_folder_exposure_is_a_warning_with_mitigation(settings):
+    r = Recorder()
+    users = NS(group_name="users", service_principal_name=None, user_name=None, all_permissions=[NS(permission_level=NS(value="CAN_MANAGE"))])
+    n = by_name(run(settings, r, ws=FakeWorkspace(r, extra_acl=[users])))
+    assert n["run folder exposure"].status == pf.WARN and "hash is checked again" in n["run folder exposure"].fix
+    assert n["run folder permission"].status == pf.PASS

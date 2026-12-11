@@ -21,7 +21,8 @@ This page tracks what the live runs in the [Phase 7 plan](phase-7-final-review.m
 | QA service principal | `7016f102-6330-40b1-a2ba-58dd2def6886` in `DBX_QA_APP_ID`; used only as job run-as | Recorded; permissions UNVERIFIED |
 | Workspace folder | `/Workspace/Shared/databricks_automation/runs` in `DBX_WORKSPACE_ROOT` | Recorded; not yet created or verified |
 | Unity Catalog grants and run-as permissions | Set up by a workspace admin per the Phase 0.2 permission design; checked by the authorized live permission check | Not set up or verified |
-| Compute | Serverless jobs, if enabled in the workspace, or an approved small cluster | Not confirmed |
+| Compute | Serverless jobs for notebooks; confirmed only by the first approved run | Not confirmed |
+| SQL warehouse | `DBX_WAREHOUSE_ID`: a small serverless SQL warehouse with auto stop; the orchestrator needs Can use. Used for per-run schemas, grants and Bronze loads | Not set |
 | Claude API access | See below; model `claude-opus-5-5` in `DBXAUTO_MODEL_ID` | Credentials to be set on the owner's machine; model availability UNVERIFIED |
 | Switches | `DBX_LIVE_ENABLED=true`, `DBXAUTO_AGENT_PHASE=true`, `DBXAUTO_PAID_CALLS=true`, set by the owner in `.env` | Off |
 
@@ -53,3 +54,16 @@ The preflight is opt-in and runs on the owner's machine with the local `.env`. I
 | Budget | The configured per-run model budget covers a realistic two-object run at the request cap, from the local price table | offline |
 
 Items it cannot read are MANUAL: the Anthropic credit balance and spend limit, and the current prices.
+
+## First live run
+
+Nothing live happens until a specific run is approved with the live authorization. The flow is: start the app with `START_POC.cmd`, upload the flagship DOMD and four CSVs, approve the run and tick **I authorize live execution for run ...**. The app then plans with Claude, creates the run's schemas and volumes, loads Bronze on the SQL warehouse, generates and scans four notebooks, imports them under the run folder, and submits them as one-time serverless jobs: Development notebooks run as the Development principal and QA notebooks as the QA principal. The watcher process started by `START_POC.cmd` records job states.
+
+Safeguards that stay in force in live mode:
+
+- The approval envelope records the live authorization for that run only; provisioning, Bronze loads, notebook import, job submission and every paid Claude call check it first.
+- The backend acts only as the orchestrator. Generated notebooks never run as the orchestrator.
+- Each run-as principal is granted Can run on its own notebook only, and the workspace copy is re-checked against the approved revision right before each submission.
+- QA generation stays isolated from Development code (QA manifest and absence check), and the configured per-run model budget, the per-request output cap and the job caps apply as before.
+
+The workspace export check compares notebooks line by line, ignoring only blank lines and line endings, because Databricks normalizes them on export (UNVERIFIED until Run 0). Whether Can run on the notebook is enough for a service-principal run-as on serverless is also confirmed by Run 0.

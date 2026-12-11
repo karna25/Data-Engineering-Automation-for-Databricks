@@ -48,6 +48,7 @@ class Approval:
     notes: str = ""
     caps: dict = field(default_factory=dict)
     object_ids: list[str] | None = None
+    authorize_live: bool = False  # explicit, per-run authorization of live Databricks work and paid Claude calls
 
 
 class RunManager:
@@ -57,6 +58,7 @@ class RunManager:
         self.ledger = ledger or Ledger(settings.ledger_path)
         self.store = ArtifactStore(settings.artifact_dir, self.ledger)
         self.jobs = JobService(settings, client, self.ledger, self.store)
+        self.jobs.authorize = lambda run_id: self.require_live_authorization(run_id, "databricks")
         self.synthetic = bool(getattr(client, "synthetic", False))
         self.adapter_provenance = "mock" if self.synthetic else "live"
         self._files: dict[str, dict[str, bytes]] = {}
@@ -195,6 +197,11 @@ class RunManager:
             raise RunError("N is outside the two-object POC scope; a separate expanded-scope authorization is required", "scope_conflict")
         if not approval.acknowledge_caps:
             raise RunError("the caps must be acknowledged", "approval_required")
+        live = self.live_modes()
+        if (live["databricks"] or live["paid_claude"]) and not approval.authorize_live:
+            raise RunError("this run would use " + " and ".join(k for k, label in (("live Databricks jobs", "databricks"), ("paid Claude calls", "paid_claude"))
+                                                                  if live[label]) +
+                           "; tick the live authorization for this specific run to approve it", "live_authorization_required")
         # Every intake error blocks approval: file faults and contract-to-file faults (a mapped or joined column that
         # the uploaded CSV does not have) alike. Found by the Phase 7 offline probes on n01 and n03.
         errors = [f for f in rep.get("findings", []) if f["severity"] == "error"]
@@ -214,6 +221,9 @@ class RunManager:
                     "verification": {"identities": "UNVERIFIED", "privileges": "UNVERIFIED", "compute": "proposed", "caps": "proposed"},
                     "dev_slice": approval.allow_dev_slice, "expanded_scope": approval.allow_expanded_scope,
                     "notes": approval.notes, "fingerprint": self.approval_fingerprint(),
+                    "live_authorization": ({**live, "authorized": True, "by": approval.approved_by, "run_id": run_id,
+                                            "warehouse_id": self.s.warehouse_id or None, "workspace_root": self.s.workspace_root}
+                                           if (live["databricks"] or live["paid_claude"]) else None),
                     "scope_change": change}
         with self.ledger.transaction():
             self.ledger.execute("INSERT INTO approvals (run_id, version, at, approved_by, kind, envelope_json, fingerprint) VALUES (?,?,?,?,?,?,?)",
@@ -229,6 +239,25 @@ class RunManager:
                 self.set_object_state(run_id, o["object_id"], "skipped", "removed from the approved scope", refresh=False)
         self._set_run(run_id, "approved", f"approval v{envelope['version']} recorded")
         return envelope
+
+    def live_modes(self) -> dict:
+        """What this process would do for real: live Databricks (any non-fake adapter) and paid Claude calls."""
+        t = self.model_transport
+        paid = bool(self.s.paid_calls_enabled and self.s.agent_phase_enabled and (t is None or getattr(t, "provenance", "") == "live"))
+        return {"databricks": not self.synthetic, "paid_claude": paid}
+
+    def require_live_authorization(self, run_id: str, what: str) -> None:
+        """Defense in depth before any live Databricks action or paid call: the run's current approval must carry an
+        explicit live authorization covering it. A fake adapter and a mock transport need none."""
+        live = self.live_modes()
+        need = (what == "paid_claude" and live["paid_claude"]) or (what == "databricks" and live["databricks"])
+        if not need:
+            return
+        env = self.check_approval(run_id)
+        auth = env.get("live_authorization") or {}
+        if not (auth.get("authorized") and auth.get(what) and auth.get("run_id") == run_id):
+            raise RunError(f"run {run_id} has no live authorization for {what.replace('_', ' ')}; approve it again with the live authorization",
+                           "live_authorization_required")
 
     def check_approval(self, run_id: str) -> dict:
         """Raise unless the run holds a current approval: present, unexpired and matching today's settings."""
@@ -277,6 +306,7 @@ class RunManager:
     # ------------------------------------------------------------------ sandbox
     def provision(self, run_id: str) -> dict:
         self._require_running(run_id)
+        self.require_live_authorization(run_id, "databricks")
         try:
             return provision_run(self.s, self.client, self.ledger, run_id)
         except PermissionDenied as e:
@@ -285,6 +315,7 @@ class RunManager:
 
     def ingest(self, run_id: str, files: dict[str, bytes] | None = None) -> IngestionResult:
         self._require_running(run_id)
+        self.require_live_authorization(run_id, "databricks")
         files = files or self._files.get(run_id) or self._uploaded_files(run_id)
         try:
             res = ingest(self.s, self.client, self.ledger, run_id, files)

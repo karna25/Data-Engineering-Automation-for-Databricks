@@ -136,6 +136,10 @@ class ModelGateway:
             raise RunError("the run is being cancelled", "invalid_state")
         if self.transport is None:
             raise BlockedLive("no model transport is configured; paid calls need explicit authorization")
+        if getattr(self.transport, "provenance", "") == "live":
+            auth = (json.loads(r["approval_json"]).get("live_authorization") or {})
+            if not (auth.get("authorized") and auth.get("paid_claude") and auth.get("run_id") == run_id):
+                raise BlockedLive("this run's approval does not authorize paid Claude calls; approve it with the live authorization")
         if self.pricing is None:
             raise BlockedLive(f"no verified price for model {self.s.model_id}; paid calls are refused")
         request: dict[str, Any] = {"model": self.s.model_id, "system": system, "messages": messages,

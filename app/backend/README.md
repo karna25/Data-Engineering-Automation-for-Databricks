@@ -11,7 +11,7 @@ python -m dbxauto            # serves the API on 127.0.0.1, port 8000
 
 On Windows, `START_POC.cmd` at the repository root does all of this and starts the UI too (see the root README). At startup the backend loads the root `.env` (`dbxauto/envfile.py`): it creates `.env` from `.env.example` only when it is missing, lets `.env` values replace stale variables inherited from the shell, treats `<...>` placeholders as unset, and reports key names only, never values. `python -m dbxauto.readiness` and `GET /api/readiness` report the offline configuration status; compute, catalog access and service-principal permissions stay UNVERIFIED until the authorized live permission check.
 
-Interactive API documentation is served at the `/docs` path. By default it uses an **in-memory fake Databricks workspace**: every event it emits is marked `synthetic`, and nothing reaches a real workspace. The live adapter (`dbxauto/databricks/live.py`) is a guard that refuses every call until live checks are authorized.
+Interactive API documentation is served at the `/docs` path. By default it uses an **in-memory fake Databricks workspace**: every event it emits is marked `synthetic`, and nothing reaches a real workspace. With `DBX_LIVE_ENABLED=true` the backend uses the live adapter (`dbxauto/databricks/live.py`): SQL on the configured warehouse, volume files, notebook import and one-time serverless jobs, all as the orchestrator. Every live action requires the run's approval to carry an explicit live authorization.
 
 ## Modules
 

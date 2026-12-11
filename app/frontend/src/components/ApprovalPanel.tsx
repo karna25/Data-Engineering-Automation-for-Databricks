@@ -77,10 +77,32 @@ export function IntakePanel({ intake, scope }: { intake: IntakeReport; scope: st
 
 const CAP = (c: Record<string, string>, k: string) => c[k] ?? "?";
 
+/** True when approving would start real Databricks work or paid Claude calls. */
+export function needsLiveAuthorization(config: AppConfig | null): boolean {
+  return Boolean(config?.live_execution?.databricks || config?.live_execution?.paid_claude);
+}
+
+function LiveAuthorization({ config, runId, checked, onChange }: { config: AppConfig; runId: string; checked: boolean; onChange: (v: boolean) => void }) {
+  const live = config.live_execution ?? { databricks: false, paid_claude: false };
+  return (
+    <section className="subcard" aria-label="Live authorization" data-testid="live-authorization">
+      <h3>Live execution <Pill tone="wait">needs your authorization</Pill></h3>
+      <ul className="plain">
+        {live.databricks && <li>Creates this run's schemas and volumes in <code>{config.catalog}</code>, loads Bronze on the configured SQL warehouse, imports notebooks and submits up to <strong>{CAP(config.caps, "max_notebook_jobs")}</strong> billable serverless jobs, run as the Development and QA principals.</li>}
+        {live.paid_claude && <li>Makes paid Claude calls, each checked against the configured per-run model budget before it is sent.</li>}
+      </ul>
+      <label className="check">
+        <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} /> I authorize live execution for run <code>{runId}</code> only
+      </label>
+    </section>
+  );
+}
+
 export function ApprovalPanel({ run, intake, onDone }: { run: RunSummary; intake: IntakeReport; onDone: () => void }) {
   const api = useApi();
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [ack, setAck] = useState(false);
+  const [liveOk, setLiveOk] = useState(false);
   const [devSlice, setDevSlice] = useState(false);
   const [ids, setIds] = useState("");
   const [busy, setBusy] = useState(false);
@@ -110,7 +132,8 @@ export function ApprovalPanel({ run, intake, onDone }: { run: RunSummary; intake
     setBusy(true);
     setError(null);
     try {
-      await api.approve(run.run_id, { approved_by: "local-user", acknowledge_caps: ack, allow_dev_slice: devSlice });
+      await api.approve(run.run_id, { approved_by: "local-user", acknowledge_caps: ack, allow_dev_slice: devSlice,
+        authorize_live: needsLiveAuthorization(config) && liveOk });
       onDone();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -170,8 +193,9 @@ export function ApprovalPanel({ run, intake, onDone }: { run: RunSummary; intake
       <label className="check">
         <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} /> I approve these objects, identities, schemas and limits for this run
       </label>
+      {config && needsLiveAuthorization(config) && <LiveAuthorization config={config} runId={run.run_id} checked={liveOk} onChange={setLiveOk} />}
       <ErrorNote message={error} />
-      <button className="primary" onClick={approve} disabled={!ack || busy || errors || unresolved || outside || (slice && !devSlice)}>
+      <button className="primary" onClick={approve} disabled={!ack || busy || errors || unresolved || outside || (slice && !devSlice) || (needsLiveAuthorization(config) && !liveOk)}>
         {busy ? "Approving…" : api.mode === "mock" ? "Approve and start" : "Approve"}
       </button>
     </Card>
@@ -181,8 +205,14 @@ export function ApprovalPanel({ run, intake, onDone }: { run: RunSummary; intake
 export function ScopeChangePanel({ run, change, onDone }: { run: RunSummary; change: ScopeChange; onDone: () => void }) {
   const api = useApi();
   const [ack, setAck] = useState(false);
+  const [liveOk, setLiveOk] = useState(false);
+  const [config, setConfig] = useState<AppConfig | null>(null);
   const [error, setError] = useState<string | null>(null);
   const all = [...new Set([...change.approved, ...change.interpreted])].sort();
+
+  useEffect(() => {
+    api.config().then(setConfig, () => setConfig(null));
+  }, [api]);
 
   async function act(kind: "approve" | "end") {
     setError(null);
@@ -191,6 +221,7 @@ export function ScopeChangePanel({ run, change, onDone }: { run: RunSummary; cha
         await api.approve(run.run_id, {
           approved_by: "local-user", acknowledge_caps: ack, object_ids: change.interpreted,
           allow_dev_slice: change.interpreted.length === 1, allow_expanded_scope: change.interpreted.length > 2,
+          authorize_live: needsLiveAuthorization(config) && liveOk,
         });
       }
       else await api.cancel(run.run_id);
@@ -217,9 +248,10 @@ export function ScopeChangePanel({ run, change, onDone }: { run: RunSummary; cha
       {change.interpreted.length === 1 && <p className="warning">The new scope has one object. Approving it also approves a one-object development slice.</p>}
       {change.interpreted.length > 2 && <p className="warning">The new scope is outside the two-object POC and needs an expanded-scope authorization.</p>}
       <label className="check"><input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} /> I approve the new scope</label>
+      {config && needsLiveAuthorization(config) && <LiveAuthorization config={config} runId={run.run_id} checked={liveOk} onChange={setLiveOk} />}
       <ErrorNote message={error} />
       <div className="row">
-        <button className="primary" disabled={!ack} onClick={() => act("approve")}>Approve new scope</button>
+        <button className="primary" disabled={!ack || (needsLiveAuthorization(config) && !liveOk)} onClick={() => act("approve")}>Approve new scope</button>
         <button onClick={() => act("end")}>End run</button>
       </div>
     </Card>

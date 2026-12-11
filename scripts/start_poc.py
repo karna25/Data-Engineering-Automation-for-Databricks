@@ -345,6 +345,13 @@ def start(args: argparse.Namespace) -> int:
         write_pid("backend", backend.pid, bport)
         wait_until(lambda: is_our_backend(bport), backend, 90, "backend")
 
+        if envfile.switch_on("DBX_LIVE_ENABLED"):
+            # Live jobs are observed by a separate watcher process that only records job states.
+            say("Live Databricks is switched on: starting the job watcher (records job states only).")
+            watcher = subprocess.Popen([python, "-m", "dbxauto.watcher"], cwd=REPO, env=child_env)
+            children.append(("watcher", watcher))
+            write_pid("watcher", watcher.pid, 0)
+
         say(f"Starting the frontend on {frontend_url}")
         frontend = subprocess.Popen([node, str(FRONTEND_DIR / "node_modules" / "vite" / "bin" / "vite.js"),
                                      "--host", "127.0.0.1", "--port", str(fport), "--strictPort"], cwd=FRONTEND_DIR, env=child_env)
@@ -357,7 +364,10 @@ def start(args: argparse.Namespace) -> int:
         say(f"  App (open this):  {frontend_url}/")
         say(f"  Backend API:      {backend_url}/api/health")
         say(f"  API docs:         {backend_url}/docs")
-        say("Live Databricks and paid Claude calls stay off unless switched on in .env.")
+        if envfile.switch_on("DBX_LIVE_ENABLED") or envfile.switch_on("DBXAUTO_PAID_CALLS"):
+            say("Live mode is switched on in .env. Nothing live happens until you approve a specific run with the live authorization.")
+        else:
+            say("Live Databricks and paid Claude calls stay off unless switched on in .env.")
         say("Press Ctrl+C in this window to stop both.")
         if not args.no_browser:
             webbrowser.open(f"{frontend_url}/")

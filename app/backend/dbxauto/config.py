@@ -53,6 +53,8 @@ class Settings:
     development_id: str = field(default_factory=lambda: _env("DBX_DEVELOPMENT_APP_ID", "development-sp"))
     qa_id: str = field(default_factory=lambda: _env("DBX_QA_APP_ID", "qa-sp"))
     live_enabled: bool = field(default_factory=lambda: _env("DBX_LIVE_ENABLED", "false").lower() == "true")
+    # SQL warehouse the orchestrator uses for provisioning DDL and Bronze loads in live mode (needs CAN USE).
+    warehouse_id: str = field(default_factory=lambda: _env("DBX_WAREHOUSE_ID", ""))
     compute_profile: str = field(default_factory=lambda: _env("DBX_COMPUTE_PROFILE", "serverless_jobs"))
     caps: Caps = field(default_factory=Caps)
     # Phase 4: the agent workflow (planning, notebook generation, jobs) is not connected. The step-wise

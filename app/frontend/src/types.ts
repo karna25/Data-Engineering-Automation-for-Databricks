@@ -159,6 +159,8 @@ export interface AppConfig {
   caps: Record<string, string>;
   identities: Record<string, string>;
   databricks_mode: "fake" | "live";
+  /** What this backend would do for real for an approved run. Both false with the fake workspace and no paid calls. */
+  live_execution?: { databricks: boolean; paid_claude: boolean };
 }
 
 export interface ApproveRequest {
@@ -167,6 +169,8 @@ export interface ApproveRequest {
   acknowledge_caps: boolean;
   allow_dev_slice?: boolean;
   allow_expanded_scope?: boolean;
+  /** Explicit authorization of live Databricks work and paid Claude calls for this one run. */
+  authorize_live?: boolean;
   notes?: string;
 }
 

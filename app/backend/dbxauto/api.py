@@ -51,6 +51,7 @@ class ApproveBody(BaseModel):
     acknowledge_caps: bool = True
     allow_dev_slice: bool = False
     allow_expanded_scope: bool = False
+    authorize_live: bool = False
     notes: str = ""
 
 
@@ -94,6 +95,11 @@ class SignoffBody(BaseModel):
 
 def default_manager(settings: Settings | None = None) -> RunManager:
     settings = settings or Settings()
+    if settings.live_enabled:
+        # Live workspace. Constructing the adapter makes no billable call; every live action still needs the run's
+        # explicit live authorization. A configuration gap stops startup with a message naming the missing setting.
+        from .databricks.live import LiveDatabricks
+        return RunManager(settings, LiveDatabricks(settings))
     fake = FakeDatabricks()
     fake.grant_catalog(settings.orchestrator_id, "USE CATALOG", "CREATE SCHEMA")
     for p in (settings.development_id, settings.qa_id):
@@ -252,7 +258,7 @@ def create_app(manager: RunManager | None = None, *, reconcile: bool = True, har
         return {"catalog": mgr.s.catalog, "workspace_root": mgr.s.workspace_root, "caps": {k: str(v) for k, v in vars(mgr.s.caps).items()},
                 "identities": {"orchestrator": mgr.s.orchestrator_id, "development": mgr.s.development_id, "qa": mgr.s.qa_id},
                 "databricks_mode": "fake" if mgr.synthetic else "live", "compute_profile": mgr.s.compute_profile,
-                "approval_ttl_hours": mgr.s.approval_ttl_hours,
+                "approval_ttl_hours": mgr.s.approval_ttl_hours, "live_execution": mgr.live_modes(),
                 "limits": {"max_upload_bytes_per_file": mgr.s.max_upload_bytes_per_file, "max_upload_bytes_total": mgr.s.max_upload_bytes_total,
                            "max_upload_files": mgr.s.max_upload_files}}
 
@@ -495,7 +501,12 @@ def serve_app() -> FastAPI:
     from .envfile import bootstrap
 
     bootstrap(echo=lambda line: print(f"[config] {line}", flush=True))
-    return create_app()
+    try:
+        return create_app()
+    except LiveDisabled as e:
+        print(f"[config] ERROR: DBX_LIVE_ENABLED is true but live access cannot start: {e}", flush=True)
+        print("[config] Fix the setting above, or set DBX_LIVE_ENABLED=false to use the fake workspace.", flush=True)
+        raise SystemExit(2) from None
 
 
 app = None  # created by `python -m dbxauto` or `uvicorn dbxauto.api:serve_app --factory`

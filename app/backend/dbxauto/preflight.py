@@ -230,6 +230,13 @@ def check_databricks(w, s: Settings, environ, scrub: Scrubber) -> list[Finding]:
             levels = {_v(p.permission_level) for a in (perms.access_control_list or [])
                       if (a.service_principal_name or a.user_name or "").lower() == s.orchestrator_id.lower()
                       for p in (a.all_permissions or [])}
+            groups = sorted({a.group_name for a in (perms.access_control_list or []) if a.group_name and a.group_name.lower() == "users"})
+            if groups:
+                add("workspace", "run folder exposure", WARN,
+                    "all workspace users can open notebooks in this folder (inherited from Shared), including Development and QA",
+                    "Mitigated: each notebook's hash is checked again right before submission, and each run-as principal is granted "
+                    "only its own notebook. For stricter isolation use a folder outside /Workspace/Shared that only the orchestrator "
+                    "can manage, and set DBX_WORKSPACE_ROOT to it.")
             ok = "CAN_MANAGE" in levels
             add("workspace", "run folder permission", PASS if ok else BLOCKER,
                 "the orchestrator has Can manage" if ok else f"the orchestrator has {', '.join(sorted(levels)) or 'no direct permission'}",
@@ -239,6 +246,35 @@ def check_databricks(w, s: Settings, environ, scrub: Scrubber) -> list[Finding]:
             add("workspace", "run folder permission", BLOCKER if kind == "denied" else UNVERIFIED,
                 "the orchestrator cannot read the folder's permissions, so it does not have Can manage" if kind == "denied" else f"could not read: {scrub(e)}",
                 f"Share {root} with the orchestrator service principal as Can manage (folder menu > Share).")
+
+    # ---- SQL warehouse (provisioning DDL and Bronze loads)
+    wh_fix = ("Create a small serverless SQL warehouse (SQL > SQL warehouses > Create: size 2X-Small, auto stop 5-10 minutes), "
+              "give the orchestrator service principal Can use (warehouse > Permissions), and set DBX_WAREHOUSE_ID=<warehouse id> in .env.")
+    if not s.warehouse_id:
+        add("compute", "SQL warehouse", BLOCKER, "DBX_WAREHOUSE_ID is not set; live provisioning and Bronze loads run on a SQL warehouse", wh_fix)
+    else:
+        try:
+            wh = w.warehouses.get(s.warehouse_id)
+            notes = []
+            if not getattr(wh, "enable_serverless_compute", False):
+                notes.append("not serverless (slower start, may run longer)")
+            if (wh.auto_stop_mins or 0) == 0 or (wh.auto_stop_mins or 0) > 10:
+                notes.append(f"auto stop is {wh.auto_stop_mins or 'off'} minutes")
+            add("compute", "SQL warehouse", WARN if notes else PASS, f"{wh.name or s.warehouse_id}" + (": " + "; ".join(notes) if notes else " is serverless with auto stop"),
+                "Prefer a serverless warehouse with auto stop at 10 minutes or less to limit idle cost." if notes else "")
+            try:
+                perms = w.warehouses.get_permissions(s.warehouse_id)
+                levels = {_v(p.permission_level) for a in (perms.access_control_list or [])
+                          if (a.service_principal_name or a.user_name or "").lower() == s.orchestrator_id.lower() for p in (a.all_permissions or [])}
+                ok = bool(levels & {"CAN_USE", "CAN_MANAGE", "IS_OWNER"})
+                add("compute", "SQL warehouse access", PASS if ok else BLOCKER,
+                    "the orchestrator can use the warehouse" if ok else "the orchestrator has no Can use permission on the warehouse",
+                    "" if ok else "Warehouse > Permissions > add the orchestrator service principal with Can use.")
+            except Exception as e:  # noqa: BLE001
+                add("compute", "SQL warehouse access", UNVERIFIED, f"could not read warehouse permissions: {scrub(e)}",
+                    "Confirm the orchestrator has Can use on the warehouse (warehouse > Permissions).")
+        except Exception as e:  # noqa: BLE001
+            add("compute", "SQL warehouse", BLOCKER, f"warehouse {s.warehouse_id} is not visible to the orchestrator: {scrub(e)}", wh_fix)
 
     # ---- compute
     if s.compute_profile != "serverless_jobs":

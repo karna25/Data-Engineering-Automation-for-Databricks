@@ -13,6 +13,17 @@ from .ledger import Ledger, now
 KIND_ROLE = {"development": "development_notebook", "qa": "qa_notebook"}
 
 
+def canonical_notebook(text: str) -> str:
+    """Notebook text as compared after a workspace round trip. Databricks export normalizes line endings and the blank
+    lines around cell separators; every non-blank line, in order, must still match the approved revision exactly."""
+    lines = [ln.rstrip() for ln in text.replace("\r\n", "\n").replace("\r", "\n").split("\n")]
+    return "\n".join(ln for ln in lines if ln)
+
+
+def same_notebook(exported: str, approved: str) -> bool:
+    return sha256(canonical_notebook(exported).encode("utf-8")) == sha256(canonical_notebook(approved).encode("utf-8"))
+
+
 class SubmissionRefused(Exception):
     """A pre-submission check failed; nothing was sent to Databricks and nothing counts toward caps."""
 
@@ -28,6 +39,7 @@ def notebook_path(settings: Settings, run_id: str, object_id: str, kind: str, sh
 class JobService:
     def __init__(self, settings: Settings, client: DatabricksClient, ledger: Ledger, store: ArtifactStore) -> None:
         self.s, self.client, self.ledger, self.store = settings, client, ledger, store
+        self.authorize = lambda run_id: None  # RunManager installs the live-authorization check
 
     # ------------------------------------------------------------------ import
     def import_notebook(self, run_id: str, artifact_id: str) -> str:
@@ -39,9 +51,12 @@ class JobService:
         if not scan or scan["verdict"] != "approved":
             raise SubmissionRefused(f"{artifact_id} has not passed the static scan")
         source = self.store.read(artifact_id).decode("utf-8")
+        if sha256(source.encode("utf-8")) != art["sha256"]:
+            raise SubmissionRefused("stored notebook does not match its recorded revision hash")
+        self.authorize(run_id)
         path = notebook_path(self.s, run_id, art["object_id"], kind, art["sha256"])
         self.client.import_notebook(path, source, as_principal=self.s.orchestrator_id)
-        if sha256(self.client.notebook_source(path).encode("utf-8")) != art["sha256"]:
+        if not same_notebook(self.client.notebook_source(path), source):
             raise SubmissionRefused("imported notebook does not match the approved revision hash")
         self.ledger.event(run_id, "notebook_imported", art["object_id"], {"artifact_id": artifact_id, "path": path},
                           synthetic=getattr(self.client, "synthetic", False))
@@ -81,7 +96,15 @@ class JobService:
             raise CapReached(f"notebook job cap of {self.s.caps.max_notebook_jobs} reached")
         if self.elapsed_minutes(run_id) + self.s.caps.job_timeout_minutes > self.s.caps.run_elapsed_minutes:
             raise CapReached("not enough elapsed time left in the run for another job")
+        self.authorize(run_id)
         path = notebook_path(self.s, run_id, object_id, kind, art["sha256"])
+        # Re-check the workspace copy right before submission, so a notebook changed after import never runs.
+        try:
+            current = self.client.notebook_source(path)
+        except (KeyError, FileNotFoundError):
+            raise SubmissionRefused("the notebook is not imported at its approved path") from None
+        if not same_notebook(current, self.store.read(artifact_id).decode("utf-8")):
+            raise SubmissionRefused("the workspace notebook differs from the approved revision; it was not submitted")
         sub_id = f"sub-{uuid.uuid4().hex[:12]}"
         self.ledger.execute(
             "INSERT INTO jobs (submission_id, idempotency_key, run_id, object_id, kind, artifact_id, run_as, state, submitted_at, attempt)"
@@ -109,7 +132,7 @@ class JobService:
         if result_state == "TIMEDOUT":
             return "timeout"  # open question OQ-11: code-caused versus platform-caused
         e = (error or "").upper()
-        if any(k in e for k in ("PERMISSION_DENIED", "UNAUTHORIZED", "FORBIDDEN", "CLUSTER", "QUOTA", "UNAVAILABLE", "NETWORK")):
+        if any(k in e for k in ("PERMISSION_DENIED", "UNAUTHORIZED", "FORBIDDEN", "CLUSTER", "QUOTA", "UNAVAILABLE", "NETWORK", "INTERNAL_ERROR")):
             return "infrastructure"
         return "code_exception"
 
