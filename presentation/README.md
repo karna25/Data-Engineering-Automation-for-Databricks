@@ -4,8 +4,8 @@ The proof-of-concept presentation for Data Engineering Automation for Databricks
 
 | File | Format |
 | --- | --- |
-| [`databricks-automation-poc.pptx`](databricks-automation-poc.pptx) | PowerPoint, editable, with speaker notes |
-| [`databricks-automation-poc.pdf`](databricks-automation-poc.pdf) | PDF, for viewing and sharing |
+| [`data-engineering-automation-for-databricks.pptx`](data-engineering-automation-for-databricks.pptx) | PowerPoint, editable, with speaker notes |
+| [`data-engineering-automation-for-databricks.pdf`](data-engineering-automation-for-databricks.pdf) | PDF, for viewing and sharing |
 
 ## Contents
 
@@ -25,4 +25,4 @@ The proof-of-concept presentation for Data Engineering Automation for Databricks
 | 12 | Roadmap | Harden, scale, team rollout |
 | 13 | Summary | Key messages and discussion |
 
-The deck uses a theme with named layouts and sections, so colours and fonts can be changed in one place in PowerPoint (Design, Variants). All figures come from run `r202612115npd` on the synthetic fixtures in [`_FIXTURES/`](../_FIXTURES/README.md).
+The deck uses a theme with named layouts and sections, so colours and fonts can be changed in one place in PowerPoint (Design, Variants). All figures come from run `r202612115npd` on the synthetic sample data in [`sample-data/`](../sample-data/README.md).
