@@ -83,7 +83,7 @@ This page is the prioritized inventory required by [Spec §8](../specification/p
 | get_qa_evidence | | | ✓ | | ✓ | ✓ |
 | get_run_summary | ✓ | | | | | ✓ |
 
-The knowledge scopes follow the [retrieval procedure](../knowledge-base-retrieval.md). The index is built from the `_ENGINEERING_KB/` folder only, so `eval/` is never reachable.
+The knowledge scopes follow the [retrieval procedure](../design/knowledge-base-retrieval.md). The index is built from the `_ENGINEERING_KB/` folder only, so `eval/` is never reachable.
 
 ## Agentic API (frontend to backend)
 

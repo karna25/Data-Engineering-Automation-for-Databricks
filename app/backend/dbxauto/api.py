@@ -196,7 +196,7 @@ def create_app(manager: RunManager | None = None, *, reconcile: bool = True, har
     mgr = manager or default_manager()
     harness = harness if harness is not None else default_harness(mgr)
     dispatcher = Dispatcher(harness, dispatch)
-    app = FastAPI(title="Databricks Automation", version=__version__)
+    app = FastAPI(title="Data Engineering Automation for Databricks", version=__version__)
     app.add_middleware(CORSMiddleware, allow_origins=local_origins(), allow_methods=["*"], allow_headers=["*", "Last-Event-ID"])
     app.state.manager = mgr
     app.state.reconciled = mgr.reconcile_on_startup() if reconcile else []

@@ -62,4 +62,4 @@ All probes ran offline, on the fake workspace with scripted Claude. They used th
 
 ## Still needs live evidence
 
-These need live runs: least-privilege on real Unity Catalog (T11), real Delta idempotency (T14), and cancel reaching real jobs (T15). Claude's own handling of the source-grain trap and of ambiguous or violating data (T4, T5, T7) also needs live runs. Those runs are listed in the live run plan in [the final review](phase-7-final-review.md).
+These need live runs: least-privilege on real Unity Catalog (T11), real Delta idempotency (T14), and cancel reaching real jobs (T15). Claude's own handling of the source-grain trap and of ambiguous or violating data (T4, T5, T7) also needs live runs. Those runs are listed in the live run plan in [the final review](../history/phase-7-final-review.md).

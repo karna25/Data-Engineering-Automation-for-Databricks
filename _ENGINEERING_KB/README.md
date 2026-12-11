@@ -52,11 +52,11 @@ Examples use neutral fictional domains (parcels, depots, deliveries) and object 
 3. `eval/` is never readable by runtime roles or tools.
 4. The QA role may read only pages marked `qa_retrievable: true`, and never any Development artifact.
 
-Details and the per-role access table are in [knowledge-base retrieval](../docs/knowledge-base-retrieval.md).
+Details and the per-role access table are in [knowledge-base retrieval](../docs/design/knowledge-base-retrieval.md).
 
 ## Maintaining the knowledge base
 
 - Keep one topic per page, using the section layout above, and add new pages to the manifest.
 - Cite the specification section a rule comes from under **Provenance**.
 - Never add real names, credentials, workspace addresses or expected results.
-- Run the documentation checks described in the [verification report](../docs/kb-verification-report.md) after every change.
+- Run the documentation checks described in the [verification report](../docs/quality/kb-verification-report.md) after every change.

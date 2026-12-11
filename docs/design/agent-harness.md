@@ -1,17 +1,17 @@
 # Agent harness design (draft for approval)
 
-**Status: design only.** Nothing in this set of documents is implemented. No LangGraph code exists, no model has been called, nothing has been installed, and Databricks has not been touched. Phase 6 starts only after the approvals in the [approval checklist](phase-5-approval-checklist.md).
+**Status: design only.** Nothing in this set of documents is implemented. No LangGraph code exists, no model has been called, nothing has been installed, and Databricks has not been touched. Phase 6 starts only after the approvals in the [approval checklist](../history/phase-5-approval-checklist.md).
 
 ## The document set
 
 | Document | Covers (prompt section) |
 | --- | --- |
 | This page | System boundaries and architecture (A), scenario walkthroughs and test mapping (I) |
-| [State and routing](agent-harness-state-and-routing.md) | Graph topology, node contracts, state schema, interrupts, roll-up (B) |
+| [State and routing](state-and-routing.md) | Graph topology, node contracts, state schema, interrupts, roll-up (B) |
 | [Run ledger and watcher](run-ledger-and-watcher.md) | SQLite facts, processes, job watcher, restart and cancellation (C) |
-| [Tools, context and QA isolation](tool-context-and-qa-isolation.md) | Tool inventory, controlled tool loop, context building, QA and repair isolation (E, F, part of D) |
-| [Model budget and security](model-budget-and-security-design.md) | Model gateway and budget (D), failure taxonomy and security (G), data plane and notebook format (H) |
-| [Approval checklist](phase-5-approval-checklist.md) | Decision register, unverified items, dependencies to approve (J) |
+| [Tools, context and QA isolation](tools-context-and-qa-isolation.md) | Tool inventory, controlled tool loop, context building, QA and repair isolation (E, F, part of D) |
+| [Model budget and security](model-gateway-budget-and-security.md) | Model gateway and budget (D), failure taxonomy and security (G), data plane and notebook format (H) |
+| [Approval checklist](../history/phase-5-approval-checklist.md) | Decision register, unverified items, dependencies to approve (J) |
 
 ## What was reviewed
 
@@ -26,7 +26,7 @@ This design is built from what exists in the repository, not from a fresh API:
 - **Knowledge retrieval:** `knowledge.py`, restricted to `_ENGINEERING_KB/` with QA-retrievable scopes.
 - **Scanner:** `scanner.py`, which reads the Databricks source format cell by cell.
 - **Contracts:** `contracts.py`, which builds the per-object contract from the DOMD.
-- **Phase 4 API and integration:** the API in `docs/api/agentic-entry-apis.md` and the [Phase 4 integration report](phase-4-integration-report.md).
+- **Phase 4 API and integration:** the API in `docs/api/agentic-entry-apis.md` and the [Phase 4 integration report](../history/phase-4-integration-report.md).
 
 ## Design in one paragraph
 
@@ -102,12 +102,12 @@ User      UI        API/RunManager        Graph            Gateway/Claude     Wa
 ### Why this shape
 
 - **One backend, one graph per run.** No swarm, no microservices. The graph adds ordering, interrupts and resumability around the services that already exist.
-- **The graph never owns facts.** Every fact (approval, artifact, job, verdict, cost) is written by the run manager into the ledger. Checkpoints record only where the graph is. If the two disagree, the ledger wins (see [state ownership](../_ENGINEERING_KB/agent-policies/state-ownership-and-reconciliation.md)).
+- **The graph never owns facts.** Every fact (approval, artifact, job, verdict, cost) is written by the run manager into the ledger. Checkpoints record only where the graph is. If the two disagree, the ledger wins (see [state ownership](../../_ENGINEERING_KB/agent-policies/state-ownership-and-reconciliation.md)).
 - **The model chooses, guardrails decide.** Claude picks the next permitted tool. The registry and run manager decide whether that call is authorized and possible.
 
 ## I. Scenario walkthroughs
 
-Each walkthrough names the nodes in order and the facts that prove the outcome. Node contracts are in [state and routing](agent-harness-state-and-routing.md).
+Each walkthrough names the nodes in order and the facts that prove the outcome. Node contracts are in [state and routing](state-and-routing.md).
 
 | # | Scenario | Path and proof |
 | --- | --- | --- |

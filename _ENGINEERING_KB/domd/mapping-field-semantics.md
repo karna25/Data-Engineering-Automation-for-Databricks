@@ -62,7 +62,7 @@ A **sample mapping** tab, when present, is a worked illustration. It is evidence
 
 ## Provenance
 
-Mapping patterns in [reference patterns](../../docs/reference-patterns.md); Spec §6 (visual-pattern inspiration: types, lengths, required/unique flags, transformations, join/filter conditions), §10A step 5 (unknown rules trigger clarification).
+Mapping patterns in [reference patterns](../../docs/design/reference-patterns.md); Spec §6 (visual-pattern inspiration: types, lengths, required/unique flags, transformations, join/filter conditions), §10A step 5 (unknown rules trigger clarification).
 
 ## Related pages
 

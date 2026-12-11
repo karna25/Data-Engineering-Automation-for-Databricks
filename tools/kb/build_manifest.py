@@ -15,7 +15,7 @@ for p in sorted(root.glob("*/*.md")):
     rows.append((p.relative_to(root).as_posix(), d))
 out = ["# Engineering KB manifest", "",
  "Generated from each topic file's front matter. Every topic file in the KB is listed once. "
- "`QA` = may be retrieved by the QA generation and QA repair roles (see [retrieval procedure](../docs/knowledge-base-retrieval.md)). "
+ "`QA` = may be retrieved by the QA generation and QA repair roles (see [retrieval procedure](../docs/design/knowledge-base-retrieval.md)). "
  "Authority classes: `spec policy`, `engineering guidance`, `illustrative example` (the class of the page's main content; each page also labels policy, guidance and examples inline).", "",
  f"Topic files: **{len(rows)}** across **{len({r[0].split('/')[0] for r in rows})}** categories.", "",
  "| File | Category | Topic | Intended role audience | Authority class | Spec sections | QA | Scope tags |",

@@ -1,6 +1,6 @@
 # Engineering KB manifest
 
-Generated from each topic file's front matter. Every topic file in the KB is listed once. `QA` = may be retrieved by the QA generation and QA repair roles (see [retrieval procedure](../docs/knowledge-base-retrieval.md)). Authority classes: `spec policy`, `engineering guidance`, `illustrative example` (the class of the page's main content; each page also labels policy, guidance and examples inline).
+Generated from each topic file's front matter. Every topic file in the KB is listed once. `QA` = may be retrieved by the QA generation and QA repair roles (see [retrieval procedure](../docs/design/knowledge-base-retrieval.md)). Authority classes: `spec policy`, `engineering guidance`, `illustrative example` (the class of the page's main content; each page also labels policy, guidance and examples inline).
 
 Topic files: **57** across **9** categories.
 

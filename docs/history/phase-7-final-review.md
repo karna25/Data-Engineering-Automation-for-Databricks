@@ -8,7 +8,7 @@
 - the export-and-evaluate path is ready;
 - the T4 to T18 offline probes pass, after three gaps they found were fixed.
 
-Every live stage is `NOT_RUN`, because no live run envelope is approved yet. See [the test matrix](phase-7-e2e-test-matrix.md), [the execution evidence](phase-7-execution-evidence.md) and [the security and recovery probes](phase-7-security-and-recovery.md).
+Every live stage is `NOT_RUN`, because no live run envelope is approved yet. See [the test matrix](../quality/e2e-test-matrix.md), [the execution evidence](phase-7-execution-evidence.md) and [the security and recovery probes](../quality/security-and-recovery-probes.md).
 
 ## Proposed live run plan (for your approval)
 
@@ -39,7 +39,7 @@ A run beyond the plan needs a new approval.
 
 ## What is needed before run 0
 
-The current status of each item is tracked in [live readiness](live-readiness.md).
+The current status of each item is tracked in [live readiness](../operations/live-readiness.md).
 
 1. Approval of this plan (all five runs, or runs 1 to 3).
 2. A Claude credential available to the backend process, set by you outside the app: a sign-in profile or an API key in the environment. Also `DBXAUTO_PAID_CALLS=true` and `DBXAUTO_AGENT_PHASE=true`.

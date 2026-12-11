@@ -12,7 +12,7 @@ import pytest
 from dbxauto import preflight as pf
 from dbxauto.config import Settings
 
-ORCH, DEV, QA = "f21a740c-adb4-49f7-b827-a7ae179805d0", "58458b83-14a6-46f9-8291-b45620a2f3a3", "7016f102-6330-40b1-a2ba-58dd2def6886"
+ORCH, DEV, QA = "11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222", "33333333-3333-4333-8333-333333333333"
 SECRET, KEY = "dose-not-a-real-oauth-secret-42", "sk-ant-not-a-real-key-42"
 ROOT = "/Workspace/Shared/databricks_automation/runs"
 
@@ -30,9 +30,9 @@ class AuthenticationError(Exception):
 
 
 def env(**extra):
-    base = {"DBX_HOST": "https://dbc-7caf7691-0fc0.cloud.databricks.com", "DBX_ORCHESTRATOR_CLIENT_ID": ORCH,
+    base = {"DBX_HOST": "https://dbc-00000000-0000.cloud.databricks.com", "DBX_ORCHESTRATOR_CLIENT_ID": ORCH,
             "DBX_ORCHESTRATOR_CLIENT_SECRET": SECRET, "DBX_DEVELOPMENT_APP_ID": DEV, "DBX_QA_APP_ID": QA,
-            "DBX_WORKSPACE_ID": "7474647103381322", "DBX_ACCOUNT_ID": "acct-1", "ANTHROPIC_API_KEY": KEY,
+            "DBX_WORKSPACE_ID": "1234567890123456", "DBX_ACCOUNT_ID": "acct-1", "ANTHROPIC_API_KEY": KEY,
             "DBX_WAREHOUSE_ID": "wh123"}
     base.update(extra)
     return base
@@ -88,7 +88,7 @@ class FakeWorkspace:
         return self.r.rec("workspace.get_status", NS(object_type=NS(value="DIRECTORY"), object_id=123))
 
     def get_workspace_id(self):
-        return self.r.rec("get_workspace_id", self.o.get("ws_id", 7474647103381322))
+        return self.r.rec("get_workspace_id", self.o.get("ws_id", 1234567890123456))
 
 
 class FakeClaude:

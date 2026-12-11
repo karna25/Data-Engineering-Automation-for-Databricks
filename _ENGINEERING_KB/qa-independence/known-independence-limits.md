@@ -40,7 +40,7 @@ States plainly what the isolation controls do **not** prove, so nobody over-read
 
 ## Provenance
 
-Observation raised in the earlier v4.1 review (recorded as OQ-03 in [coverage](../../docs/knowledge-base-coverage.md#open-questions)); Spec §9, §11, §15 T13, §16, §17.
+Observation raised in the earlier v4.1 review (recorded as OQ-03 in [coverage](../../docs/quality/knowledge-base-coverage.md#open-questions)); Spec §9, §11, §15 T13, §16, §17.
 
 ## Related pages
 

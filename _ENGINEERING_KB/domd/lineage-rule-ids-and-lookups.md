@@ -44,7 +44,7 @@ Defines how every curated field and every business rule is traced back to source
 
 ## Provenance
 
-Spec §1 (trust and lineage), §9 (decision log, retain exact DOMD rules), §10F (preserve source-to-target lineage); lookup data rule from [reference patterns](../../docs/reference-patterns.md), recorded as decision D-09 pending confirmation in the [register](../../docs/knowledge-base-coverage.md#risk-and-decision-register).
+Spec §1 (trust and lineage), §9 (decision log, retain exact DOMD rules), §10F (preserve source-to-target lineage); lookup data rule from [reference patterns](../../docs/design/reference-patterns.md), recorded as decision D-09 pending confirmation in the [register](../../docs/quality/knowledge-base-coverage.md#risk-and-decision-register).
 
 ## Related pages
 

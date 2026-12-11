@@ -46,7 +46,7 @@ How to implement and check derived fields, normalized strings and defaults from 
 
 ## Provenance
 
-Transformation text styles in [reference patterns](../../docs/reference-patterns.md); Spec §6, §10A step 5, §11.
+Transformation text styles in [reference patterns](../../docs/design/reference-patterns.md); Spec §6, §10A step 5, §11.
 
 ## Related pages
 

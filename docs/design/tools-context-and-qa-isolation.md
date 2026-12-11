@@ -1,6 +1,6 @@
 # Tools, context and QA isolation
 
-Design only. Sections E and F of the Phase 5 prompt, and the context part of section D. The tools are the Phase 2 P1 shortlist in `app/backend/dbxauto/tools.py`, unchanged in substance; see the [tool inventory](tools/tool-inventory.md).
+Design only. Sections E and F of the Phase 5 prompt, and the context part of section D. The tools are the Phase 2 P1 shortlist in `app/backend/dbxauto/tools.py`, unchanged in substance; see the [tool inventory](../tools/tool-inventory.md).
 
 ## Tool inventory for the harness
 
@@ -94,7 +94,7 @@ Each role prompt has the same sections. Contents are written in Phase 6 and revi
 1. **Role and goal.** One paragraph.
 2. **What you may use.** The role's tools and when to use each.
 3. **Inputs you are given.** The contract, the schema and the knowledge topics, each listed with its artifact ID.
-4. **Required output.** The exit tool and the notebook format rules (see the [data plane](model-budget-and-security-design.md#h-data-plane-identity-and-evidence-contract)).
+4. **Required output.** The exit tool and the notebook format rules (see the [data plane](model-gateway-budget-and-security.md#h-data-plane-identity-and-evidence-contract)).
 5. **Rules that are never relaxed.** Grain, idempotent writes, no hard-coded schema names, and the parameters taken from widgets.
 6. **When to ask a person.** Ambiguity rules.
 7. **Reporting.** A short decision summary for the event log. This is a summary of choices, not reasoning.
@@ -158,5 +158,5 @@ The QA generation role receives only:
 
 ## Known limits
 
-- **Shared knowledge.** Isolation is of inputs, not of knowledge. Both roles read the same DOMD, so a DOMD error can make both notebooks wrong in the same way. That is why QA failures go to a person and why the offline evaluator exists. See [known independence limits](../_ENGINEERING_KB/qa-independence/known-independence-limits.md).
+- **Shared knowledge.** Isolation is of inputs, not of knowledge. Both roles read the same DOMD, so a DOMD error can make both notebooks wrong in the same way. That is why QA failures go to a person and why the offline evaluator exists. See [known independence limits](../../_ENGINEERING_KB/qa-independence/known-independence-limits.md).
 - **Paraphrase.** The absence check catches identifiers and copied code, not paraphrase. Paraphrase is prevented by never giving QA the Development material in the first place.

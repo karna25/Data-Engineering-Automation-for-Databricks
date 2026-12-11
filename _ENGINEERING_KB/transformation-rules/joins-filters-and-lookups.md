@@ -54,7 +54,7 @@ joined = shipments.join(regions_xx, on="region_code", how="left")
 
 ## Provenance
 
-Development notebook patterns (left joins, flag/language filters) in [reference patterns](../../docs/reference-patterns.md); Spec §1, §6, §10D, §11 (join completeness).
+Development notebook patterns (left joins, flag/language filters) in [reference patterns](../../docs/design/reference-patterns.md); Spec §1, §6, §10D, §11 (join completeness).
 
 ## Related pages
 

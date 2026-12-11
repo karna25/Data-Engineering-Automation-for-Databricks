@@ -1,6 +1,6 @@
 # Agent harness: state and routing
 
-Design only. Section B of the Phase 5 prompt. Node names follow the prompt. The LangGraph calls named here (`interrupt`, resume commands, the SQLite checkpointer) must be checked against the approved LangGraph release before Phase 6 code is written; see the [approval checklist](phase-5-approval-checklist.md).
+Design only. Section B of the Phase 5 prompt. Node names follow the prompt. The LangGraph calls named here (`interrupt`, resume commands, the SQLite checkpointer) must be checked against the approved LangGraph release before Phase 6 code is written; see the [approval checklist](../history/phase-5-approval-checklist.md).
 
 ## Order is a safety property
 

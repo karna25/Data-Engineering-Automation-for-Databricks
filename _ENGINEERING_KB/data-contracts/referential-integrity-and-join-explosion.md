@@ -45,7 +45,7 @@ Shows how to detect rows that multiply or disappear in joins, and how to separat
 
 ## Provenance
 
-Data traps in [reference patterns](../../docs/reference-patterns.md); Spec §11 (join completeness, cardinality, reconciliations), §15 T5.
+Data traps in [reference patterns](../../docs/design/reference-patterns.md); Spec §11 (join completeness, cardinality, reconciliations), §15 T5.
 
 ## Related pages
 

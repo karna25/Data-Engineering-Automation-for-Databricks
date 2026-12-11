@@ -45,7 +45,7 @@ Definitions for approvals, ledgers and statuses. For every role.
 
 ## Edge cases, failure conditions and escalation
 
-- State-name contradictions are tracked as OQ-01 and OQ-12 in [coverage](../../docs/knowledge-base-coverage.md#open-questions).
+- State-name contradictions are tracked as OQ-01 and OQ-12 in [coverage](../../docs/quality/knowledge-base-coverage.md#open-questions).
 
 ## Provenance
 

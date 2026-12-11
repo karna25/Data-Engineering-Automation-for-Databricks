@@ -59,4 +59,4 @@ Spec §9 (QA role and C9), §10C (separate QA generation node), §11 (independen
 
 - [QA input manifest](qa-input-manifest.md)
 - [Repair isolation](repair-isolation.md)
-- [Retrieval procedure](../../docs/knowledge-base-retrieval.md)
+- [Retrieval procedure](../../docs/design/knowledge-base-retrieval.md)

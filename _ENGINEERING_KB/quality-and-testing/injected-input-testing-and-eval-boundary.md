@@ -25,7 +25,7 @@ Explains why runtime QA notebooks never inject test data, and where that kind of
 ## Decision rules
 
 1. To test behavior on bad data, use a `_FIXTURES/` variant as the run's input. Never put synthetic rows inside a QA notebook to feed Development.
-2. Runtime KB files contain **no answer keys or evaluator expected outcomes**. Verification checks this ([coverage](../../docs/knowledge-base-coverage.md#verification-summary)).
+2. Runtime KB files contain **no answer keys or evaluator expected outcomes**. Verification checks this ([coverage](../../docs/quality/knowledge-base-coverage.md#verification-summary)).
 3. The offline evaluator may read a run's curated output and `eval/` answer keys; runtime tools may not (T16).
 4. Mutation testing (deliberately corrupting a target to see QA/evaluator detect it) is an `eval/` activity.
 
@@ -48,4 +48,4 @@ Spec §2 (synthetic data foundation), §6 (C10 placement; independent evaluator)
 
 - [QA flow and strategy](qa-flow-and-strategy.md)
 - [QA design input boundary](../qa-independence/qa-design-input-boundary.md)
-- [Retrieval procedure](../../docs/knowledge-base-retrieval.md)
+- [Retrieval procedure](../../docs/design/knowledge-base-retrieval.md)

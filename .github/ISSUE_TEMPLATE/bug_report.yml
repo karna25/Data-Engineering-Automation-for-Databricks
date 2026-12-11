@@ -1,0 +1,32 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Include the run status, object state and the ledger event reason if relevant. Remove any identifiers or secrets.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options: [Offline, Agent with fake workspace, Live]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit

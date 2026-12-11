@@ -1,7 +1,7 @@
 [project]
 name = "databricks-automation"
-version = "0.2.0"
-description = "Agentic Databricks engineering assistant (local single-user POC, synthetic data only)"
+version = "0.3.0"
+description = "Data Engineering Automation for Databricks: an agentic assistant that turns a mapping workbook and raw CSV files into tested, curated Delta tables"
 requires-python = ">=3.11"
 dependencies = [
   "openpyxl>=3.1",

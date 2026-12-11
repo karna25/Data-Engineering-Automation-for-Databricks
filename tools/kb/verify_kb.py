@@ -10,6 +10,13 @@ def report(check, ok, msg):
 
 SKIP = {".git", "node_modules", ".venv", "dist", ".pytest_cache"}
 md_files = sorted(p for p in root.rglob("*.md") if not (SKIP & set(p.parts)))
+# Project-level pages written for readers outside the system (README, community files, paper, presentation, evidence)
+# may cite external sources and name cloud vendors. They are still scanned for credentials and workspace hosts.
+PUBLIC_DIRS = {"paper", "presentation", "evidence", ".github"}
+def is_public(p):
+    rel = p.relative_to(root)
+    return len(rel.parts) == 1 or rel.parts[0] in PUBLIC_DIRS
+PUBLIC_OK = {"url", "email", "vendor/system names", "sap (case-sensitive)"}
 topics = sorted(kb.glob("*/*.md"))
 cats = sorted({p.parent.name for p in topics})
 
@@ -49,7 +56,8 @@ for p in md_files:
     text = p.read_text(encoding="utf-8")
     text = strip_fences(text)
     for target in link_re.findall(text):
-        if re.match(r"[a-z]+:", target): 
+        if re.match(r"[a-z]+:", target):
+            if is_public(p): continue
             report(2, False, f"{p.relative_to(root)}: external link {target}"); continue
         total += 1
         path, _, frag = target.partition("#")
@@ -107,6 +115,7 @@ def scan_text(p):
 for p in md_files:
     t = scan_text(p)
     for name, rx in deny.items():
+        if name in PUBLIC_OK and is_public(p): continue
         for m in re.finditer(rx, t):
             line = t[:m.start()].count("\n") + 1
             report(5, False, f"{p.relative_to(root)}:{line} {name}: {m.group(0)!r}")
@@ -133,7 +142,7 @@ gloss = " ".join(p.read_text(encoding="utf-8").lower() for p in (kb/"glossary").
 terms = ["DOMD","Minimum supported DOMD structure","Object inventory","Source file / source table","Curated object","Bronze","Run schema","Evidence volume","Target grain","Source-grain validation","Idempotency","Curated technical columns","Development notebook","Independently designed QA notebook","QA input manifest","QA assertion failure","QA code error","Static scan","Scan rejection","Sandbox","Orchestrator service principal","Development service principal","QA service principal","Tool observation","Job run","Immutable revision","Approval envelope","Scope reconciliation","Artifact hash","SQLite factual ledger","LangGraph checkpoint","Run-status roll-up","Cancellation pending","Technical PASS","Human signoff","Mapping","Import","Evidence","Repair","Partial success"]
 for term in terms:
     report(7, f"**{term.lower()}" in gloss, f"glossary defines '{term}'")
-cov = (root/"docs/knowledge-base-coverage.md").read_text(encoding="utf-8")
+cov = (root/"docs/quality/knowledge-base-coverage.md").read_text(encoding="utf-8")
 ids = re.findall(r"^\| ([A-Z]\d?-\d+|S2-\d|P-\d|Q-\d|R-\d) \|", cov, re.M)
 report(7, len(ids) >= 60, f"crosswalk rows: {len(ids)}")
 for oq in [f"OQ-{i:02d}" for i in range(1,19)]:

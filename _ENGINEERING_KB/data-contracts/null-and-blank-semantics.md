@@ -23,7 +23,7 @@ Prevents silent loss of meaning when values are missing. Used by Planning to wri
 - **Whitespace-only**: a string such as `"  "`. Not blank until trimmed.
 - **Placeholder text**: strings such as `NULL`, `N/A`, `-`, `0000`. They are values until a DOMD rule says they mean "missing".
 - *Policy anchor (Spec §10D):* unknown expected null behavior is an **ambiguous specification** → human clarification.
-- *Anti-pattern ([reference patterns](../../docs/reference-patterns.md)):* blanket null fill (for example all nulls → `""`) is forbidden unless the DOMD states the default per column.
+- *Anti-pattern ([reference patterns](../../docs/design/reference-patterns.md)):* blanket null fill (for example all nulls → `""`) is forbidden unless the DOMD states the default per column.
 
 ## Decision rules
 
@@ -47,7 +47,7 @@ Prevents silent loss of meaning when values are missing. Used by Planning to wri
 
 ## Provenance
 
-Spec §6 (raw strings in Bronze; typing in curation by DOMD), §10D (unknown null behavior is ambiguous), §11 (cover nulls in QA). Anti-pattern from [reference patterns](../../docs/reference-patterns.md).
+Spec §6 (raw strings in Bronze; typing in curation by DOMD), §10D (unknown null behavior is ambiguous), §11 (cover nulls in QA). Anti-pattern from [reference patterns](../../docs/design/reference-patterns.md).
 
 ## Related pages
 

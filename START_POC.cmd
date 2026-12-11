@@ -1,9 +1,9 @@
 @echo off
-rem Starts the Databricks Automation POC: loads .env (creates it from .env.example only if missing),
+rem Starts the Data Engineering Automation for Databricks: loads .env (creates it from .env.example only if missing),
 rem installs missing packages on first run, then launches the FastAPI backend and the React frontend.
 rem Options are passed through, for example:  START_POC.cmd --setup-secrets   or   START_POC.cmd --check
 setlocal EnableExtensions
-title Databricks Automation POC
+title Data Engineering Automation for Databricks
 cd /d "%~dp0"
 
 set "PYEXE="

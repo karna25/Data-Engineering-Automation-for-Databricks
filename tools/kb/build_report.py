@@ -1,4 +1,4 @@
-"""Rebuild docs/kb-verification-report.md.
+"""Rebuild docs/quality/kb-verification-report.md.
 Usage: python tools/kb/build_report.py <repo_root> <results.txt> <date> [selftest.txt]
 """
 import sys, pathlib, subprocess
@@ -21,7 +21,7 @@ python3 -I verify_kb.py /tmp/kbselftest
 python3 -I verify_kb.py <repo_root>
 {fence}
 
-The scripts live in [`tools/kb/`](../tools/kb/) and are reproduced below. `tests/test_knowledge_base.py` runs the checks with the rest of the test suite.
+The scripts live in [`tools/kb/`](../../tools/kb/) and are reproduced below. `tests/test_knowledge_base.py` runs the checks with the rest of the test suite.
 
 ## What each check does
 
@@ -82,4 +82,4 @@ Passed. The self-test confirmed a planted sentence giving a flagship object a ro
 {manifest.strip()}
 {fence}
 """
-(root / "docs/kb-verification-report.md").write_text(doc, encoding="utf-8")
+(root / "docs/quality/kb-verification-report.md").write_text(doc, encoding="utf-8")

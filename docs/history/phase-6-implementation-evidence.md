@@ -120,7 +120,7 @@ All commands were run in the cloud development container. None reached Anthropic
 
 | Item | Status |
 | --- | --- |
-| Phase 5 design, the 4 pinned installs and `claude-opus-5-5` as the default | **Granted** by the owner (decision card: "Approve, use Opus 5.5") |
+| Phase 5 design, the 4 pinned installs and `claude-opus-5-5` as the default | **Granted** at the Phase 5 design review ("Approve, use Opus 5.5") |
 | Paid Claude calls | **Not granted.** `DBXAUTO_PAID_CALLS` is off, and the app never edits `.env` |
 | Live Databricks (workspace, OAuth M2M orchestrator, Development and QA principals, Unity Catalog privileges, compute) | **Not granted.** All UNVERIFIED; the live adapter and watcher stay inert |
 | Model prices | From Anthropic's model reference (cached 2026-11-03). **UNVERIFIED** against the live pricing page; cache-write price estimated |

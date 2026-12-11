@@ -17,7 +17,7 @@ A checklist of patterns observed in real-world notebooks that this project **doe
 
 ## Definitions and authority
 
-*Policy (the adaptation table in [reference patterns](../../docs/reference-patterns.md); spec where cited):*
+*Policy (the adaptation table in [reference patterns](../../docs/design/reference-patterns.md); spec where cited):*
 
 | Observed pattern | Decision |
 | --- | --- |
@@ -62,7 +62,7 @@ A checklist of patterns observed in real-world notebooks that this project **doe
 
 ## Provenance
 
-[reference patterns](../../docs/reference-patterns.md) (adaptation table); Spec §4A item 5, §6 (pause on ambiguous merge keys; no fixture-specific code), §10A step 5, §10D, §11, change C1.
+[reference patterns](../../docs/design/reference-patterns.md) (adaptation table); Spec §4A item 5, §6 (pause on ambiguous merge keys; no fixture-specific code), §10A step 5, §10D, §11, change C1.
 
 ## Related pages
 

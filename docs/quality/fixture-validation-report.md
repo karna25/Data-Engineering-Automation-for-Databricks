@@ -20,7 +20,7 @@ Results of the fixture checks, run offline on 2026-12-10 with Python 3.13 and Op
 
 ## Commands and output
 
-The commands that print expected rows or values (`eval/build_expected.py`, and the evaluator run that shows a caught value change) are recorded in [`eval/validation-output.md`](../eval/validation-output.md), because documentation outside `eval/` must not reveal expected results.
+The commands that print expected rows or values (`eval/build_expected.py`, and the evaluator run that shows a caught value change) are recorded in [`eval/validation-output.md`](../../eval/validation-output.md), because documentation outside `eval/` must not reveal expected results.
 
 ```text
 $ python scripts/generate_synthetic_fixtures.py

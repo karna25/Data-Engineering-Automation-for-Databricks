@@ -17,7 +17,7 @@ Records **when** each identity and grant claim is checked, and the readiness che
 
 ## Definitions and authority
 
-*Standing decision (project owner, recorded in the [register](../../docs/knowledge-base-coverage.md#risk-and-decision-register)):*
+*Standing decision (project owner, recorded in the [register](../../docs/quality/knowledge-base-coverage.md#risk-and-decision-register)):*
 
 | Phase | What happens to permissions |
 | --- | --- |
@@ -66,4 +66,4 @@ Project owner's standing decision (this thread's brief); Spec §4A, §12C, §14 
 
 - [Service principals and grants](service-principals-and-grants.md)
 - [Containment model](containment-model.md)
-- [Coverage and register](../../docs/knowledge-base-coverage.md)
+- [Coverage and register](../../docs/quality/knowledge-base-coverage.md)

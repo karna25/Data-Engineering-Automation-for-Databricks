@@ -45,7 +45,7 @@ Covers three rules that change which source rows count: soft deletes, freshness 
 
 ## Provenance
 
-Data traps and the silent `dropDuplicates` anti-pattern in [reference patterns](../../docs/reference-patterns.md); Spec §5 (source freshness expectations), §6 (synthetic duplicates variant), §10D (ambiguity).
+Data traps and the silent `dropDuplicates` anti-pattern in [reference patterns](../../docs/design/reference-patterns.md); Spec §5 (source freshness expectations), §6 (synthetic duplicates variant), §10D (ambiguity).
 
 ## Related pages
 

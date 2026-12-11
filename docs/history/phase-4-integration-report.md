@@ -63,7 +63,7 @@ A test runs a second OS process standing in for the job watcher. It writes 300 e
   - cancel with pending and confirmed states and the adapter's note;
   - provenance badges on every timeline event.
 
-API reference: [agentic entry APIs](api/agentic-entry-apis.md).
+API reference: [agentic entry APIs](../api/agentic-entry-apis.md).
 
 ## Commands and results
 

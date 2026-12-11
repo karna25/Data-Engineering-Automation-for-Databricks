@@ -2,7 +2,7 @@
 
 Only the knowledge-base folder is indexed (an allowlist, so `eval/` and any new folder stay out by default).
 The QA roles see only pages marked `qa_retrievable: true`; other per-role limits follow
-docs/knowledge-base-retrieval.md.
+docs/design/knowledge-base-retrieval.md.
 """
 from __future__ import annotations
 

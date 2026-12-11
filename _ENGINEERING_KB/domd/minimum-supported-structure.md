@@ -23,7 +23,7 @@ Defines what a workbook must contain so the **unpaid deterministic intake** can 
 2. **Source inventory**: a sheet listing the source files/tables the workbook relies on.
 3. **Mapping sheets**: one or more sheets whose rows can be tied to an object ID.
 
-*Conflict noted.* Spec §10A says each mapping **row** carries the object ID. An alternative layout would let an object-inventory entry **name the mapping sheet** instead. The spec wins: a row-level object-ID column is the policy. Sheet-level binding is recorded as a **proposed alternative** for design review (open question OQ-06 in [coverage](../../docs/knowledge-base-coverage.md#open-questions)).
+*Conflict noted.* Spec §10A says each mapping **row** carries the object ID. An alternative layout would let an object-inventory entry **name the mapping sheet** instead. The spec wins: a row-level object-ID column is the policy. Sheet-level binding is recorded as a **proposed alternative** for design review (open question OQ-06 in [coverage](../../docs/quality/knowledge-base-coverage.md#open-questions)).
 
 ## Decision rules
 

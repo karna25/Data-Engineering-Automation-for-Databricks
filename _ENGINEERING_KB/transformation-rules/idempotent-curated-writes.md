@@ -52,7 +52,7 @@ Defines how Development writes the curated table so that reruns never duplicate 
 
 ## Provenance
 
-Spec §4A (Development principal writes only the run's curated schema), §6 (layering, idempotency), §10C, §10D, §15 T14 and T17, change C3. Technical columns from the Development notebook patterns in [reference patterns](../../docs/reference-patterns.md), proposed only.
+Spec §4A (Development principal writes only the run's curated schema), §6 (layering, idempotency), §10C, §10D, §15 T14 and T17, change C3. Technical columns from the Development notebook patterns in [reference patterns](../../docs/design/reference-patterns.md), proposed only.
 
 ## Related pages
 

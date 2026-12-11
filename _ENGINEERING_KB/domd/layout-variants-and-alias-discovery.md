@@ -17,7 +17,7 @@ Explains how to read DOMD worksheets without assuming one universal template. Us
 
 ## Definitions and authority
 
-- **Target-first layout** *(Guidance, from [reference patterns](../../docs/reference-patterns.md))*: one mapping sheet per object, **one row per target field**.
+- **Target-first layout** *(Guidance, from [reference patterns](../../docs/design/reference-patterns.md))*: one mapping sheet per object, **one row per target field**.
 - **Grouped two-row header** *(Guidance)*: a top row of merged **band labels** over a second row of column labels. Three bands appear left to right:
   1. *Target/consumer band*: target field name, consumer API object name, consumer API field name, data type, length, required (Y/N), unique (Y/N).
   2. *Bronze landing band*: Bronze column name, Bronze table name.
@@ -49,7 +49,7 @@ Explains how to read DOMD worksheets without assuming one universal template. Us
 
 ## Provenance
 
-Mapping-workbook patterns in [reference patterns](../../docs/reference-patterns.md); Spec §4 (flexible interpretation within the minimum structure), §6 (visual-pattern inspiration only), §17 (final worksheet/column variations).
+Mapping-workbook patterns in [reference patterns](../../docs/design/reference-patterns.md); Spec §4 (flexible interpretation within the minimum structure), §6 (visual-pattern inspiration only), §17 (final worksheet/column variations).
 
 ## Related pages
 
