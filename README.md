@@ -80,12 +80,21 @@ The workflow is orchestrated by **LangGraph** around **Claude**, which acts only
 3. For the security model, read [containment](_ENGINEERING_KB/notebook-security/containment-model.md) and [service principals](_ENGINEERING_KB/notebook-security/service-principals-and-grants.md).
 4. For how results are judged, read [the QA flow](_ENGINEERING_KB/quality-and-testing/qa-flow-and-strategy.md) and [run states](_ENGINEERING_KB/agent-policies/run-states-and-roll-up.md).
 
+## Start it (Windows)
+
+Double-click `START_POC.cmd` in the project folder. On the first run it creates `.env` from `.env.example` (only if `.env` is missing; an existing `.env` is never overwritten), installs missing Python and frontend packages, prints an offline readiness check, starts the backend and the UI, and opens the app in the browser. Running it again restarts this POC's own backend and UI; any other application on those ports is left alone and the next free port is used. Press Ctrl+C in its window to stop both.
+
+- `START_POC.cmd --setup-secrets` asks for the Databricks orchestrator secret and the Anthropic API key with hidden input and saves them to `.env`, only where the value is still empty or a placeholder.
+- `START_POC.cmd --check` sets up and prints the readiness check without starting anything.
+- Live Databricks and paid Claude calls stay off until `DBX_LIVE_ENABLED`, `DBXAUTO_AGENT_PHASE` and `DBXAUTO_PAID_CALLS` are switched on in `.env` after explicit authorization.
+
 ## Development
 
 ```bash
 python -m pip install -e ".[dev]"
 python -m pytest
-python -m dbxauto        # local API on 127.0.0.1, port 8000
+python -m dbxauto        # local API on 127.0.0.1, port 8000 (loads the root .env)
+python -m dbxauto.readiness   # offline configuration check; never prints secrets
 cd app/frontend && npm install && npm run dev   # UI on 127.0.0.1, port 5173; proxies /api to the backend
 ```
 

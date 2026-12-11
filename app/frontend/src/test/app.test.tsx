@@ -76,6 +76,8 @@ describe("labels and intake", () => {
     const { user } = setup();
     await startIntake(user, CATALOG.s02_three_objects.title);
     expect(screen.getByRole("alert")).toHaveTextContent("outside the two-object POC scope");
+    expect(screen.getByText(/\/Workspace\/Shared\/databricks_automation\/runs\//)).toBeInTheDocument();
+    expect(screen.queryByText(/approved_root/)).not.toBeInTheDocument();
     await user.click(screen.getByLabelText(/I approve these objects/));
     expect(screen.getByRole("button", { name: "Approve and start" })).toBeDisabled();
   });

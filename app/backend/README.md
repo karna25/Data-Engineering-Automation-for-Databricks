@@ -9,6 +9,8 @@ python -m pip install -e ".[dev]"
 python -m dbxauto            # serves the API on 127.0.0.1, port 8000
 ```
 
+On Windows, `START_POC.cmd` at the repository root does all of this and starts the UI too (see the root README). At startup the backend loads the root `.env` (`dbxauto/envfile.py`): it creates `.env` from `.env.example` only when it is missing, lets `.env` values replace stale variables inherited from the shell, treats `<...>` placeholders as unset, and reports key names only, never values. `python -m dbxauto.readiness` and `GET /api/readiness` report the offline configuration status; compute, catalog access and service-principal permissions stay UNVERIFIED until the authorized live permission check.
+
 Interactive API documentation is served at the `/docs` path. By default it uses an **in-memory fake Databricks workspace**: every event it emits is marked `synthetic`, and nothing reaches a real workspace. The live adapter (`dbxauto/databricks/live.py`) is a guard that refuses every call until live checks are authorized.
 
 ## Modules
@@ -16,6 +18,8 @@ Interactive API documentation is served at the `/docs` path. By default it uses 
 | Module | Responsibility |
 | --- | --- |
 | `config.py` | Settings and caps (job count, ingestion attempts, timeouts, repair rounds, model budget) |
+| `envfile.py` | Root `.env`: create from `.env.example` only if missing, load at startup, fill placeholder secrets on request |
+| `readiness.py` | Offline configuration readiness check (`python -m dbxauto.readiness`, `GET /api/readiness`) |
 | `ids.py` | Run IDs (`r<YYYYMMDD><4 chars>`) and per-run schema names |
 | `ledger.py` | SQLite ledger: runs, objects, transitions, artifacts, scans, jobs, ingestions, model calls, QA evidence, events |
 | `intake.py` | Unpaid, deterministic DOMD and CSV inspection that counts the objects in scope |

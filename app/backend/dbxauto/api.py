@@ -7,6 +7,7 @@ from __future__ import annotations
 import asyncio
 import collections
 import json
+import os
 import queue
 import re
 import threading
@@ -30,7 +31,13 @@ from .jobs import SubmissionRefused
 from .runs import Approval, RunError, RunManager
 from .states import RUN_TERMINAL, TransitionError
 
-LOCAL_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173"]
+def local_origins() -> list[str]:
+    port = os.environ.get("DBXAUTO_FRONTEND_PORT", "5173").strip() or "5173"
+    ports = sorted({"5173", port})
+    return [f"http://{h}:{p}" for p in ports for h in ("127.0.0.1", "localhost")]
+
+
+LOCAL_ORIGINS = local_origins()
 
 
 class ConfirmObjects(BaseModel):
@@ -184,7 +191,7 @@ def create_app(manager: RunManager | None = None, *, reconcile: bool = True, har
     harness = harness if harness is not None else default_harness(mgr)
     dispatcher = Dispatcher(harness, dispatch)
     app = FastAPI(title="Databricks Automation", version=__version__)
-    app.add_middleware(CORSMiddleware, allow_origins=LOCAL_ORIGINS, allow_methods=["*"], allow_headers=["*", "Last-Event-ID"])
+    app.add_middleware(CORSMiddleware, allow_origins=local_origins(), allow_methods=["*"], allow_headers=["*", "Last-Event-ID"])
     app.state.manager = mgr
     app.state.reconciled = mgr.reconcile_on_startup() if reconcile else []
     app.state.harness = harness
@@ -230,11 +237,19 @@ def create_app(manager: RunManager | None = None, *, reconcile: bool = True, har
 
     @app.get("/api/health")
     def health():
-        return {"status": "ok", "version": __version__, "databricks": "fake (synthetic)" if mgr.synthetic else "live"}
+        return {"status": "ok", "app": "databricks-automation", "version": __version__,
+                "databricks": "fake (synthetic)" if mgr.synthetic else "live"}
+
+    @app.get("/api/readiness")
+    def readiness():
+        """Offline configuration readiness. Secret values are never returned; live checks report UNVERIFIED."""
+        from .readiness import run_checks, summary
+        checks = run_checks(settings=mgr.s)
+        return {"checks": [asdict(c) for c in checks], "summary": summary(checks)}
 
     @app.get("/api/config")
     def config():
-        return {"catalog": mgr.s.catalog, "caps": {k: str(v) for k, v in vars(mgr.s.caps).items()},
+        return {"catalog": mgr.s.catalog, "workspace_root": mgr.s.workspace_root, "caps": {k: str(v) for k, v in vars(mgr.s.caps).items()},
                 "identities": {"orchestrator": mgr.s.orchestrator_id, "development": mgr.s.development_id, "qa": mgr.s.qa_id},
                 "databricks_mode": "fake" if mgr.synthetic else "live", "compute_profile": mgr.s.compute_profile,
                 "approval_ttl_hours": mgr.s.approval_ttl_hours,
@@ -474,4 +489,13 @@ def create_app(manager: RunManager | None = None, *, reconcile: bool = True, har
     return app
 
 
-app = None  # created by `python -m dbxauto` or `uvicorn dbxauto.api:create_app --factory`
+def serve_app() -> FastAPI:
+    """Entry point for local serving: loads the root .env (creating it from .env.example only if missing), then builds
+    the app. `uvicorn dbxauto.api:serve_app --factory` and `python -m dbxauto` both use it. Tests call create_app()."""
+    from .envfile import bootstrap
+
+    bootstrap(echo=lambda line: print(f"[config] {line}", flush=True))
+    return create_app()
+
+
+app = None  # created by `python -m dbxauto` or `uvicorn dbxauto.api:serve_app --factory`

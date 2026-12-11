@@ -611,7 +611,7 @@ class RunManager:
             dbx = {"adapter": "live", "status": "UNVERIFIED",
                    "detail": "Live access is enabled but no permission check has been authorized or run."}
         dbx.update({
-            "workspace_host_configured": bool(os.environ.get("DATABRICKS_HOST")),
+            "workspace_host_configured": bool(self.s.host), "workspace_root": self.s.workspace_root,
             "identities": {role: {"id": pid, "status": "UNVERIFIED"} for role, pid in identities.items()},
             "privileges": "UNVERIFIED", "compute_profile": self.s.compute_profile, "compute": "proposed",
             "catalog": self.s.catalog, "creates_nothing": True,

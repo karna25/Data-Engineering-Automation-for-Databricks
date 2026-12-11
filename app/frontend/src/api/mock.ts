@@ -55,6 +55,7 @@ interface MockRun {
 
 const CONFIG: AppConfig = {
   catalog: "poc_dev",
+  workspace_root: "/Workspace/Shared/databricks_automation/runs",
   caps: {
     model_budget_usd: "10.00", max_output_tokens_per_request: "15000", max_notebook_jobs: "14", max_ingestion_attempts: "2",
     job_timeout_minutes: "20", run_elapsed_minutes: "90", repair_rounds_per_notebook: "2",

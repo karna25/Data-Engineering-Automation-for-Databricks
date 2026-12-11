@@ -155,6 +155,7 @@ export interface AppConfig {
   compute_profile?: string;
   approval_ttl_hours?: number;
   catalog: string;
+  workspace_root?: string;
   caps: Record<string, string>;
   identities: Record<string, string>;
   databricks_mode: "fake" | "live";

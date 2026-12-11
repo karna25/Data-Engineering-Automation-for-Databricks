@@ -157,7 +157,7 @@ export function ApprovalPanel({ run, intake, onDone }: { run: RunSummary; intake
         <dt>Objects</dt><dd data-testid="approval-objects">{objectIds.join(", ") || "none"} ({objectIds.length} object{objectIds.length === 1 ? "" : "s"}, {objectIds.length * 2} notebooks)</dd>
         <dt>Target catalog</dt><dd><code>{config?.catalog ?? "poc_dev"}</code></dd>
         <dt>Per-run schemas</dt><dd><code>run_{run.run_id}_bronze</code>, <code>_curated</code>, <code>_evidence</code></dd>
-        <dt>Workspace path</dt><dd><code>/Workspace/approved_root/runs/{run.run_id}/</code> (allowlisted)</dd>
+        <dt>Workspace path</dt><dd><code>{config?.workspace_root ?? "/Workspace/Shared/databricks_automation/runs"}/{run.run_id}/</code> (allowlisted)</dd>
         {config?.compute_profile && <><dt>Compute profile</dt><dd><code>{config.compute_profile}</code> <Pill tone="wait">proposed</Pill></dd></>}
         <dt>Identities <Pill tone="wait">unverified</Pill></dt>
         <dd>{config ? `orchestrator ${config.identities.orchestrator}; Development ${config.identities.development} (writes curated only); QA ${config.identities.qa} (read-only, writes evidence only)` : "…"}</dd>

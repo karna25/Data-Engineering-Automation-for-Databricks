@@ -45,6 +45,8 @@ class Watcher:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Observe Databricks jobs for the local run ledger.")
     parser.parse_args(argv)
+    from .envfile import bootstrap
+    bootstrap(create=False, echo=lambda line: print(f"[config] {line}", file=sys.stderr))
     from .config import Settings
     from .databricks.client import LiveDisabled
     from .databricks.live import LiveDatabricks

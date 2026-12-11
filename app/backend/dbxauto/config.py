@@ -1,4 +1,5 @@
-"""Runtime settings. Read from the process environment only; this module never writes .env."""
+"""Runtime settings. Read from the process environment only (the root .env is loaded into it at startup by
+envfile.bootstrap); this module never writes .env."""
 from __future__ import annotations
 
 import os
@@ -8,7 +9,26 @@ from pathlib import Path
 
 
 def _env(name: str, default: str) -> str:
-    return os.environ.get(name, default)
+    """A setting from the environment. Empty values and template placeholders (`<...>`) count as unset."""
+    v = os.environ.get(name)
+    if v is None or v.strip() == "" or ("<" in v and ">" in v):
+        return default
+    return v.strip()
+
+
+DEFAULT_WORKSPACE_ROOT = "/Workspace/Shared/databricks_automation/runs"
+# The sample root shipped in early versions. It is not a real folder, so it is treated as unset.
+LEGACY_WORKSPACE_ROOTS = {"/Workspace/approved_root/runs", "/Workspace/approved_root/runs/"}
+
+
+def _workspace_root() -> str:
+    v = _env("DBX_WORKSPACE_ROOT", DEFAULT_WORKSPACE_ROOT)
+    return DEFAULT_WORKSPACE_ROOT if v in LEGACY_WORKSPACE_ROOTS else v.rstrip("/")
+
+
+def _model_id() -> str:
+    # DBXAUTO_MODEL_ID is the documented name (.env.example). DBXAUTO_MODEL is accepted for older local setups.
+    return _env("DBXAUTO_MODEL_ID", _env("DBXAUTO_MODEL", "claude-opus-5-5"))
 
 
 @dataclass(frozen=True)
@@ -27,7 +47,8 @@ class Caps:
 class Settings:
     data_dir: Path = field(default_factory=lambda: Path(_env("DBXAUTO_DATA_DIR", "local_runs")))
     catalog: str = field(default_factory=lambda: _env("DBX_CATALOG", "poc_dev"))
-    workspace_root: str = field(default_factory=lambda: _env("DBX_WORKSPACE_ROOT", "/Workspace/approved_root/runs"))
+    workspace_root: str = field(default_factory=_workspace_root)
+    host: str = field(default_factory=lambda: _env("DBX_HOST", _env("DATABRICKS_HOST", "")))
     orchestrator_id: str = field(default_factory=lambda: _env("DBX_ORCHESTRATOR_CLIENT_ID", "orchestrator-sp"))
     development_id: str = field(default_factory=lambda: _env("DBX_DEVELOPMENT_APP_ID", "development-sp"))
     qa_id: str = field(default_factory=lambda: _env("DBX_QA_APP_ID", "qa-sp"))
@@ -43,7 +64,7 @@ class Settings:
     approval_ttl_hours: float = field(default_factory=lambda: float(_env("DBXAUTO_APPROVAL_TTL_HOURS", "24")))
     # Claude (Phase 6). Paid calls stay off unless the person enables them in the process environment;
     # credentials are read by the Anthropic SDK from the environment or a sign-in profile, never from here.
-    model_id: str = field(default_factory=lambda: _env("DBXAUTO_MODEL", "claude-opus-5-5"))
+    model_id: str = field(default_factory=_model_id)
     model_effort: str = field(default_factory=lambda: _env("DBXAUTO_MODEL_EFFORT", "medium"))
     paid_calls_enabled: bool = field(default_factory=lambda: _env("DBXAUTO_PAID_CALLS", "false").lower() == "true")
     max_turns_per_node: int = 12

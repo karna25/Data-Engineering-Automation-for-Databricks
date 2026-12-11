@@ -92,6 +92,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--case", default=None, help="evaluator case name, for example flagship")
     a = ap.parse_args(argv)
+    from dbxauto.envfile import bootstrap
+    bootstrap(create=False, echo=lambda line: print(f"[config] {line}", file=sys.stderr))
     from dbxauto.config import Settings
     from dbxauto.databricks.client import LiveDisabled
     from dbxauto.databricks.live import LiveDatabricks

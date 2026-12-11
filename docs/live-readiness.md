@@ -1,14 +1,14 @@
 # Live readiness
 
-This page tracks what the live runs in the [Phase 7 plan](phase-7-final-review.md) need. It holds identifiers only and never secrets. Credentials are provided to the backend process by the owner, outside the app; the app never writes `.env`.
+This page tracks what the live runs in the [Phase 7 plan](phase-7-final-review.md) need. It holds identifiers only and never secrets. Credentials live only in the owner's local, untracked `.env`. The app creates `.env` from `.env.example` only when it is missing, and writes a secret only when the owner types it into `START_POC.cmd --setup-secrets` for a key that is still empty or a placeholder. Run `python -m dbxauto.readiness` (or `START_POC.cmd --check`) for the current offline status.
 
 ## Databricks workspace (provided by the owner, 2026-12-11)
 
 | Item | Value | Status |
 | --- | --- | --- |
 | Workspace ID | `7474647103381322` | Recorded; not yet contacted |
-| Sharing identifier (metastore) | `aws:us-east-2:79a25d3d-3644-4889-bd45-1ab4bb2304d0` | Recorded. It shows the workspace runs on **AWS, us-east-2**. The app does not use Delta Sharing |
-| Workspace URL (`DATABRICKS_HOST`) | not provided | **Missing.** It can't be derived from the ID; it looks like `https://<deployment>.cloud.databricks.com` |
+| Sharing identifier (metastore) | given by the owner in the project thread; not stored in these docs | Recorded. It names the cloud and region of the workspace. The app does not use Delta Sharing |
+| Workspace URL (`DBX_HOST`) | set in `.env.example` (not repeated here) | Recorded; not yet contacted |
 | Catalog | `poc_dev` (configured default) | UNVERIFIED in this workspace |
 
 ## Still missing before any live run
@@ -16,14 +16,14 @@ This page tracks what the live runs in the [Phase 7 plan](phase-7-final-review.m
 | Need | How it is provided | Status |
 | --- | --- | --- |
 | Approval of the live run plan | Decision in the project thread | Waiting |
-| Workspace URL | `DATABRICKS_HOST` in the backend's environment | Missing |
-| Orchestrator service principal (OAuth M2M) | Client ID in `DBX_ORCHESTRATOR_CLIENT_ID`; client secret in `DATABRICKS_CLIENT_SECRET` in the backend's environment | Missing |
-| Development service principal | Application ID in `DBX_DEVELOPMENT_APP_ID`; used only as job run-as | Missing |
-| QA service principal | Application ID in `DBX_QA_APP_ID`; used only as job run-as | Missing |
+| Orchestrator service principal (OAuth M2M) | Client ID `f21a740c-adb4-49f7-b827-a7ae179805d0` in `DBX_ORCHESTRATOR_CLIENT_ID` (recorded); client secret in `DBX_ORCHESTRATOR_CLIENT_SECRET` in the local `.env` | Secret to be set in the owner's local `.env`; permissions UNVERIFIED |
+| Development service principal | `58458b83-14a6-46f9-8291-b45620a2f3a3` in `DBX_DEVELOPMENT_APP_ID`; used only as job run-as | Recorded; permissions UNVERIFIED |
+| QA service principal | `7016f102-6330-40b1-a2ba-58dd2def6886` in `DBX_QA_APP_ID`; used only as job run-as | Recorded; permissions UNVERIFIED |
+| Workspace folder | `/Workspace/Shared/databricks_automation/runs` in `DBX_WORKSPACE_ROOT` | Recorded; not yet created or verified |
 | Unity Catalog grants and run-as permissions | Set up by a workspace admin per the Phase 0.2 permission design; checked by the authorized live permission check | Not set up or verified |
 | Compute | Serverless jobs, if enabled in the workspace, or an approved small cluster | Not confirmed |
-| Claude API access | See below | Missing |
-| Switches | `DBX_LIVE_ENABLED=true`, `DBXAUTO_AGENT_PHASE=true`, `DBXAUTO_PAID_CALLS=true`, set by the owner | Off |
+| Claude API access | See below; model `claude-opus-5-5` in `DBXAUTO_MODEL_ID` | Credentials to be set on the owner's machine; model availability UNVERIFIED |
+| Switches | `DBX_LIVE_ENABLED=true`, `DBXAUTO_AGENT_PHASE=true`, `DBXAUTO_PAID_CALLS=true`, set by the owner in `.env` | Off |
 
 ## Claude account
 
@@ -32,6 +32,6 @@ The backend calls Claude through the Anthropic API with the official SDK. That n
 Either of these works, on the machine that runs the backend:
 
 - `ant auth login`, a browser sign-in to the Console account that the SDK picks up automatically; or
-- an API key from that Console account, in `ANTHROPIC_API_KEY` in the backend's environment.
+- an API key from that Console account, in `ANTHROPIC_API_KEY` in the local `.env`.
 
 Model calls are then billed to that Console account. No call is made until paid calls are switched on and a run is approved.
