@@ -25,7 +25,7 @@ The scripts live in [`tools/kb/`](../../tools/kb/) and are reproduced below. `te
 | 4 | The manifest lists exactly the topic files in the tree |
 | 5 | Denylist audit: URLs, emails, workspace host names, common access-token shapes (Databricks, Anthropic, cloud access keys, GitHub), private keys, quoted secret assignments, vendor and system names, Scala-style declarations |
 | 6 | No `eval/`, `sample-data/` or `app/` folders; no flagship (O01/O02) expected counts, expected outcome values or answer-key assignments in any document |
-| 7 | Glossary defines all 40 required terms; crosswalk has at least 60 requirement rows; open questions OQ-01 to OQ-18 and the nine IDEA §17 items are in the register |
+| 7 | Glossary defines all 40 required terms; crosswalk has at least 60 requirement rows; open questions OQ-01 to OQ-18 and the nine Spec §17 items are in the register |
 | 8 | Counts `UNVERIFIED` markers (informational) |
 
 ## Check 3 — Required sections in every topic file
@@ -48,7 +48,7 @@ Passed. The self-test confirmed a planted sentence giving a flagship object a ro
 [5] FAIL knowledge-base/glossary/data-and-domd-terms.md:60 url: 'https://'
 [5] FAIL knowledge-base/glossary/data-and-domd-terms.md:60 databricks token: 'dapi0123456789abcdef'
 [5] FAIL knowledge-base/glossary/data-and-domd-terms.md:60 vendor/system names: 'Snowflake'
-[5] FAIL denylist scan over 114 markdown files
+[5] FAIL denylist scan over 107 markdown files
 [6] FAIL knowledge-base/glossary/data-and-domd-terms.md:61 possible answer: 'expected_row_count: 5'
 [6] FAIL no flagship expected counts, outcomes or answer keys in documentation
 check 1: PASS
@@ -67,111 +67,103 @@ exit code: 1
 == Check 1: enumerate and non-empty
 [1] OK   .github/PULL_REQUEST_TEMPLATE.md (424 bytes)
 [1] OK   CHANGELOG.md (2412 bytes)
-[1] OK   CONTRIBUTING.md (2003 bytes)
-[1] OK   README.md (8148 bytes)
-[1] OK   SECURITY.md (2079 bytes)
-[1] OK   knowledge-base/README.md (6179 bytes)
-[1] OK   knowledge-base/agent-policies/approval-envelope.md (2926 bytes)
-[1] OK   knowledge-base/agent-policies/compute-cap-policy.md (2992 bytes)
+[1] OK   CONTRIBUTING.md (2001 bytes)
+[1] OK   README.md (8150 bytes)
+[1] OK   SECURITY.md (2078 bytes)
+[1] OK   app/backend/README.md (6373 bytes)
+[1] OK   docs/README.md (3270 bytes)
+[1] OK   docs/api/agentic-entry-apis.md (7704 bytes)
+[1] OK   docs/architecture.md (8766 bytes)
+[1] OK   docs/configuration.md (4025 bytes)
+[1] OK   docs/design/agent-harness.md (18443 bytes)
+[1] OK   docs/design/knowledge-base-retrieval.md (4373 bytes)
+[1] OK   docs/design/model-gateway-budget-and-security.md (13047 bytes)
+[1] OK   docs/design/reference-patterns.md (4045 bytes)
+[1] OK   docs/design/run-ledger-and-watcher.md (8948 bytes)
+[1] OK   docs/design/state-and-routing.md (15548 bytes)
+[1] OK   docs/design/tools-context-and-qa-isolation.md (11346 bytes)
+[1] OK   docs/getting-started.md (3208 bytes)
+[1] OK   docs/operations/live-readiness.md (6333 bytes)
+[1] OK   docs/operations/troubleshooting.md (2918 bytes)
+[1] OK   docs/platform/README.md (1092 bytes)
+[1] OK   docs/platform/domd-format.md (2842 bytes)
+[1] OK   docs/platform/per-run-schemas.md (1945 bytes)
+[1] OK   docs/platform/permission-readiness-checklist.md (1918 bytes)
+[1] OK   docs/platform/service-principals.md (2190 bytes)
+[1] OK   docs/platform/unity-catalog-permissions.md (2844 bytes)
+[1] OK   docs/quality/e2e-test-matrix.md (6375 bytes)
+[1] OK   docs/quality/fixture-validation-report.md (2971 bytes)
+[1] OK   docs/quality/kb-verification-report.md (31806 bytes)
+[1] OK   docs/quality/knowledge-base-coverage.md (29617 bytes)
+[1] OK   docs/quality/security-and-recovery-probes.md (5188 bytes)
+[1] OK   docs/report/poc-report.md (11387 bytes)
+[1] OK   docs/roadmap.md (2017 bytes)
+[1] OK   docs/tools/tool-inventory.md (8618 bytes)
+[1] OK   docs/workflow.md (5377 bytes)
+[1] OK   eval/README.md (1471 bytes)
+[1] OK   eval/validation-output.md (2251 bytes)
+[1] OK   evidence/r202612115npd/README.md (2653 bytes)
+[1] OK   knowledge-base/README.md (6145 bytes)
+[1] OK   knowledge-base/agent-policies/approval-envelope.md (2919 bytes)
+[1] OK   knowledge-base/agent-policies/compute-cap-policy.md (2962 bytes)
 [1] OK   knowledge-base/agent-policies/failure-classes.md (3666 bytes)
 [1] OK   knowledge-base/agent-policies/human-signoff.md (2284 bytes)
-[1] OK   knowledge-base/agent-policies/independent-object-progress.md (2450 bytes)
-[1] OK   knowledge-base/agent-policies/model-budget-and-pre-call-check.md (3265 bytes)
+[1] OK   knowledge-base/agent-policies/independent-object-progress.md (2426 bytes)
+[1] OK   knowledge-base/agent-policies/model-budget-and-pre-call-check.md (3251 bytes)
 [1] OK   knowledge-base/agent-policies/object-states.md (4327 bytes)
 [1] OK   knowledge-base/agent-policies/repair-policy.md (2936 bytes)
 [1] OK   knowledge-base/agent-policies/run-states-and-roll-up.md (3410 bytes)
-[1] OK   knowledge-base/agent-policies/state-ownership-and-reconciliation.md (3140 bytes)
-[1] OK   knowledge-base/data-contracts/keys-grain-and-cardinality.md (3797 bytes)
+[1] OK   knowledge-base/agent-policies/state-ownership-and-reconciliation.md (3130 bytes)
+[1] OK   knowledge-base/data-contracts/keys-grain-and-cardinality.md (3807 bytes)
 [1] OK   knowledge-base/data-contracts/null-and-blank-semantics.md (3351 bytes)
 [1] OK   knowledge-base/data-contracts/referential-integrity-and-join-explosion.md (3301 bytes)
 [1] OK   knowledge-base/data-contracts/soft-delete-freshness-and-deduplication.md (3352 bytes)
-[1] OK   knowledge-base/data-contracts/source-csv-and-raw-values.md (3918 bytes)
+[1] OK   knowledge-base/data-contracts/source-csv-and-raw-values.md (3920 bytes)
 [1] OK   knowledge-base/data-contracts/source-grain-vs-target-grain-rules.md (3150 bytes)
 [1] OK   knowledge-base/data-contracts/types-and-decimal-precision.md (3087 bytes)
-[1] OK   knowledge-base/databricks-operations/bronze-ingestion-contract.md (3139 bytes)
+[1] OK   knowledge-base/databricks-operations/bronze-ingestion-contract.md (3128 bytes)
 [1] OK   knowledge-base/databricks-operations/cancellation-propagation.md (2953 bytes)
 [1] OK   knowledge-base/databricks-operations/compute-authorization-and-job-accounting.md (3408 bytes)
-[1] OK   knowledge-base/databricks-operations/notebook-import-and-job-lifecycle.md (3805 bytes)
+[1] OK   knowledge-base/databricks-operations/notebook-import-and-job-lifecycle.md (3751 bytes)
 [1] OK   knowledge-base/databricks-operations/per-run-schema-layout-and-retention.md (3100 bytes)
-[1] OK   knowledge-base/databricks-operations/platform-target-and-fact-classes.md (3116 bytes)
-[1] OK   knowledge-base/domd/ambiguity-escalation-and-illustrative-schema.md (4831 bytes)
-[1] OK   knowledge-base/domd/domd-terminology-and-object-model.md (4603 bytes)
+[1] OK   knowledge-base/databricks-operations/platform-target-and-fact-classes.md (3128 bytes)
+[1] OK   knowledge-base/domd/ambiguity-escalation-and-illustrative-schema.md (4841 bytes)
+[1] OK   knowledge-base/domd/domd-terminology-and-object-model.md (4614 bytes)
 [1] OK   knowledge-base/domd/intake-vs-interpretation-and-scope-reconciliation.md (4201 bytes)
-[1] OK   knowledge-base/domd/layout-variants-and-alias-discovery.md (4323 bytes)
+[1] OK   knowledge-base/domd/layout-variants-and-alias-discovery.md (4339 bytes)
 [1] OK   knowledge-base/domd/lineage-rule-ids-and-lookups.md (4469 bytes)
 [1] OK   knowledge-base/domd/mapping-field-semantics.md (4760 bytes)
-[1] OK   knowledge-base/domd/minimum-supported-structure.md (4540 bytes)
-[1] OK   knowledge-base/glossary/data-and-domd-terms.md (4254 bytes)
+[1] OK   knowledge-base/domd/minimum-supported-structure.md (4573 bytes)
+[1] OK   knowledge-base/glossary/data-and-domd-terms.md (4240 bytes)
 [1] OK   knowledge-base/glossary/execution-identity-and-security-terms.md (4959 bytes)
 [1] OK   knowledge-base/glossary/governance-and-status-terms.md (4106 bytes)
-[1] OK   knowledge-base/manifest.md (21827 bytes)
+[1] OK   knowledge-base/manifest.md (21816 bytes)
 [1] OK   knowledge-base/notebook-security/containment-model.md (3178 bytes)
-[1] OK   knowledge-base/notebook-security/permission-readiness-and-verification-timeline.md (3969 bytes)
+[1] OK   knowledge-base/notebook-security/permission-readiness-and-verification-timeline.md (3894 bytes)
 [1] OK   knowledge-base/notebook-security/scan-rejection-handling.md (2613 bytes)
 [1] OK   knowledge-base/notebook-security/secrets-and-artifact-integrity.md (2887 bytes)
-[1] OK   knowledge-base/notebook-security/service-principals-and-grants.md (4214 bytes)
-[1] OK   knowledge-base/notebook-security/static-pre-import-gate.md (4015 bytes)
+[1] OK   knowledge-base/notebook-security/service-principals-and-grants.md (4325 bytes)
+[1] OK   knowledge-base/notebook-security/static-pre-import-gate.md (3996 bytes)
 [1] OK   knowledge-base/qa-independence/known-independence-limits.md (3048 bytes)
 [1] OK   knowledge-base/qa-independence/qa-design-input-boundary.md (3678 bytes)
-[1] OK   knowledge-base/qa-independence/qa-input-manifest.md (3338 bytes)
+[1] OK   knowledge-base/qa-independence/qa-input-manifest.md (3297 bytes)
 [1] OK   knowledge-base/qa-independence/repair-isolation.md (2555 bytes)
 [1] OK   knowledge-base/qa-independence/sealing-and-assertion-immutability.md (3250 bytes)
 [1] OK   knowledge-base/quality-and-testing/grain-completeness-and-cardinality-checks.md (2943 bytes)
-[1] OK   knowledge-base/quality-and-testing/injected-input-testing-and-eval-boundary.md (3422 bytes)
+[1] OK   knowledge-base/quality-and-testing/injected-input-testing-and-eval-boundary.md (3432 bytes)
 [1] OK   knowledge-base/quality-and-testing/qa-evidence-format.md (4370 bytes)
 [1] OK   knowledge-base/quality-and-testing/qa-flow-and-strategy.md (4091 bytes)
 [1] OK   knowledge-base/quality-and-testing/qa-outcome-classification.md (3641 bytes)
-[1] OK   knowledge-base/quality-and-testing/reconciliation-and-source-grain-financial-checks.md (3080 bytes)
+[1] OK   knowledge-base/quality-and-testing/reconciliation-and-source-grain-financial-checks.md (3082 bytes)
 [1] OK   knowledge-base/quality-and-testing/value-rule-and-boundary-assertions.md (3056 bytes)
 [1] OK   knowledge-base/transformation-rules/aggregation-and-window-patterns.md (3001 bytes)
 [1] OK   knowledge-base/transformation-rules/anti-patterns-and-clarification-triggers.md (4284 bytes)
 [1] OK   knowledge-base/transformation-rules/derivations-normalization-and-defaults.md (2962 bytes)
 [1] OK   knowledge-base/transformation-rules/financial-arithmetic.md (2735 bytes)
-[1] OK   knowledge-base/transformation-rules/idempotent-curated-writes.md (4739 bytes)
+[1] OK   knowledge-base/transformation-rules/idempotent-curated-writes.md (4744 bytes)
 [1] OK   knowledge-base/transformation-rules/joins-filters-and-lookups.md (3551 bytes)
-[1] OK   sample-data/README.md (3382 bytes)
-[1] OK   app/backend/README.md (6373 bytes)
-[1] OK   docs/README.md (3824 bytes)
-[1] OK   docs/api/agentic-entry-apis.md (7681 bytes)
-[1] OK   docs/architecture.md (8841 bytes)
-[1] OK   docs/configuration.md (4025 bytes)
-[1] OK   docs/design/agent-harness.md (18819 bytes)
-[1] OK   docs/design/knowledge-base-retrieval.md (4384 bytes)
-[1] OK   docs/design/model-gateway-budget-and-security.md (13085 bytes)
-[1] OK   docs/design/reference-patterns.md (4024 bytes)
-[1] OK   docs/design/run-ledger-and-watcher.md (9086 bytes)
-[1] OK   docs/design/state-and-routing.md (15726 bytes)
-[1] OK   docs/design/tools-context-and-qa-isolation.md (11338 bytes)
-[1] OK   docs/getting-started.md (3206 bytes)
-[1] OK   docs/history/phase-3-frontend-review.md (4605 bytes)
-[1] OK   docs/history/phase-4-integration-report.md (11543 bytes)
-[1] OK   docs/history/phase-5-approval-checklist.md (8214 bytes)
-[1] OK   docs/history/phase-6-implementation-evidence.md (17094 bytes)
-[1] OK   docs/history/phase-7-execution-evidence.md (4548 bytes)
-[1] OK   docs/history/phase-7-final-review.md (3795 bytes)
-[1] OK   docs/operations/live-readiness.md (6333 bytes)
-[1] OK   docs/operations/troubleshooting.md (2918 bytes)
-[1] OK   docs/platform/README.md (999 bytes)
-[1] OK   docs/platform/domd-format.md (2842 bytes)
-[1] OK   docs/platform/per-run-schemas.md (1945 bytes)
-[1] OK   docs/platform/permission-readiness-checklist.md (1918 bytes)
-[1] OK   docs/platform/service-principals.md (2169 bytes)
-[1] OK   docs/platform/unity-catalog-permissions.md (2844 bytes)
-[1] OK   docs/quality/e2e-test-matrix.md (5848 bytes)
-[1] OK   docs/quality/fixture-validation-report.md (2965 bytes)
-[1] OK   docs/quality/kb-verification-report.md (29431 bytes)
-[1] OK   docs/quality/knowledge-base-coverage.md (29632 bytes)
-[1] OK   docs/quality/security-and-recovery-probes.md (5228 bytes)
-[1] OK   docs/report/poc-report.md (11463 bytes)
-[1] OK   docs/roadmap.md (2211 bytes)
-[1] OK   docs/specification/product-specification-v4.1.md (91699 bytes)
-[1] OK   docs/tools/tool-inventory.md (8707 bytes)
-[1] OK   docs/workflow.md (5379 bytes)
-[1] OK   eval/README.md (1471 bytes)
-[1] OK   eval/validation-output.md (2247 bytes)
-[1] OK   evidence/r202612115npd/README.md (2653 bytes)
 [1] OK   paper/README.md (3515 bytes)
-[1] OK   presentation/README.md (1481 bytes)
+[1] OK   presentation/README.md (1556 bytes)
 [1] OK   prompts/README.md (3546 bytes)
 [1] OK   prompts/development-repair.md (2863 bytes)
 [1] OK   prompts/development.md (3324 bytes)
@@ -179,7 +171,8 @@ exit code: 1
 [1] OK   prompts/qa-repair.md (2703 bytes)
 [1] OK   prompts/qa.md (3523 bytes)
 [1] OK   prompts/reporting.md (619 bytes)
-markdown files: 114; KB topic files: 57; categories: 9 ['agent-policies', 'data-contracts', 'databricks-operations', 'domd', 'glossary', 'notebook-security', 'qa-independence', 'quality-and-testing', 'transformation-rules']
+[1] OK   sample-data/README.md (3382 bytes)
+markdown files: 107; KB topic files: 57; categories: 9 ['agent-policies', 'data-contracts', 'databricks-operations', 'domd', 'glossary', 'notebook-security', 'qa-independence', 'quality-and-testing', 'transformation-rules']
 [1] OK   all nine required categories present
 [1] OK   category agent-policies: 10 topic files
 [1] OK   category data-contracts: 7 topic files
@@ -191,7 +184,7 @@ markdown files: 114; KB topic files: 57; categories: 9 ['agent-policies', 'data-
 [1] OK   category quality-and-testing: 7 topic files
 [1] OK   category transformation-rules: 6 topic files
 == Check 2: relative links and anchors
-relative links checked: 679; broken: 0
+relative links checked: 665; broken: 0
 [2] OK   all relative links and anchors resolve
 == Check 3: required sections and front matter in every topic file
 [3] OK   agent-policies/approval-envelope.md
@@ -254,7 +247,7 @@ relative links checked: 679; broken: 0
 == Check 4: manifest versus actual tree
 [4] OK   manifest lists 57, tree has 57; only-in-manifest=[] only-in-tree=[]
 == Check 5: proprietary names, reference identifiers and secrets
-[5] OK   denylist scan over 114 markdown files
+[5] OK   denylist scan over 107 markdown files
 == Check 6: hidden expected answers / eval leakage
 [6] OK   knowledge base holds Markdown only (no data or answer files)
 [6] OK   knowledge base never points at evaluation answer files
@@ -319,17 +312,17 @@ relative links checked: 679; broken: 0
 [7] OK   open question OQ-16 in register
 [7] OK   open question OQ-17 in register
 [7] OK   open question OQ-18 in register
-[7] OK   IDEA §17 item R17-1 in register
-[7] OK   IDEA §17 item R17-2 in register
-[7] OK   IDEA §17 item R17-3 in register
-[7] OK   IDEA §17 item R17-4 in register
-[7] OK   IDEA §17 item R17-5 in register
-[7] OK   IDEA §17 item R17-6 in register
-[7] OK   IDEA §17 item R17-7 in register
-[7] OK   IDEA §17 item R17-8 in register
-[7] OK   IDEA §17 item R17-9 in register
+[7] OK   Spec §17 item R17-1 in register
+[7] OK   Spec §17 item R17-2 in register
+[7] OK   Spec §17 item R17-3 in register
+[7] OK   Spec §17 item R17-4 in register
+[7] OK   Spec §17 item R17-5 in register
+[7] OK   Spec §17 item R17-6 in register
+[7] OK   Spec §17 item R17-7 in register
+[7] OK   Spec §17 item R17-8 in register
+[7] OK   Spec §17 item R17-9 in register
 == Check 8: UNVERIFIED markers
-UNVERIFIED markers: 49
+UNVERIFIED markers: 41
 == SUMMARY
 check 1: PASS
 check 2: PASS
@@ -346,14 +339,14 @@ check 7: PASS
 - Check 6 matches patterns; it cannot prove that no prose implies an answer. All examples deliberately use fictional objects such as `O99`.
 - Link checking uses a GitHub-style anchor slug; other renderers may slug headings differently.
 - The fenced code blocks of this report are excluded from checks 5 and 6, because they quote the scanner's own patterns.
-- The product specification (`docs/specification/product-specification-v4.1.md`) is the verbatim source document. It is excluded from checks 5 and 6 and was reviewed by hand: it names two platforms only to rule them out (no proprietary wiki material; no single-cloud assumption) and contains no credentials or expected results.
+- The product specification is an internal source document and is not part of the repository. Knowledge-base pages cite its sections as `Spec §N`.
 - The byte size shown for this report in check 1 is from before the results were pasted in.
 - Databricks permission names, exit-value size limit, volume path syntax and Spark cast behavior were not checked against current documentation; they are marked `UNVERIFIED`.
 
 ## Script: verify_kb.py
 
 ```python
-"""Documentation-only verification for the Phase 0.1 KB. Python standard library only.
+"""Documentation verification for the knowledge base and docs. Python standard library only.
 Usage: python3 -I verify_kb.py <repo_root>"""
 import sys, re, pathlib, collections
 root = pathlib.Path(sys.argv[1]).resolve()
@@ -503,7 +496,7 @@ report(7, len(ids) >= 60, f"crosswalk rows: {len(ids)}")
 for oq in [f"OQ-{i:02d}" for i in range(1,19)]:
     report(7, f"| {oq} |" in cov, f"open question {oq} in register")
 for d in [f"R17-{i}" for i in range(1,10)]:
-    report(7, f"| {d} |" in cov, f"IDEA §17 item {d} in register")
+    report(7, f"| {d} |" in cov, f"Spec §17 item {d} in register")
 
 # Check 8: UNVERIFIED markers
 print("== Check 8: UNVERIFIED markers")
