@@ -19,7 +19,7 @@ Operating policy (for future LangGraph roles and typed tools; not built in this 
 
 *Policy (Spec §10A, §12D):*
 - **Before any application paid call:** unpaid Python/OpenPyXL/CSV intake → show object count (or `unresolved` + user confirmation), scope, identities, model and compute caps → **one explicit bounded approval** → only then Claude calls or chargeable Databricks work.
-- **Approval envelope:** the approved object scope, `N`, planned `poc_dev` schemas, the three principals, compute profile, job ceiling, per-job and total time caps, and the $5 Claude cap.
+- **Approval envelope:** the approved object scope, `N`, planned `poc_dev` schemas, the three principals, compute profile, job ceiling, per-job and total time caps, and the configured Claude model budget.
 - No approval prompt for each normal model call inside the envelope.
 - **Re-approval** is required when privileges, caps or **object scope** change.
 
@@ -33,7 +33,7 @@ Operating policy (for future LangGraph roles and typed tools; not built in this 
 
 ## Synthetic examples
 
-*Example (illustrative).* Intake shows `N = 2`, 4 sources, caps $5 / 14 jobs / 20 / 90 min, serverless compute. User approves. Planning, generation and jobs proceed with no further prompts.
+*Example (illustrative).* Intake shows `N = 2`, 4 sources, caps: model budget / 14 jobs / 20 / 90 min, serverless compute. User approves. Planning, generation and jobs proceed with no further prompts.
 
 *Non-happy path.* After approval, Planning finds a third object. Run → `awaiting_approval` with the difference; planning spend so far stays recorded; no schemas are created until the user decides.
 

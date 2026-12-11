@@ -176,7 +176,7 @@ seq kind               object prov   detail
 
 | Limit | Value | Source |
 | --- | --- | --- |
-| Model budget | $5.00 estimated per workflow run | Approval envelope |
+| Model budget | Configured estimated budget per workflow run | Approval envelope |
 | Output tokens per request | Up to 15,000 | Caps |
 | Notebook job submissions | 14 per run | Caps |
 | Bronze ingestion attempts | 2 per run | Caps |

@@ -14,7 +14,7 @@ def _env(name: str, default: str) -> str:
 @dataclass(frozen=True)
 class Caps:
     """Proposed per-run limits (configurable; shown to the user before approval)."""
-    model_budget_usd: Decimal = Decimal("5.00")
+    model_budget_usd: Decimal = Decimal("10.00")
     max_output_tokens_per_request: int = 15000
     max_notebook_jobs: int = 14
     max_ingestion_attempts: int = 2

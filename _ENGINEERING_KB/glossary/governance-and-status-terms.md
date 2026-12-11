@@ -19,7 +19,7 @@ Definitions for approvals, ledgers and statuses. For every role.
 
 | Term | Definition | Full rule |
 | --- | --- | --- |
-| **Approval envelope** | The single bounded run approval: object scope, `N`, schemas, identities, compute, job/time caps and the $5 model cap | [Approval envelope](../agent-policies/approval-envelope.md) |
+| **Approval envelope** | The single bounded run approval: object scope, `N`, schemas, identities, compute, job/time caps and the model budget | [Approval envelope](../agent-policies/approval-envelope.md) |
 | **Scope reconciliation** | Comparing Claude's object list with the approved list; any difference sends the run to `awaiting_approval` | [Scope reconciliation](../domd/intake-vs-interpretation-and-scope-reconciliation.md) |
 | **SQLite factual ledger** | Authoritative local record of authorizations, jobs, hashes, spend, states, manifests and signoff | [State ownership](../agent-policies/state-ownership-and-reconciliation.md) |
 | **LangGraph checkpoint** | Saved workflow position only; never a factual ledger | [State ownership](../agent-policies/state-ownership-and-reconciliation.md) |

@@ -90,7 +90,7 @@ def test_approval_payload_is_typed_and_marks_unverified_settings(c):
     bad = c.post(f"/api/runs/{run_id}/approve", json={"object_ids": ["O01"]})
     assert bad.status_code == 409 and detail(bad)["code"] == "scope_conflict"
     env = c.post(f"/api/runs/{run_id}/approve", json={"object_ids": ["O02", "O01"]}).json()
-    assert env["version"] == 1 and env["model_budget_usd"] == "5.00" and env["caps"]["max_notebook_jobs"] == "14"
+    assert env["version"] == 1 and env["model_budget_usd"] == "10.00" and env["caps"]["max_notebook_jobs"] == "14"
     assert set(env["schemas"]) >= {"bronze", "curated", "evidence"} and len(env["identities"]) == 3
     assert env["verification"]["identities"] == "UNVERIFIED" and env["verification"]["caps"] == "proposed"
     assert c.get(f"/api/runs/{run_id}").json()["status"] == "approved"

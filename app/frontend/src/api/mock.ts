@@ -56,7 +56,7 @@ interface MockRun {
 const CONFIG: AppConfig = {
   catalog: "poc_dev",
   caps: {
-    model_budget_usd: "5.00", max_output_tokens_per_request: "15000", max_notebook_jobs: "14", max_ingestion_attempts: "2",
+    model_budget_usd: "10.00", max_output_tokens_per_request: "15000", max_notebook_jobs: "14", max_ingestion_attempts: "2",
     job_timeout_minutes: "20", run_elapsed_minutes: "90", repair_rounds_per_notebook: "2",
   },
   identities: { orchestrator: "orchestrator-sp (sample)", development: "development-sp (sample)", qa: "qa-sp (sample)" },

@@ -45,7 +45,7 @@ Separates two very different activities that both "read the DOMD", and defines w
 
 - User confirmed `N` manually (`unresolved` path) and Claude finds an extra object: same reconciliation rule.
 - Claude finds fewer objects (one object's mapping is empty): scope change; the user may approve the reduced scope, which may make the run `outside_poc_scope` (`N = 1` needs explicit slice approval).
-- Re-approval budget: earlier planning spend counts against the same $5 run cap ([model budget](../agent-policies/model-budget-and-pre-call-check.md)).
+- Re-approval budget: earlier planning spend counts against the same per-run model budget ([model budget](../agent-policies/model-budget-and-pre-call-check.md)).
 
 ## Provenance
 

@@ -5,7 +5,7 @@ category: agent-policies
 audience: [planning, backend-orchestrator, reporting, human-reviewer]
 authority: spec policy
 spec_sections: ["§9", "§12A", "§15 T9", "§17", "C8"]
-tags: [budget, $5, tokens, output-limit, pre-call-check, allocation, prompt-caching]
+tags: [budget, tokens, output-limit, pre-call-check, allocation, prompt-caching]
 qa_retrievable: false
 ---
 
@@ -18,9 +18,9 @@ How model spend is bounded per run. For the model gateway (Phase 6), Planning (f
 ## Definitions and authority
 
 *Policy (Spec §12A, C8):*
-- **Estimated Claude API cap: $5 USD per workflow run.** Not a workspace, lifetime, billing-account or Databricks cap. The guard **does not guarantee** the provider's bill equals the estimate.
+- **Estimated Claude API cap: the configured per-run model budget.** Not a workspace, lifetime, billing-account or Databricks cap. The guard **does not guarantee** the provider's bill equals the estimate.
 - **Per-request output limit: up to 15,000 output tokens per individual request**, where the selected model/API supports it. Not per run.
-- **Illustrative allocation** (planning targets, **not separate hard caps**; the $5 total wins): Planning 10% ($0.50), Development 35% ($1.75), QA 30% ($1.50), repairs 20% ($1.00), reporting 5% ($0.25).
+- **Illustrative allocation** (planning targets, **not separate hard caps**; the total budget wins): Planning 10%, Development 35%, QA 30%, repairs 20%, reporting 5%.
 - **Pre-call worst-case check:** worst case = counted input tokens × input rate + requested max output tokens × output rate (adjusted for verified cache rates). It must fit **remaining run budget − reserve still needed for the other object(s)**. If not, lower the output limit; if no useful limit fits, pause for approval or stop.
 - Model ID, prices and prompt-caching availability: **verify at Phase 5/6 design review**; never fabricated here. All rates in examples are placeholders.
 

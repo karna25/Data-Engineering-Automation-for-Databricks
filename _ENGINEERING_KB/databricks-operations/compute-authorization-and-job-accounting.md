@@ -18,7 +18,7 @@ How compute is authorized and how submissions are counted against the caps. For 
 ## Definitions and authority
 
 *Policy (Spec §12B, C7):*
-- **Compute spend is separate from Claude's $5 cap.** Approval covers compute mode (serverless if supported/authorized, else an approved small fixed cluster), region/workspace, run-as identities, scope, job ceiling, per-job timeout and overall elapsed cap.
+- **Compute spend is separate from Claude's model budget.** Approval covers compute mode (serverless if supported/authorized, else an approved small fixed cluster), region/workspace, run-as identities, scope, job ceiling, per-job timeout and overall elapsed cap.
 - **Counts toward the notebook job cap:** every Development or QA job submission: initial runs, reruns after repair, infrastructure retries.
 - **Does not count twice:** a deduplicated resubmission after a lost response (same idempotency key).
 - **Ingestion** has its own separate small cap.

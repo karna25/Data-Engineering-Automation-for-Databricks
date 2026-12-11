@@ -13,7 +13,7 @@ The React + TypeScript + Vite UI in `app/frontend/` runs entirely on labelled mo
 | Runs list | Mock runs with status, object roll-up and age |
 | New run | Workbook and CSV selection, a sample-bundle picker, a selected-files table with sizes, and the label "Free check: no Claude or Databricks cost" |
 | Intake | Detected layout (single-header or per-object grouped headers), sheets, declared sources versus uploaded files, candidate objects, and warnings. N = 2 is the normal path; N = 1 is offered as a separate development slice; unresolved N asks the user to pick objects; other counts show `outside_poc_scope` and block approval |
-| Approval | Model budget ($5) shown apart from Databricks compute; proposed caps (14 notebook submissions, 2 ingestions, 20 min per job, 90 min per run) marked as proposed; service-principal allowlist; per-run schemas; target catalog. Nothing starts until the approve button is pressed |
+| Approval | Model budget shown apart from Databricks compute; proposed caps (14 notebook submissions, 2 ingestions, 20 min per job, 90 min per run) marked as proposed; service-principal allowlist; per-run schemas; target catalog. Nothing starts until the approve button is pressed |
 | Scope change | Side-by-side approved versus proposed objects; no Databricks work until re-approved |
 | Clarification | The question raised during planning and a free-text answer that resumes the run |
 | Run monitor | Workflow steps from intake to report, object cards, event log fed by a mock event stream, cost panel (model tokens and cost separate from compute settings), artifacts, and cancel with a pending then confirmed state |

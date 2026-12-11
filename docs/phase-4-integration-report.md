@@ -14,7 +14,7 @@ The React UI now talks to the local FastAPI backend. Claude, LangGraph and real 
   The run then stops in `awaiting_agent_phase`. The notebook, job and step-wise harness endpoints answer `501 NOT_IMPLEMENTED_AGENT_PHASE`.
 - **Approvals.** Approvals are versioned records. Each one captures:
   - the object IDs;
-  - the $5 model budget;
+  - the model budget;
   - the proposed caps;
   - the compute profile;
   - the per-run schema names;

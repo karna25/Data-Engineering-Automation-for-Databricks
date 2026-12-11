@@ -32,7 +32,9 @@ The figures below come from Anthropic's model reference as cached on 2026-11-03.
 
 Cache-write pricing (a multiple of input price that depends on time-to-live) is UNVERIFIED and taken as 1.25 × input for a 5-minute cache in estimates until checked.
 
-### Budget: $5.00 estimated per workflow run
+### Budget: the configured estimate per workflow run
+
+The amount is the configuration value `Caps.model_budget_usd`, shown to the person in each approval.
 
 **The pre-call check.** For every request:
 
@@ -46,22 +48,22 @@ Cache-write pricing (a multiple of input price that depends on time-to-live) is 
 
 **Protected reserve.** Each other object still in progress keeps its *minimum completion reserve*: the worst case of one QA generation call. This keeps one object from consuming the whole budget (T8 and T9).
 
-**Illustrative per-phase guide.** The figures are illustrative and are *not* five separate caps. They steer the defaults for `max_tokens` and turn limits, and they show in the UI how spend is going. The only hard limit is the $5.00 total.
+**Illustrative per-phase guide.** The figures are illustrative and are *not* five separate caps. They steer the defaults for `max_tokens` and turn limits, and they show in the UI how spend is going. The only hard limit is the configured total.
 
-| Phase | Share | Amount |
-| --- | --- | --- |
-| Planning | 10% | $0.50 |
-| Development generation | 35% | $1.75 |
-| QA generation | 30% | $1.50 |
-| Repair | 20% | $1.00 |
-| Reporting | 5% | $0.25 |
+| Phase | Share |
+| --- | --- |
+| Planning | 10% |
+| Development generation | 35% |
+| QA generation | 30% |
+| Repair | 20% |
+| Reporting | 5% |
 
 **What fits.** Each tool-loop turn is one request. With `claude-opus-5-5`:
 
 - A turn with 20,000 input tokens (8,000 of them cached) and 4,000 output tokens is estimated at about **$0.13**.
 - The same turn's worst case at a 15,000-token ceiling is about **$0.38**.
 
-A two-object run of roughly 25 to 35 turns therefore estimates at $3 to $4.50. That fits the $5 budget, but not with much margin. With `claude-sonnet-5-5` the same run is about half that. Choosing the model is a decision for the person and is listed in the decision register. The worst-case check makes either choice safe: the run stops instead of overspending.
+A clean two-object run (about 21 turns) estimates at $2.50 to $3, a typical run with one Development and one QA repair (28 to 32 turns) at $3.50 to $4.50, and a run that uses every repair round (about 50 turns, with longer contexts) at $6.50 to $8. The configured budget is set to cover the worst case with room for the pre-call holds. With `claude-sonnet-5-5` the same run is about half that. Choosing the model is a decision for the person and is listed in the decision register. The worst-case check makes either choice safe: the run stops instead of overspending.
 
 **Reporting the estimate.** The approval screen shows the estimate range and the per-call worst case. The run screen shows estimated spend, holds and the remaining budget, already wired in Phase 4 as the model-call ledger.
 
