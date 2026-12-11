@@ -48,7 +48,7 @@ flowchart TD
 
 ## Run and object states
 
-Each object moves through `pending → contract_ready → dev_generated → qa_generated → scanning → dev_running → dev_succeeded → qa_running → qa_passed` with side paths for clarification (`awaiting_clarification`), repair (`scan_rejected`, `dev_failed`, `repairing`, `qa_error`, `qa_repairing`), real QA findings (`qa_failed`, `awaiting_human_decision`) and stops (`blocked`, `skipped`, `cancelled`, `budget_exhausted`). The run rolls up to `success`, `partial_success`, `failed`, `blocked`, `cancelled` or `budget_exhausted` from its objects. Every transition is a ledger row with a reason. See [object states](../_ENGINEERING_KB/agent-policies/object-states.md) and [run states and roll-up](../_ENGINEERING_KB/agent-policies/run-states-and-roll-up.md).
+Each object moves through `pending → contract_ready → dev_generated → qa_generated → scanning → dev_running → dev_succeeded → qa_running → qa_passed` with side paths for clarification (`awaiting_clarification`), repair (`scan_rejected`, `dev_failed`, `repairing`, `qa_error`, `qa_repairing`), real QA findings (`qa_failed`, `awaiting_human_decision`) and stops (`blocked`, `skipped`, `cancelled`, `budget_exhausted`). The run rolls up to `success`, `partial_success`, `failed`, `blocked`, `cancelled` or `budget_exhausted` from its objects. Every transition is a ledger row with a reason. See [object states](../knowledge-base/agent-policies/object-states.md) and [run states and roll-up](../knowledge-base/agent-policies/run-states-and-roll-up.md).
 
 ## Example timeline
 

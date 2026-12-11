@@ -27,7 +27,7 @@ flowchart LR
 | Ledger | SQLite | The source of facts: runs, objects, transitions, artifacts, scans, jobs, observations, model calls, QA evidence, approvals, human decisions |
 | Artifact store | Local files addressed by SHA-256 | Immutable notebook revisions, contracts, repair contexts and evidence copies |
 | Job watcher | Separate process | Polls Databricks job runs and records observations in the ledger; the graph resumes from those recorded facts |
-| Knowledge base | Markdown in [`_ENGINEERING_KB/`](../_ENGINEERING_KB/README.md) | The engineering rules the roles retrieve by keyword, with QA-only pages marked |
+| Knowledge base | Markdown in [`knowledge-base/`](../knowledge-base/README.md) | The engineering rules the roles retrieve by keyword, with QA-only pages marked |
 
 ## Backend modules
 
@@ -99,7 +99,7 @@ Containment is layered:
 
 ## QA independence
 
-The QA role is designed from the approved contract and the Bronze schema only. It never sees the Development notebook, its prompts or its reasoning. Before every QA model call the harness records a manifest of everything in the context and checks that no Development artifact is in it; a violation stops the object. QA verdicts come from an evidence file whose SHA-256 is checked against the hash the notebook reports, never from model text. See [tools, context and QA isolation](design/tools-context-and-qa-isolation.md) and the [QA independence pages](../_ENGINEERING_KB/qa-independence/qa-design-input-boundary.md) of the knowledge base.
+The QA role is designed from the approved contract and the Bronze schema only. It never sees the Development notebook, its prompts or its reasoning. Before every QA model call the harness records a manifest of everything in the context and checks that no Development artifact is in it; a violation stops the object. QA verdicts come from an evidence file whose SHA-256 is checked against the hash the notebook reports, never from model text. See [tools, context and QA isolation](design/tools-context-and-qa-isolation.md) and the [QA independence pages](../knowledge-base/qa-independence/qa-design-input-boundary.md) of the knowledge base.
 
 ## Failure classification and repair
 
@@ -115,7 +115,7 @@ Job outcomes are classified by code, not by the model, and each class has one re
 | Scope change | Planning found a different object set | Pause for re-approval |
 | Budget or cap | Model budget or job cap reached | Stop the run |
 
-Repairs are isolated by notebook type: Development repair never sees QA code or expected values, and QA repair may fix a crash but may never weaken, remove or re-baseline an assertion. See [state and routing](design/state-and-routing.md) and the [repair policy](../_ENGINEERING_KB/agent-policies/repair-policy.md).
+Repairs are isolated by notebook type: Development repair never sees QA code or expected values, and QA repair may fix a crash but may never weaken, remove or re-baseline an assertion. See [state and routing](design/state-and-routing.md) and the [repair policy](../knowledge-base/agent-policies/repair-policy.md).
 
 ## Further reading
 
@@ -123,4 +123,3 @@ Repairs are isolated by notebook type: Development repair never sees QA code or 
 - [Agent harness design](design/agent-harness.md) and [state and routing](design/state-and-routing.md)
 - [Model gateway, budget and security](design/model-gateway-budget-and-security.md)
 - [Run ledger and watcher](design/run-ledger-and-watcher.md)
-- [Product specification](specification/product-specification-v4.1.md)

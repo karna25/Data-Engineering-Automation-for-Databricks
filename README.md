@@ -125,8 +125,8 @@ The app starts in offline mode against a built-in fake workspace, with no model 
 | [`app/backend/`](app/backend/README.md) | FastAPI service, LangGraph harness, model gateway, scanner, Databricks adapter |
 | [`app/frontend/`](app/frontend/) | React + TypeScript UI |
 | [`prompts/`](prompts/README.md) | The system prompts sent to Claude for each role |
-| [`_ENGINEERING_KB/`](_ENGINEERING_KB/README.md) | Engineering knowledge base the roles retrieve: DOMD interpretation, data contracts, transformation rules, QA, security, operations |
-| [`_FIXTURES/`](_FIXTURES/README.md) | Fictional datasets: flagship, alternate layout, negative and scope cases |
+| [`knowledge-base/`](knowledge-base/README.md) | Engineering knowledge base the roles retrieve: DOMD interpretation, data contracts, transformation rules, QA, security, operations |
+| [`sample-data/`](sample-data/README.md) | Fictional datasets: flagship, alternate layout, negative and scope cases |
 | [`eval/`](eval/README.md) | Offline expected outcomes, reference implementation and evaluator. Never readable at runtime |
 | [`docs/`](docs/README.md) | Architecture, workflow, configuration, design, platform, operations, quality and the POC report |
 | [`paper/`](paper/README.md) | Research paper (LaTeX source, PDF and the data behind its figures) |

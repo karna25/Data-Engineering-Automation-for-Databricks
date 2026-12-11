@@ -1,6 +1,6 @@
 # Run ledger, job watcher and recovery
 
-Design only. Section C of the Phase 5 prompt. This builds on the Phase 4 ledger: WAL mode, a 15-second busy timeout, short `BEGIN IMMEDIATE` transactions, and event provenance. A two-process write test already passes.
+The SQLite ledger is the source of facts for every run. It uses WAL mode, a 15-second busy timeout, short `BEGIN IMMEDIATE` transactions and event provenance, and a two-process write test covers concurrent writers.
 
 ## Facts versus position
 
@@ -18,13 +18,13 @@ Design only. Section C of the Phase 5 prompt. This builds on the Phase 4 ledger:
 
 ## Ledger records
 
-Most tables exist today; additions for Phase 6 are marked **new**.
+Tables added for the agent harness are marked **new**.
 
 | Record | Table and key fields | Notes |
 | --- | --- | --- |
 | Run | `runs`: `run_id`, `status`, `scope`, `n_objects`, `intake_json`, `approval_json`, `stop_reason` | Exists |
 | Status history | `run_transitions`, `object_transitions` | Exists |
-| Approvals | `approvals`: `version`, `kind`, `envelope_json`, `fingerprint`, `at`, `approved_by` | Exists since Phase 4; envelope includes `expires_at` |
+| Approvals | `approvals`: `version`, `kind`, `envelope_json`, `fingerprint`, `at`, `approved_by` | Envelope includes `expires_at` |
 | Discovered and confirmed objects | `intake_json.objects`, `intake_json.confirmed_objects`, `objects` rows | Exists |
 | Planning's reported scope | **new** `scope_reports`: `run_id`, `approval_version`, `object_ids`, `dependencies_changed`, `at` | Written by the `report_scope` tool |
 | Per-run schemas | `approval_json.schemas`, `provisioned` event | Exists |
@@ -36,11 +36,11 @@ Most tables exist today; additions for Phase 6 are marked **new**.
 | Object state events | `events` (`object_state`) plus `object_transitions` | Exists |
 | Job submissions | `jobs`: `submission_id`, `idempotency_key` (unique), `databricks_run_id`, `run_as`, `state`, `result_state`, `failure_class`, `attempt` | Exists |
 | Job observations | **new** `job_observations`: `submission_id`, `observed_at`, `state`, `result_state`, `error_excerpt`, `observer` | Append-only history; `jobs` keeps the latest |
-| QA evidence | `qa_evidence`: claimed and actual hash, verdict, outcome, assertions | Exists (assertions since Phase 4) |
+| QA evidence | `qa_evidence`: claimed and actual hash, verdict, outcome, assertions | Includes assertions |
 | Model usage and cost | `model_calls`, plus **new** columns `request_id`, `model`, `role`, `object_id`, `reservation`, `stop_reason`, `truncated` | Table exists; columns are new |
 | Budget reservations | **new** `budget_reservations`: `id`, `run_id`, `object_id`, `amount`, `state` (`held`, `settled`, `released`), `call_id` | Pre-call worst-case holds |
 | Caps | `approval_json.caps`; job count from `jobs`; ingestion attempts from `ingestions` | Exists |
-| Human decisions | `human_decisions` | Exists since Phase 4 |
+| Human decisions | `human_decisions` | Decision, author, notes, state change |
 | Signoff | `objects.signoff*` plus `signoff` events | Exists |
 | Graph link | **new** `graph_threads`: `run_id`, `thread_id`, `checkpoint_ns`, `last_node`, `last_event_seq`, `updated_at` | Lets the dispatcher find a run's thread |
 
@@ -57,7 +57,7 @@ Most tables exist today; additions for Phase 6 are marked **new**.
 - It never holds a graph worker for up to 20 minutes.
 - Its writes are narrow, so concurrency is easy to reason about.
 
-The Phase 4 concurrency test is the model for this pair.
+The ledger concurrency test is the model for this pair.
 
 **Transactions.** Every write is a single autocommit statement or a short `BEGIN IMMEDIATE` block: for example, an observation row together with the `jobs` update and its event. There is no network call inside a transaction. The busy timeout makes a second writer wait instead of failing.
 
@@ -77,7 +77,7 @@ The dispatcher keys off the ledger, so a lost signal is recovered by the startup
 
 ## Restart and reconciliation
 
-On API startup (`reconcile_on_startup`, which exists for the Phase 4 path and is extended here):
+On API startup (`reconcile_on_startup`):
 
 1. **Jobs without a run ID.** For each run in `running` or `cancellation_pending`, take every `jobs` row in `SUBMITTING` without a Databricks run ID and look it up by idempotency key, as `JobService.reconcile` already does:
    - **Found:** attach the run ID and keep observing.
@@ -99,14 +99,14 @@ On API startup (`reconcile_on_startup`, which exists for the Phase 4 path and is
 
 1. **Request.** `POST cancel` sets `stop_reason = cancel_requested` in one transaction and records the event.
 2. **Graph.** The graph checks the flag at the start of every node and before every tool call that is chargeable or writes. It routes to `cancel`, and no new submission or model call starts.
-3. **Cancel requests.** The run manager sends cancel for every active job as the orchestrator and records what was sent. If no job was active, it says so and sends nothing, as in Phase 4.
+3. **Cancel requests.** The run manager sends cancel for every active job as the orchestrator and records what was sent. If no job was active, it says so and sends nothing.
 4. **Pending.** The run is `cancellation_pending` until the watcher has recorded a terminal state for every job that was active.
-5. **Confirmed.** Non-terminal objects become `cancelled` (without a roll-up between objects, fixed in Phase 4), then the run becomes `cancelled`.
+5. **Confirmed.** Non-terminal objects become `cancelled` (without a roll-up between objects), then the run becomes `cancelled`.
 6. **Watcher's job.** The watcher keeps polling cancelled jobs until Databricks reports them terminal. A job that finishes successfully before the cancel lands keeps its true result; the record is not rewritten.
 
 ## Retention
 
 - **Facts** are kept for the life of the local data folder.
-- **Events** are notifications, bounded per run as in Phase 4. Clients get a `reset` event when older events have been pruned.
+- **Events** are notifications, bounded per run. Clients get a `reset` event when older events have been pruned.
 - **Checkpoints** for terminal runs may be deleted after the report is written.
 - **Per-run Databricks schemas** follow the retention policy in the knowledge base. Nothing is dropped automatically in the POC.

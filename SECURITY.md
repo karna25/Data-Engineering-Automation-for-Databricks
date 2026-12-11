@@ -14,7 +14,7 @@ The design assumes generated code is untrusted. The main controls are:
 - **No credentials in model context.** Claude acts only through typed tools that take no identity, SQL or path arguments.
 - **Explicit authorization.** Live Databricks calls and paid model calls are off by default and require a per-run live authorization at approval.
 
-Details: [architecture](docs/architecture.md#identities-and-containment), [containment model](_ENGINEERING_KB/notebook-security/containment-model.md) and [model gateway, budget and security](docs/design/model-gateway-budget-and-security.md).
+Details: [architecture](docs/architecture.md#identities-and-containment), [containment model](knowledge-base/notebook-security/containment-model.md) and [model gateway, budget and security](docs/design/model-gateway-budget-and-security.md).
 
 ## Handling secrets
 

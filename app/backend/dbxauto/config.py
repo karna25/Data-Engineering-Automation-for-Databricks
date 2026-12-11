@@ -57,14 +57,14 @@ class Settings:
     warehouse_id: str = field(default_factory=lambda: _env("DBX_WAREHOUSE_ID", ""))
     compute_profile: str = field(default_factory=lambda: _env("DBX_COMPUTE_PROFILE", "serverless_jobs"))
     caps: Caps = field(default_factory=Caps)
-    # Phase 4: the agent workflow (planning, notebook generation, jobs) is not connected. The step-wise
-    # harness endpoints answer NOT_IMPLEMENTED_AGENT_PHASE until this is enabled in a later phase.
+    # The agent workflow (planning, notebook generation, jobs) runs only when this is enabled. Until then the
+    # step-wise harness endpoints answer NOT_IMPLEMENTED_AGENT_PHASE.
     agent_phase_enabled: bool = field(default_factory=lambda: _env("DBXAUTO_AGENT_PHASE", "false").lower() == "true")
     # Labelled test events (clarification, scope change) for exercising the UI before Claude is connected.
     # Only ever honoured with the fake workspace.
     test_events_enabled: bool = field(default_factory=lambda: _env("DBXAUTO_TEST_EVENTS", "true").lower() == "true")
     approval_ttl_hours: float = field(default_factory=lambda: float(_env("DBXAUTO_APPROVAL_TTL_HOURS", "24")))
-    # Claude (Phase 6). Paid calls stay off unless the person enables them in the process environment;
+    # Claude. Paid calls stay off unless the person enables them in the process environment;
     # credentials are read by the Anthropic SDK from the environment or a sign-in profile, never from here.
     model_id: str = field(default_factory=_model_id)
     model_effort: str = field(default_factory=lambda: _env("DBXAUTO_MODEL_EFFORT", "medium"))

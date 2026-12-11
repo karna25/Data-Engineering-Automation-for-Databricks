@@ -218,7 +218,7 @@ def test_alternate_layout_contract(env):
 
     from dbxauto.runs import Approval
     _, _, mgr = env
-    d = Path(__file__).resolve().parents[2] / "_FIXTURES/alternate"
+    d = Path(__file__).resolve().parents[2] / "sample-data/alternate"
     run_id, rep = mgr.create_run(instruction="build", workbook_name="domd.xlsx", workbook=(d / "domd.xlsx").read_bytes(),
                                  files={p.name: p.read_bytes() for p in d.glob("*.csv")})
     mgr.approve(run_id, Approval(approved_by="t"))

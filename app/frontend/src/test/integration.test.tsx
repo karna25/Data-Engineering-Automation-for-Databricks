@@ -59,7 +59,7 @@ afterAll(() => {
 });
 
 function fixture(dir: string): { workbook: File; files: File[] } {
-  const path = join(REPO, "_FIXTURES", dir);
+  const path = join(REPO, "sample-data", dir);
   const file = (name: string, type: string) => new File([readFileSync(join(path, name))], name, { type });
   return {
     workbook: file("domd.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
@@ -85,7 +85,7 @@ describe.skipIf(!available)("UI against the local backend", () => {
     await user.click(screen.getByLabelText(/I approve these objects/));
     await user.click(screen.getByRole("button", { name: "Approve" }));
     await user.click(await screen.findByRole("button", { name: "Run safe checks" }));
-    const waiting = await screen.findByText("Waiting for the agent phase", {}, { timeout: 10000 });
+    const waiting = await screen.findByText("Waiting for the agent workflow", {}, { timeout: 10000 });
     const card = waiting.closest("section")!;
     expect(within(card).getByText(/no Development, QA or job step has started/)).toBeInTheDocument();
     const steps = await within(card).findByRole("list", { name: "Safe start steps" }, { timeout: 10000 });
@@ -111,7 +111,7 @@ describe.skipIf(!available)("UI against the local backend", () => {
     await user.click(within(scopeCard).getByLabelText("I approve the new scope"));
     await user.click(within(scopeCard).getByRole("button", { name: "Approve new scope" }));
     await user.click(await screen.findByRole("button", { name: "Run safe checks" }, { timeout: 10000 }));
-    await screen.findByText("Waiting for the agent phase", {}, { timeout: 10000 });
+    await screen.findByText("Waiting for the agent workflow", {}, { timeout: 10000 });
     const runId = window.location.hash.split("/")[2];
     const history = await api.history(runId);
     expect(history.approvals.map((a) => a.kind)).toEqual(["approval", "reapproval"]);

@@ -1,19 +1,28 @@
 # Roadmap
 
-Delivery is split into milestones. Each one ends with a reviewable result and an approval gate, and no milestone starts before the previous one is approved. The full gate definitions are in the [product specification, section 14](specification/product-specification-v4.1.md#14-required-milestones--gated-incremental-development).
+## Delivered
 
-| Milestone | Adds | Status |
-| --- | --- | --- |
-| 0 | Product specification and decision register | Approved |
-| 0.1 | Engineering knowledge base (`_ENGINEERING_KB/`) | Complete |
-| 0.2 | Synthetic two-object DOMD and CSVs (`_FIXTURES/`), independent expected outcomes (`eval/`), service-principal, Unity Catalog permission and per-run schema design, permission-readiness checklist. Offline only | Complete |
-| 1 | FastAPI business services: intake, provisioning, ingestion, static scan, artifacts, jobs, QA evidence. Permission checks mocked | Complete |
-| 2 | Tool prioritization and a minimal typed tool surface ([tool inventory](tools/tool-inventory.md)) | Complete |
-| 3 | React + TypeScript UI with clearly labelled mock events ([review](history/phase-3-frontend-review.md)) | Complete |
-| 4 | Frontend and backend integration, without Claude ([report](history/phase-4-integration-report.md), [API](api/agentic-entry-apis.md)) | Complete |
-| 5 | LangGraph harness design review, including permission design review ([design](design/agent-harness.md), [approval checklist](history/phase-5-approval-checklist.md)) | Approved |
-| 6 | Harness implementation; limited live Databricks checks only after explicit authorization ([evidence](history/phase-6-implementation-evidence.md)) | Complete; live runs on serverless confirmed |
-| 7 | End-to-end tests, including formal security and permission tests ([matrix](quality/e2e-test-matrix.md), [final review](history/phase-7-final-review.md)) | Offline suite complete; first live end-to-end run succeeded ([report](report/poc-report.md)) |
-| 8 | Improvements driven by evidence: live runs of the alternate, negative and scope cases, repeat-run stability, cost tuning | Next |
+| Capability | Where |
+| --- | --- |
+| Product specification and decision register | [Decision register](quality/knowledge-base-coverage.md#risk-and-decision-register) |
+| Engineering knowledge base | [`knowledge-base/`](../knowledge-base/README.md) |
+| Synthetic datasets and an independent offline evaluator | [`sample-data/`](../sample-data/README.md), [`eval/`](../eval/README.md) |
+| Databricks platform design: service principals, Unity Catalog permissions, per-run schemas | [Platform design](platform/README.md) |
+| Backend services: intake, provisioning, ingestion, static scan, artifacts, jobs, QA evidence | [`app/backend/`](../app/backend/README.md) |
+| Typed tool surface for the model roles | [Tool inventory](tools/tool-inventory.md) |
+| React UI connected to the backend | [`app/frontend/`](../app/frontend/) |
+| LangGraph harness with planning, Development, QA, repair and reporting roles | [Agent harness](design/agent-harness.md), [prompts](../prompts/README.md) |
+| Live execution on Databricks serverless with per-run authorization | [Live readiness](operations/live-readiness.md) |
+| Offline end-to-end test matrix and security probes | [Test matrix](quality/e2e-test-matrix.md), [probes](quality/security-and-recovery-probes.md) |
+| First live end-to-end run: two objects built, tested and signed off | [POC report](report/poc-report.md) |
 
-Standing decisions that shape this plan are recorded in the [decision register](quality/knowledge-base-coverage.md#risk-and-decision-register).
+## Next
+
+| Item | Purpose |
+| --- | --- |
+| Live runs of the alternate dataset and the negative and scope cases | Show behaviour beyond the flagship, against the offline evaluator |
+| Repeated flagship runs | Measure pass-rate stability, elapsed time and cost variance |
+| Remaining live checks (T1, T3–T7, T10, T11, T14–T17) | Complete the [test matrix](quality/e2e-test-matrix.md) with live evidence |
+| Smaller model for planning and reporting | Lower cost per run |
+| Multi-user deployment with workspace sign-in | Move beyond a local single-user tool |
+| Scheduling and incremental loads | Production-style operation |

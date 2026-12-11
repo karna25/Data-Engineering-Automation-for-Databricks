@@ -10,7 +10,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 
 const out = resolve(process.argv[2] ?? "smoke-output");
 const repo = resolve(process.cwd(), "..", "..");
-const fixtures = join(repo, "_FIXTURES", "flagship");
+const fixtures = join(repo, "sample-data", "flagship");
 const ui = "http://127.0.0.1:5173/";
 const log = (...a) => console.log(...a);
 
@@ -33,10 +33,10 @@ await page.screenshot({ path: join(out, "1-intake.png"), fullPage: true });
 await page.getByLabel(/I approve these objects/).check();
 await page.getByRole("button", { name: "Approve", exact: true }).click();
 await page.getByRole("button", { name: "Run safe checks" }).click();
-await page.getByText("Waiting for the agent phase").first().waitFor();
+await page.getByText("Waiting for the agent workflow").first().waitFor();
 await page.getByRole("list", { name: "Safe start steps" }).locator("li").nth(3).waitFor();
 for (const li of await page.getByRole("list", { name: "Safe start steps" }).locator("li").all()) log(`[start] ${(await li.innerText()).replace(/\s+/g, " ")}`);
-await page.screenshot({ path: join(out, "2-awaiting-agent-phase.png"), fullPage: true });
+await page.screenshot({ path: join(out, "2-awaiting-agent-workflow.png"), fullPage: true });
 
 await page.getByText(/Try the clarification and scope-change screens/).click();
 await page.getByRole("button", { name: "Ask a test clarification" }).click();

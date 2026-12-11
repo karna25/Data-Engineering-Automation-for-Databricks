@@ -65,7 +65,7 @@ export function StepList({ steps }: { steps: StartStep[] }) {
   );
 }
 
-/** Shown once a run is approved: the safe, non-AI steps this phase allows. */
+/** Shown once a run is approved: the safe, non-AI steps that need no model. */
 export function StartPanel({ run, adapter, onDone }: { run: RunSummary; adapter: AdapterStatus | null; onDone: () => void }) {
   const api = useApi();
   const [busy, setBusy] = useState(false);
@@ -98,7 +98,7 @@ export function StartPanel({ run, adapter, onDone }: { run: RunSummary; adapter:
             : "Create the per-run schemas and load the raw sources into Bronze in the fake workspace (labelled MOCK)."}
         </li>
       </ol>
-      <p className="muted">The run then waits for the agent phase, which adds planning, notebook generation and jobs.</p>
+      <p className="muted">The run then waits for the agent workflow, which adds planning, notebook generation and jobs.</p>
       <ErrorNote message={error} />
       <button className="primary" onClick={start} disabled={busy}>{busy ? "Running safe checks…" : "Run safe checks"}</button>
     </Card>
@@ -127,7 +127,7 @@ function TestEvents({ run, onDone }: { run: RunSummary; onDone: () => void }) {
   return (
     <details className="test-events">
       <summary><Pill tone="wait">TEST EVENT</Pill> Try the clarification and scope-change screens</summary>
-      <p className="muted">These events are labelled as tests in the timeline. They stand in for questions Claude will raise in the agent phase.</p>
+      <p className="muted">These events are labelled as tests in the timeline. They stand in for questions Claude raises during the agent workflow.</p>
       <div className="row">
         <select aria-label="Test object" value={objectId} onChange={(e) => setObjectId(e.target.value)}>
           {run.objects.map((o) => <option key={o.object_id} value={o.object_id}>{o.object_id}</option>)}
@@ -146,9 +146,9 @@ function TestEvents({ run, onDone }: { run: RunSummary; onDone: () => void }) {
 
 export function AgentPhasePanel({ run, events, adapter, onDone }: { run: RunSummary; events: RunEvent[]; adapter: AdapterStatus | null; onDone: () => void }) {
   return (
-    <Card title="Waiting for the agent phase" actions={<Pill tone="wait">{label(run.status)}</Pill>}>
+    <Card title="Waiting for the agent workflow" actions={<Pill tone="wait">{label(run.status)}</Pill>}>
       <p>
-        The safe checks are done. Planning, notebook generation, Development and QA jobs are added in a later phase, so <strong>no Development, QA
+        The safe checks are done. Planning, notebook generation, Development and QA jobs run only when the agent workflow is switched on (<code>DBXAUTO_AGENT_PHASE</code>), so <strong>no Development, QA
         or job step has started</strong> and no model has been called.
       </p>
       <StepList steps={startSteps(events)} />

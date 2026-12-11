@@ -1,10 +1,10 @@
 # Model gateway, budget, security and data plane
 
-Design only. Sections D, G and H of the Phase 5 prompt.
+The model gateway, the per-run budget, the failure taxonomy, the security model and the data plane.
 
 ## D. Model gateway
 
-The gateway is a small module (`dbxauto/model_gateway.py` in Phase 6). It wraps the official Anthropic Python SDK and nothing else, with no multi-provider layer.
+The gateway is a small module (`dbxauto/model_gateway.py`). It wraps the official Anthropic Python SDK and nothing else, with no multi-provider layer.
 
 | Concern | Design |
 | --- | --- |
@@ -22,7 +22,7 @@ The gateway is a small module (`dbxauto/model_gateway.py` in Phase 6). It wraps 
 
 ### Prices used for estimates
 
-The figures below come from Anthropic's model reference as cached on 2026-11-03. They are **UNVERIFIED for production use** and must be re-checked against the pricing page and the Models API at the start of Phase 6 (checklist item P-3).
+The figures below come from Anthropic's model reference as cached on 2026-11-03. They are **UNVERIFIED for production use** and must be re-checked against the pricing page and the Models API before paid use.
 
 | Model ID | Input per million | Output per million | Cache read per million | Max output |
 | --- | --- | --- | --- | --- |
@@ -48,9 +48,9 @@ The amount is the configuration value `Caps.model_budget_usd`, shown to the pers
 
 **Protected reserve.** Each other object still in progress keeps its *minimum completion reserve*: the worst case of one QA generation call. This keeps one object from consuming the whole budget (T8 and T9).
 
-**Illustrative per-phase guide.** The figures are illustrative and are *not* five separate caps. They steer the defaults for `max_tokens` and turn limits, and they show in the UI how spend is going. The only hard limit is the configured total.
+**Illustrative per-role guide.** The figures are illustrative and are *not* five separate caps. They steer the defaults for `max_tokens` and turn limits, and they show in the UI how spend is going. The only hard limit is the configured total.
 
-| Phase | Share |
+| Role | Share |
 | --- | --- |
 | Planning | 10% |
 | Development generation | 35% |
@@ -60,11 +60,11 @@ The amount is the configuration value `Caps.model_budget_usd`, shown to the pers
 
 **What fits.** Each tool-loop turn is one request, planned at about 20,000 input tokens (8,000 of them cached) and 4,000 output tokens, with a worst case at the 15,000-token output ceiling. A clean two-object run is about 21 turns, a typical run with one Development and one QA repair 28 to 32 turns, and a run that uses every repair round about 50 turns with longer contexts. The configured budget should cover the worst case with room for the pre-call holds. With `claude-sonnet-5-5` the same run costs about half as much. Choosing the model is a decision for the person and is listed in the decision register. The worst-case check makes either choice safe: the run stops instead of overspending.
 
-**Reporting the estimate.** The approval screen shows the estimate range and the per-call worst case. The run screen shows estimated spend, holds and the remaining budget, already wired in Phase 4 as the model-call ledger.
+**Reporting the estimate.** The approval screen shows the estimate range and the per-call worst case. The run screen shows estimated spend, holds and the remaining budget from the model-call ledger.
 
-### Prompt caching: evaluated, not presumed
+### Prompt caching
 
-Stable prefixes are candidates for caching: the tool list, the role prompt, the knowledge pages and the object contract within one node's turns. In Phase 6 the gateway records cache-read and cache-write tokens on every call. Caching is turned on per role only if a Phase 7 measurement on the flagship shows a lower estimated cost per completed object without a quality change. Isolation is unaffected: a cache is per request prefix, and QA requests never share a prefix with Development requests.
+Stable prefixes are cached: the tool list, the role prompt, the knowledge pages and the object contract within one node's turns. The gateway turns on automatic prompt caching for every call and records cache-read and cache-write tokens. On the flagship run caching cut the input-side cost by about 61% (about 35% of total run cost); see the [POC report](../report/poc-report.md). Isolation is unaffected: a cache is per request prefix, and QA requests never share a prefix with Development requests.
 
 ## G. Failure taxonomy and bounded remediation
 
@@ -90,7 +90,7 @@ Every repair produces a new immutable revision with `parent_id`, a stored diff, 
 | Control | What it gives | What it does not give |
 | --- | --- | --- |
 | Static pre-import scan (`scanner.py`) | Rejects known-dangerous patterns before import: shell, `subprocess`, `os.system`, network clients, `dbutils.secrets`, writes outside the run's curated schema or evidence path, `DROP` or `GRANT`, hard-coded schema names, missing widgets | Cannot prove safety. Obfuscation, dynamic strings and new APIs can evade it. It is a first filter, not the boundary |
-| Run-as containment (the real boundary) | Development can write only `run_<id>_curated`; QA can only read and write the evidence volume; the orchestrator is never run-as | Depends on correct Unity Catalog grants, verified in Phase 6 against the readiness checklist |
+| Run-as containment (the real boundary) | Development can write only `run_<id>_curated`; QA can only read and write the evidence volume; the orchestrator is never run-as | Depends on correct Unity Catalog grants, verified by the preflight against the readiness checklist |
 | No personal tokens at runtime | Only the orchestrator's machine-to-machine credential is on the backend host. Notebooks get no secret scope, and the scanner rejects secret access | A workspace admin could still grant broader rights by mistake; the readiness check looks for this |
 | `poc_dev` per-run schemas | Run isolation (T17), easy clean-up, no shared tables | Catalog-level privileges must be kept minimal by an admin |
 | QA writes evidence only | QA cannot change curated or Bronze data, so it cannot "fix" what it tests | Read access to Bronze and curated is required by design |

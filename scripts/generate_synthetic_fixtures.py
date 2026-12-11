@@ -567,7 +567,7 @@ def manifest_entry(folder: Path, root: Path, kind: str, description: str) -> dic
 
 def main(root: Path = ROOT) -> None:
     random.seed(SEED)  # no random values today; kept so any future filler stays reproducible
-    fx = root / "_FIXTURES"
+    fx = root / "sample-data"
     entries = []
 
     write_csvs(fx / "flagship", FLAGSHIP_SOURCES)

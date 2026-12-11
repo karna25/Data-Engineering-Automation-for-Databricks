@@ -12,7 +12,7 @@ from dbxauto.evidence import verdict_of
 from dbxauto.runs import Approval, RunManager
 
 ROOT = Path(__file__).resolve().parents[2]
-FLAGSHIP = ROOT / "_FIXTURES" / "flagship"
+FLAGSHIP = ROOT / "sample-data" / "flagship"
 
 DEV_NOTEBOOK = '''# Databricks notebook source
 # test-behavior: {behavior}

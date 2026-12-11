@@ -1,6 +1,6 @@
 """Build the UI's mock catalog from the synthetic fixtures (names, sheets, columns, row counts, intake reports).
 
-The mock frontend uses this so its sample data always matches _FIXTURES/. It runs the real deterministic
+The mock frontend uses this so its sample data always matches sample-data/. It runs the real deterministic
 intake and contract extraction; it never reads eval/.
 
 Usage: python scripts/build_ui_mock_catalog.py
@@ -18,17 +18,17 @@ from dbxauto.contracts import extract_contract  # noqa: E402
 from dbxauto.intake import run_intake  # noqa: E402
 
 BUNDLES = {
-    "flagship": ("_FIXTURES/flagship", "Flagship: clinic encounters and claims"),
-    "alternate": ("_FIXTURES/alternate", "Alternate: grouped-header workbook with a lookup sheet"),
-    "s01_one_object": ("_FIXTURES/scope_cases/s01_one_object", "One object (development slice)"),
-    "s02_three_objects": ("_FIXTURES/scope_cases/s02_three_objects", "Three objects (outside POC scope)"),
-    "s03_no_object_inventory": ("_FIXTURES/scope_cases/s03_no_object_inventory", "No object inventory"),
-    "n07_workbook_csv_mismatch": ("_FIXTURES/negative/n07_workbook_csv_mismatch", "Workbook and CSV names disagree"),
+    "flagship": ("sample-data/flagship", "Flagship: clinic encounters and claims"),
+    "alternate": ("sample-data/alternate", "Alternate: grouped-header workbook with a lookup sheet"),
+    "s01_one_object": ("sample-data/scope_cases/s01_one_object", "One object (development slice)"),
+    "s02_three_objects": ("sample-data/scope_cases/s02_three_objects", "Three objects (outside POC scope)"),
+    "s03_no_object_inventory": ("sample-data/scope_cases/s03_no_object_inventory", "No object inventory"),
+    "n07_workbook_csv_mismatch": ("sample-data/negative/n07_workbook_csv_mismatch", "Workbook and CSV names disagree"),
 }
 
 
 def main() -> None:
-    out = {"_about": "Generated from _FIXTURES by scripts/build_ui_mock_catalog.py. Sample data for the mock UI only.", "bundles": {}}
+    out = {"_about": "Generated from sample-data by scripts/build_ui_mock_catalog.py. Sample data for the mock UI only.", "bundles": {}}
     for key, (rel, title) in BUNDLES.items():
         folder = ROOT / rel
         files = {p.name: p.read_bytes() for p in sorted(folder.glob("*.csv"))}

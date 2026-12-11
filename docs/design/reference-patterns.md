@@ -26,7 +26,7 @@ Structural patterns observed in real-world mapping workbooks and Databricks note
 
 - Run flag; test properties (report location, tester, test-case ID); inline synthetic input rows loaded into temp views; inline expected output rows; invoking the target notebook in test mode; asserting an "OK" exit status; expected-versus-actual comparison; HTML report.
 
-## How Databricks Automation adapts them
+## How Data Engineering Automation for Databricks adapts them
 
 | Observed pattern | Decision in this project |
 | --- | --- |

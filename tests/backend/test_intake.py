@@ -4,7 +4,7 @@ import pytest
 
 from dbxauto.intake import run_intake
 
-FX = Path(__file__).resolve().parents[2] / "_FIXTURES"
+FX = Path(__file__).resolve().parents[2] / "sample-data"
 
 
 def _intake(d: Path):

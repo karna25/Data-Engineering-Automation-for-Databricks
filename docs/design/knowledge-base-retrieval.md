@@ -1,14 +1,14 @@
-# Proposed KB retrieval procedure (Phase 0.1 proposal)
+# Knowledge-base retrieval
 
-Status: **proposal for design review** (Spec §5 retrieval approach; §13 knowledge/contract retrieval row). Nothing here is implemented in Phase 0.1.
+How the model roles retrieve engineering knowledge (Spec §5 retrieval approach; §13 knowledge/contract retrieval row). Implemented in `app/backend/dbxauto/knowledge.py`.
 
 ## Procedure
 
 1. **Structured DOMD contract first.** After approval, retrieve the approved per-object contract by key (`run_id`, `object_id`, contract revision hash): fields, lineage, rules with rule IDs, joins, grain, clarifications. This is the highest-authority runtime context below the raw DOMD itself.
-2. **Topic-filtered Markdown KB second.** Retrieve KB pages by **category + tag + role**, using the front matter of each topic file (see [manifest](../../_ENGINEERING_KB/manifest.md)). Simple Markdown/keyword search over the filtered set is enough for a KB of this size (57 topic files).
+2. **Topic-filtered Markdown KB second.** Retrieve KB pages by **category + tag + role**, using the front matter of each topic file (see [manifest](../../knowledge-base/manifest.md)). Simple Markdown/keyword search over the filtered set is enough for a KB of this size (57 topic files).
 3. **Cite.** When a decision relies on a KB page, cite the page `id` and section in the decision log (Spec §5).
-4. **RAG/vector DB is optional.** Add local embeddings (for example Chroma) only if a later phase shows large or unstructured supplemental documents that keyword retrieval cannot serve, and record that evidence in the register first (Spec §5, §13).
-5. **Always exclude `eval/`.** No runtime tool, index or prompt may read `eval/` (answer keys, mutation scripts, evaluator). Indexers should take an allowlist of folders (`_ENGINEERING_KB/` and the run's contract store), not a denylist, so a new folder is excluded by default.
+4. **RAG/vector DB is optional.** Add local embeddings (for example Chroma) only if measurements show large or unstructured supplemental documents that keyword retrieval cannot serve, and record that evidence in the register first (Spec §5, §13).
+5. **Always exclude `eval/`.** No runtime tool, index or prompt may read `eval/` (answer keys, mutation scripts, evaluator). Indexers should take an allowlist of folders (`knowledge-base/` and the run's contract store), not a denylist, so a new folder is excluded by default.
 6. **Bound the context.** Retrieve whole small pages rather than fragments, so decision rules and their escalation sections stay together; drop pages outside the role's scope before ranking.
 
 ## Per-role retrieval scope

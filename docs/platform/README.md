@@ -1,6 +1,6 @@
 # Platform design
 
-How Databricks Automation uses a Databricks workspace. These documents are the design that the backend implements; nothing here has been provisioned or tested against a live workspace yet.
+How Data Engineering Automation for Databricks uses a Databricks workspace. These documents are the design that the backend implements. It was confirmed against a live workspace by the first live runs; see [live readiness](../operations/live-readiness.md).
 
 | Document | Contents |
 | --- | --- |
@@ -10,4 +10,4 @@ How Databricks Automation uses a Databricks workspace. These documents are the d
 | [Permission-readiness checklist](permission-readiness-checklist.md) | What must be verified, how, and when, before any live run |
 | [DOMD format](domd-format.md) | Supported workbook sheets, column aliases and discovery rules |
 
-Statements marked `UNVERIFIED` depend on current Databricks behavior and must be confirmed against the workspace before the first live run.
+Statements marked `UNVERIFIED` depend on current Databricks behavior and must be confirmed against each new workspace, for example with `START_POC.cmd --preflight`.

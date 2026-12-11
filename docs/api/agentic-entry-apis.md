@@ -22,7 +22,7 @@ Every refused request returns `{"detail": {"code": "...", "message": "..."}}`. T
 | 422 | `validation` | The request body failed schema validation |
 | 429 | `rate_limited` | More than 20 runs created in a minute |
 | 500 | `evidence_corrupt` | Stored content no longer matches its recorded hash |
-| 501 | `NOT_IMPLEMENTED_AGENT_PHASE` | A harness step that arrives with the agent phase |
+| 501 | `NOT_IMPLEMENTED_AGENT_PHASE` | A harness step called while the agent workflow is switched off |
 | 503 | `adapter_unavailable` | Live Databricks is not enabled |
 
 ## Endpoints
@@ -62,13 +62,13 @@ Each event has `seq`, `run_id`, `at` (UTC), `kind`, `object_id`, `payload` (stat
 - `live`: observed from Databricks.
 - `test`: a labelled test event.
 
-## Changes from the Phase 1 API
+## Changes from the first API version
 
 | Change | What it does |
 | --- | --- |
 | New endpoints | `start`, `adapter-status`, `decision`, `test-events`, `cancel/confirm`, `history`, `model-calls`, and run-scoped artifact content |
 | `approve` | Takes an optional `object_ids`. Leaves the run `approved` (it used to be `running`). Keeps every approval version |
-| `provision`, `ingest`, `notebooks`, `run` | Answer `501 NOT_IMPLEMENTED_AGENT_PHASE` until the agent phase is enabled (`DBXAUTO_AGENT_PHASE=true`) |
+| `provision`, `ingest`, `notebooks`, `run` | Answer `501 NOT_IMPLEMENTED_AGENT_PHASE` until the agent workflow is enabled (`DBXAUTO_AGENT_PHASE=true`) |
 | `stream` | Event name is now `run_event`. Adds resume from `Last-Event-ID`, heartbeats, bounded batches and `end` and `reset` events |
 | `evidence` | Adds `assertions`, `hash_status` and `provenance` |
 | Errors | All errors use the structured `code` and `message` format |

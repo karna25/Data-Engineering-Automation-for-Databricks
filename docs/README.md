@@ -53,10 +53,8 @@
 | [Knowledge-base coverage](quality/knowledge-base-coverage.md) | Requirement traceability, open questions and the decision register |
 | [Knowledge-base verification](quality/kb-verification-report.md) | Automated documentation checks and results |
 
-## Specification and history
+## Roadmap
 
 | Page | What it covers |
 | --- | --- |
-| [Product specification v4.1](specification/product-specification-v4.1.md) | The source of every policy |
 | [Roadmap](roadmap.md) | Milestones and status |
-| [Development history](history/) | Milestone reviews and evidence: [frontend review](history/phase-3-frontend-review.md), [integration](history/phase-4-integration-report.md), [design approval](history/phase-5-approval-checklist.md), [harness implementation](history/phase-6-implementation-evidence.md), [end-to-end preparation](history/phase-7-final-review.md) and [execution evidence](history/phase-7-execution-evidence.md) |

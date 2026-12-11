@@ -1,10 +1,10 @@
-# Phase 7 security, failure and recovery probes (Stage E, offline)
+# Security, failure and recovery probes
 
-All probes ran offline, on the fake workspace with scripted Claude. They used the Phase 0.2 negative and scope fixtures as inputs; the clean flagship was never edited to create failures. Live probes need separate approval and their own run isolation.
+All probes ran offline, on the fake workspace with scripted Claude. They used the negative and scope fixtures as inputs; the clean flagship was never edited to create failures. Live probes need separate approval and their own run isolation.
 
 ## Intake and approval gates (T3, T4)
 
-`test_intake_and_approval_gate_per_fixture` covers each fixture below. The expected handling was written from the Phase 0.2 fixture descriptions.
+`test_intake_and_approval_gate_per_fixture` covers each fixture below. The expected handling was written from the fixture descriptions.
 
 | Fixture | Intake scope | Approval |
 | --- | --- | --- |
@@ -58,8 +58,8 @@ All probes ran offline, on the fake workspace with scripted Claude. They used th
 | Rerun of the same Development revision | New idempotency key (attempt 2); no duplicate target keys |
 | Cancel while Databricks has not yet confirmed | `cancellation_pending` with both jobs unconfirmed; becomes `cancelled` once the jobs report terminal |
 | Two runs on one fixture | Separate schemas; first run's tables and evidence intact |
-| Tampered or missing evidence | `qa_error`, never `qa_passed` (Phase 1 tests) |
+| Tampered or missing evidence | `qa_error`, never `qa_passed` (run-flow tests) |
 
 ## Still needs live evidence
 
-These need live runs: least-privilege on real Unity Catalog (T11), real Delta idempotency (T14), and cancel reaching real jobs (T15). Claude's own handling of the source-grain trap and of ambiguous or violating data (T4, T5, T7) also needs live runs. Those runs are listed in the live run plan in [the final review](../history/phase-7-final-review.md).
+These need live runs: least-privilege on real Unity Catalog (T11), real Delta idempotency (T14), and cancel reaching real jobs (T15). Claude's own handling of the source-grain trap and of ambiguous or violating data (T4, T5, T7) also needs live runs. They are listed in the [POC report's next steps](../report/poc-report.md#9-recommendations-and-next-steps).

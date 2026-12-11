@@ -9,7 +9,7 @@ import pytest
 from openpyxl import load_workbook
 
 ROOT = Path(__file__).resolve().parents[2]
-FX = ROOT / "_FIXTURES"
+FX = ROOT / "sample-data"
 
 
 def _load(name, path):
@@ -37,12 +37,12 @@ def rows(path):
 def test_regeneration_is_identical(tmp_path):
     gen.main(tmp_path)
     for p in FX.rglob("*"):
-        other = tmp_path / "_FIXTURES" / p.relative_to(FX)
+        other = tmp_path / "sample-data" / p.relative_to(FX)
         if p.suffix == ".csv":
             assert p.read_bytes() == other.read_bytes(), p
         elif p.suffix == ".xlsx":
             assert cells(p) == cells(other), p  # .xlsx bytes embed a timestamp; compare cell contents
-    assert json.loads((FX / "fixture_manifest.json").read_text()) == json.loads((tmp_path / "_FIXTURES/fixture_manifest.json").read_text())
+    assert json.loads((FX / "fixture_manifest.json").read_text()) == json.loads((tmp_path / "sample-data/fixture_manifest.json").read_text())
 
 
 def test_validator_passes():

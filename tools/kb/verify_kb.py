@@ -1,8 +1,8 @@
-"""Documentation-only verification for the Phase 0.1 KB. Python standard library only.
+"""Documentation verification for the knowledge base and docs. Python standard library only.
 Usage: python3 -I verify_kb.py <repo_root>"""
 import sys, re, pathlib, collections
 root = pathlib.Path(sys.argv[1]).resolve()
-kb = root / "_ENGINEERING_KB"
+kb = root / "knowledge-base"
 fails = collections.Counter()
 def report(check, ok, msg):
     if not ok: fails[check] += 1
@@ -148,7 +148,7 @@ report(7, len(ids) >= 60, f"crosswalk rows: {len(ids)}")
 for oq in [f"OQ-{i:02d}" for i in range(1,19)]:
     report(7, f"| {oq} |" in cov, f"open question {oq} in register")
 for d in [f"R17-{i}" for i in range(1,10)]:
-    report(7, f"| {d} |" in cov, f"IDEA §17 item {d} in register")
+    report(7, f"| {d} |" in cov, f"Spec §17 item {d} in register")
 
 # Check 8: UNVERIFIED markers
 print("== Check 8: UNVERIFIED markers")

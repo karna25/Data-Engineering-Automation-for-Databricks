@@ -239,7 +239,7 @@ def create_app(manager: RunManager | None = None, *, reconcile: bool = True, har
     def agent_phase_only():
         if not mgr.s.agent_phase_enabled:
             raise error(501, "NOT_IMPLEMENTED_AGENT_PHASE",
-                        "notebook generation, jobs and step-wise harness calls arrive with the agent phase; use POST /api/runs/{run_id}/start")
+                        "notebook generation, jobs and step-wise harness calls run only when the agent workflow is enabled; use POST /api/runs/{run_id}/start")
 
     @app.get("/api/health")
     def health():

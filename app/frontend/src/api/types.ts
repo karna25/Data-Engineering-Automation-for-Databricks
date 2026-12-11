@@ -44,7 +44,7 @@ export interface Api {
   getIntake(runId: string): Promise<IntakeReport>;
   confirmObjects(runId: string, objectIds: string[]): Promise<IntakeReport>;
   approve(runId: string, body: ApproveRequest): Promise<Approval>;
-  /** The safe non-AI start: re-check intake and adapters, provision and load Bronze, then wait for the agent phase. */
+  /** The safe non-AI start: re-check intake and adapters, provision and load Bronze, then wait for the agent workflow. */
   start(runId: string): Promise<StartResult>;
   cancel(runId: string): Promise<CancelResult>;
   confirmCancel(runId: string): Promise<CancelResult>;

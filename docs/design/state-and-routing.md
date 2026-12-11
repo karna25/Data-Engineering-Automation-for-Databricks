@@ -1,6 +1,6 @@
 # Agent harness: state and routing
 
-Design only. Section B of the Phase 5 prompt. Node names follow the prompt. The LangGraph calls named here (`interrupt`, resume commands, the SQLite checkpointer) must be checked against the approved LangGraph release before Phase 6 code is written; see the [approval checklist](../history/phase-5-approval-checklist.md).
+The LangGraph graph that runs each approved run: topology, node contracts, state, interrupts and roll-up. It uses LangGraph's `interrupt`, resume commands and the SQLite checkpointer from the pinned release (see `constraints.txt`).
 
 ## Order is a safety property
 
@@ -153,9 +153,9 @@ Object states are the 21 states of spec §10E, already in `states.py`. The run s
 
 The graph never sets a run status directly. It changes object states through the run manager, and the roll-up follows.
 
-Two additions for Phase 6:
+Two rules for the agent harness:
 
-- **Waiting objects during the agent phase.** When the run is in the agent phase and an object is waiting, the run status follows the roll-up (`awaiting_clarification` or `awaiting_human_decision`). In Phase 4 the run stayed `awaiting_agent_phase`, a known limit noted in the integration report.
+- **Waiting objects during the agent workflow.** When the agent workflow is running and an object is waiting, the run status follows the roll-up (`awaiting_clarification` or `awaiting_human_decision`).
 - **Graph entry.** `approved → running` happens in `authorize` on the graph's first entry, not in the API.
 
 Signoff stays separate from technical state. Only a person records it, and it never changes object state.

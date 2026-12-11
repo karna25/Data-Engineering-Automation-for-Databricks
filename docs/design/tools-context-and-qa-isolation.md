@@ -1,6 +1,6 @@
 # Tools, context and QA isolation
 
-Design only. Sections E and F of the Phase 5 prompt, and the context part of section D. The tools are the Phase 2 P1 shortlist in `app/backend/dbxauto/tools.py`, unchanged in substance; see the [tool inventory](../tools/tool-inventory.md).
+The tools each model role may call, the controlled tool loop, how context is built, and how QA and repair stay isolated. The tools are the essential set in `app/backend/dbxauto/tools.py`; see the [tool inventory](../tools/tool-inventory.md).
 
 ## Tool inventory for the harness
 
@@ -27,7 +27,7 @@ Common to every tool:
 | `get_qa_evidence` | `object_id` | read only | local ledger | verdict, hash status, assertions (bounded) | 15 s | `not_allowed` (Development roles) |
 | `get_run_summary` | none | read only | local | statuses, counts, costs | 10 s | none |
 
-**Change for Phase 6: no submission from the model.** `run_notebook` stays in the catalog, but the graph does not offer it to generation and repair roles. Submission is the deterministic `submit_*` node after both revisions are scanned. The tool remains for a possible later role that drives its own test runs, behind the same checks. Offering fewer chargeable choices to the model is the safer default.
+**No submission from the model.** `run_notebook` stays in the catalog, but the graph does not offer it to generation and repair roles. Submission is the deterministic `submit_*` node after both revisions are scanned. The tool remains for a possible later role that drives its own test runs, behind the same checks. Offering fewer chargeable choices to the model is the safer default.
 
 ### Controlled tool loop
 
@@ -67,7 +67,7 @@ run_role(node, role, context, tools, max_turns = 12):
 3. **Knowledge-base topic pages.** Chosen by the role's scope and the contract's rule types, for example financial arithmetic, decimal precision, or source grain before aggregation.
 4. **Role prompt sections** (below).
 
-**Vector search** is not part of the design. The knowledge base is about 60 short pages with categories and tags. Keyword search plus explicit page choice is enough until retrieval misses are measured in Phase 7 or 8.
+**Vector search** is not part of the design. The knowledge base is about 60 short pages with categories and tags. Keyword search plus explicit page choice is enough until retrieval misses are measured or 8.
 
 **Limits:**
 
@@ -85,11 +85,11 @@ run_role(node, role, context, tools, max_turns = 12):
 
 It drops earlier tool results first. It is done by the harness: old tool results are replaced with one-line summaries written by code. Nothing is rewritten by the model.
 
-**`eval/`** is never retrievable. The knowledge base root is fixed to `_ENGINEERING_KB/`, the API denies `eval/` paths, and no tool takes a path.
+**`eval/`** is never retrievable. The knowledge base root is fixed to `knowledge-base/`, the API denies `eval/` paths, and no tool takes a path.
 
 ### Role prompts by section
 
-Each role prompt has the same sections. Contents are written in Phase 6 and reviewed against the knowledge base:
+Each role prompt has the same sections. Contents are reviewed against the knowledge base; the current text is in [`prompts/`](../../prompts/README.md):
 
 1. **Role and goal.** One paragraph.
 2. **What you may use.** The role's tools and when to use each.
@@ -158,5 +158,5 @@ The QA generation role receives only:
 
 ## Known limits
 
-- **Shared knowledge.** Isolation is of inputs, not of knowledge. Both roles read the same DOMD, so a DOMD error can make both notebooks wrong in the same way. That is why QA failures go to a person and why the offline evaluator exists. See [known independence limits](../../_ENGINEERING_KB/qa-independence/known-independence-limits.md).
+- **Shared knowledge.** Isolation is of inputs, not of knowledge. Both roles read the same DOMD, so a DOMD error can make both notebooks wrong in the same way. That is why QA failures go to a person and why the offline evaluator exists. See [known independence limits](../../knowledge-base/qa-independence/known-independence-limits.md).
 - **Paraphrase.** The absence check catches identifiers and copied code, not paraphrase. Paraphrase is prevented by never giving QA the Development material in the first place.

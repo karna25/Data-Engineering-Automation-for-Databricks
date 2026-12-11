@@ -145,7 +145,7 @@ main { padding: 16px 20px; min-width: 0; }
   .grid-2, .grid-side { grid-template-columns: 1fr; }
 }
 
-/* Phase 4: safe start, connections, test events, uploads */
+/* Safe start, connections, test events, uploads */
 .ident { display: inline-flex; gap: 4px; align-items: center; margin-right: 12px; }
 .start-steps { margin: 8px 0; padding-left: 20px; }
 .start-steps li { margin: 6px 0; }

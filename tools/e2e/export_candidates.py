@@ -1,9 +1,9 @@
-"""Deterministic export of a run's curated tables for the independent offline evaluator (Phase 7).
+"""Deterministic export of a run's curated tables for the independent offline evaluator.
 
 This is a trusted testing step, not an agent tool and not a model call. It reads each approved object's curated table
 as the orchestrator principal and writes `<object_id>.csv` plus `candidate.json` to a folder outside every path the
-runtime can read. The evaluator (`eval/run_evaluation.py`) is then run separately; its results go into the Phase 7
-docs only, never back into a run or a prompt.
+runtime can read. The evaluator (`eval/run_evaluation.py`) is then run separately; its results go into the test
+documentation only, never back into a run or a prompt.
 
 Usage (live, once authorized):
   python tools/e2e/export_candidates.py --run-id r20261211abcd --out /path/outside/the/repo/exports/r20261211abcd
@@ -35,7 +35,7 @@ class ExportRefused(Exception):
 
 def _forbidden_roots(manager) -> list[Path]:
     """Places the runtime reads or serves: an export there could reach a prompt or a tool."""
-    return [Path(manager.s.data_dir).resolve(), REPO / "app", REPO / "_ENGINEERING_KB", REPO / "_FIXTURES", REPO / "eval",
+    return [Path(manager.s.data_dir).resolve(), REPO / "app", REPO / "knowledge-base", REPO / "sample-data", REPO / "eval",
             REPO / "docs"]
 
 

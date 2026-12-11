@@ -40,7 +40,7 @@ cd app/frontend && npm ci && npm run dev                # UI on 127.0.0.1:5173, 
 
 ## Your first run (offline)
 
-1. Open the UI and upload `_FIXTURES/flagship/domd.xlsx` with the four CSV files next to it.
+1. Open the UI and upload `sample-data/flagship/domd.xlsx` with the four CSV files next to it.
 2. Review the intake: two objects, **O01 Curated Encounter** and **O02 Curated Claim Reconciliation**.
 3. Approve the envelope. Offline, the run stops after approval with a clear status, because no model or workspace is connected.
 

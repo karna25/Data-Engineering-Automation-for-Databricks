@@ -16,7 +16,7 @@ def test_health_reports_fake_mode(mgr):
 
 
 def test_full_flow_over_http(mgr):
-    # The step-wise harness endpoints are only served once the agent phase is enabled.
+    # The step-wise harness endpoints are only served once the agent workflow is enabled.
     mgr.s = replace(mgr.s, agent_phase_enabled=True)
     c = client(mgr)
     wb, files = flagship_upload()

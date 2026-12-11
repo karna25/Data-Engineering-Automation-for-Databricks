@@ -12,7 +12,7 @@ Results of the fixture checks, run offline on 2026-12-10 with Python 3.13 and Op
 | The alternate `Lookups` sheet equals `visit_types.csv` | `scripts/validate_synthetic_fixtures.py` |
 | Each negative and scope case shows exactly the fault it was built for | `scripts/validate_synthetic_fixtures.py` (`CASE_FAULTS`) |
 | Expected outputs have exactly one non-blank row per `encounter_id` / `claim_id` | `scripts/validate_synthetic_fixtures.py` |
-| Nothing under `_FIXTURES/` contains an expected row or file | `scripts/validate_synthetic_fixtures.py` (leakage check) |
+| Nothing under `sample-data/` contains an expected row or file | `scripts/validate_synthetic_fixtures.py` (leakage check) |
 | Hand-computed values (ages around birthdays, trimmed joins, mismatches, line exceptions) | `tests/fixtures/test_evaluator.py::test_hand_checked_flagship_values` |
 | The evaluator accepts identical output, catches five kinds of mutation and reports `NOT_RUN` | `tests/fixtures/test_evaluator.py` |
 
@@ -24,7 +24,7 @@ The commands that print expected rows or values (`eval/build_expected.py`, and t
 
 ```text
 $ python scripts/generate_synthetic_fixtures.py
-wrote 13 fixtures under _FIXTURES
+wrote 13 fixtures under sample-data
 
 $ python scripts/validate_synthetic_fixtures.py
 [dataset] flagship: clean
@@ -41,7 +41,7 @@ $ python scripts/validate_synthetic_fixtures.py
 [case] s02_three_objects: object_count_3
 [case] s03_no_object_inventory: no_object_inventory
 [expected] 11 expected output files, one row per key: yes
-[leakage] expected results under _FIXTURES: none
+[leakage] expected results under sample-data: none
 RESULT: PASS
 
 $ python eval/run_evaluation.py --case flagship

@@ -20,8 +20,8 @@ cd app/frontend && npm test && npm run build  # must pass for UI changes
 ```
 
 - **Prompts.** Prompts live in `app/backend/dbxauto/prompts.py`. After a change, bump `PROMPT_VERSION` and run `python tools/prompts/export_prompts.py`.
-- **Knowledge base.** Topic pages in `_ENGINEERING_KB/` need front matter and the required sections. Rebuild the manifest with `python tools/kb/build_manifest.py .`.
-- **Documentation.** Relative links and anchors must resolve; `pytest` checks them. Docs inside `_ENGINEERING_KB/` and `docs/` contain no external links, vendor names or identifiers.
+- **Knowledge base.** Topic pages in `knowledge-base/` need front matter and the required sections. Rebuild the manifest with `python tools/kb/build_manifest.py .`.
+- **Documentation.** Relative links and anchors must resolve; `pytest` checks them. Docs inside `knowledge-base/` and `docs/` contain no external links, vendor names or identifiers.
 - **Scanner and containment.** Changes that widen what generated notebooks may do need a test that shows the new behaviour and a short rationale in the pull request.
 
 ## Rules that are never relaxed

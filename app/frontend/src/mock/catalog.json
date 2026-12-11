@@ -1,5 +1,5 @@
 {
- "_about": "Generated from _FIXTURES by scripts/build_ui_mock_catalog.py. Sample data for the mock UI only.",
+ "_about": "Generated from sample-data by scripts/build_ui_mock_catalog.py. Sample data for the mock UI only.",
  "bundles": {
   "flagship": {
    "title": "Flagship: clinic encounters and claims",

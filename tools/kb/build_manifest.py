@@ -1,6 +1,6 @@
-"""Build _ENGINEERING_KB/manifest.md from topic-file front matter (stdlib only)."""
+"""Build knowledge-base/manifest.md from topic-file front matter (stdlib only)."""
 import sys, pathlib, re
-root = pathlib.Path(sys.argv[1]) / "_ENGINEERING_KB"
+root = pathlib.Path(sys.argv[1]) / "knowledge-base"
 def fm(p):
     t = p.read_text(encoding="utf-8")
     m = re.match(r"---\n(.*?)\n---\n", t, re.S)

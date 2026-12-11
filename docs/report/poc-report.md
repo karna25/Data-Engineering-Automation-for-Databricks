@@ -37,7 +37,7 @@ Getting there took four earlier live attempts on the same day. Each one stopped 
 
 ## 3. Scope
 
-**In scope.** A local single-user application; one Databricks workspace with Unity Catalog, serverless jobs and a serverless SQL warehouse; the fictional flagship dataset in [`_FIXTURES/flagship/`](../../_FIXTURES/README.md): a DOMD workbook describing two curated objects over four CSV sources (patients, encounters, claims and claim lines; 70 rows in total).
+**In scope.** A local single-user application; one Databricks workspace with Unity Catalog, serverless jobs and a serverless SQL warehouse; the fictional flagship dataset in [`sample-data/flagship/`](../../sample-data/README.md): a DOMD workbook describing two curated objects over four CSV sources (patients, encounters, claims and claim lines; 70 rows in total).
 
 **Out of scope.** Multi-user operation, scheduling, production deployment, real or personal data, Silver-layer modelling, and streaming sources.
 
@@ -146,8 +146,7 @@ Two platform findings were confirmed along the way: the orchestrator needs **Ser
 ## 10. References
 
 - [Architecture](../architecture.md) · [Workflow](../workflow.md) · [Configuration](../configuration.md)
-- [Product specification v4.1](../specification/product-specification-v4.1.md)
-- [Engineering knowledge base](../../_ENGINEERING_KB/README.md)
+- [Engineering knowledge base](../../knowledge-base/README.md)
 - [Live readiness](../operations/live-readiness.md) · [Troubleshooting](../operations/troubleshooting.md)
 - [End-to-end test matrix](../quality/e2e-test-matrix.md) · [Security and recovery probes](../quality/security-and-recovery-probes.md)
 - [Role prompts](../../prompts/README.md)

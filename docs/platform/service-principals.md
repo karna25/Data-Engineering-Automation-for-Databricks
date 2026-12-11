@@ -1,6 +1,6 @@
 # Service principals
 
-Databricks Automation uses three OAuth machine-to-machine (M2M) service principals. No personal access tokens are used, and no credential is ever visible to the model, written to a notebook, a prompt, a log or the repository.
+Data Engineering Automation for Databricks uses three OAuth machine-to-machine (M2M) service principals. No personal access tokens are used, and no credential is ever visible to the model, written to a notebook, a prompt, a log or the repository.
 
 | Identity | Config name | Used by | Purpose |
 | --- | --- | --- | --- |
