@@ -1,7 +1,7 @@
 // Shapes returned by the backend API (app/backend/dbxauto/api.py). Keep in step with the backend.
 
 export type RunStatus =
-  | "created" | "intake_complete" | "awaiting_approval" | "running" | "awaiting_clarification"
+  | "created" | "intake_complete" | "awaiting_approval" | "approved" | "running" | "awaiting_agent_phase" | "awaiting_clarification"
   | "awaiting_human_decision" | "cancellation_pending"
   | "success" | "partial_success" | "failed" | "blocked" | "cancelled" | "budget_exhausted";
 
@@ -31,6 +31,12 @@ export interface RunObject {
 }
 
 export interface Approval {
+  version?: number;
+  kind?: "approval" | "reapproval";
+  expires_at?: string;
+  model_budget_usd?: string;
+  compute_profile?: string;
+  verification?: Record<string, string>;
   approved_by: string;
   at: string;
   object_ids: string[];
@@ -78,6 +84,9 @@ export interface IntakeReport {
   confirmed_objects?: { object_ids: string[]; by: string; at: string };
 }
 
+/** Where an event's facts came from: computed locally, the fake workspace, live Databricks, a labelled test event, or the in-browser mock. */
+export type Provenance = "local" | "mock" | "live" | "test";
+
 export interface RunEvent {
   seq: number;
   run_id: string;
@@ -86,6 +95,7 @@ export interface RunEvent {
   object_id: string | null;
   payload: Record<string, unknown>;
   synthetic: boolean;
+  provenance?: Provenance;
 }
 
 export interface Job {
@@ -142,6 +152,8 @@ export interface Clarification {
 }
 
 export interface AppConfig {
+  compute_profile?: string;
+  approval_ttl_hours?: number;
   catalog: string;
   caps: Record<string, string>;
   identities: Record<string, string>;
@@ -149,6 +161,7 @@ export interface AppConfig {
 }
 
 export interface ApproveRequest {
+  object_ids?: string[];
   approved_by: string;
   acknowledge_caps: boolean;
   allow_dev_slice?: boolean;
@@ -183,7 +196,62 @@ export interface QAAssertion {
 }
 
 export interface EvidenceDetail extends Evidence {
-  assertions?: QAAssertion[];
+  assertions?: QAAssertion[] | null;
+  hash_status?: "verified" | "mismatch" | "not_checked";
+  provenance?: Provenance;
+}
+
+export type AdapterLevel = "MOCK" | "NOT_CONFIGURED" | "UNVERIFIED" | "VERIFIED";
+
+export interface AdapterStatus {
+  databricks: {
+    adapter: "fake" | "live" | "browser";
+    status: AdapterLevel;
+    detail: string;
+    identities: Record<string, { id: string; status: string }>;
+    privileges: string;
+    compute_profile: string;
+    catalog: string;
+  };
+  model: { status: AdapterLevel; detail: string };
+  agent_phase: string;
+  test_events: boolean;
+}
+
+export interface StartStep {
+  step: string;
+  status: string;
+  provenance: Provenance;
+  detail: string;
+}
+
+export interface StartResult {
+  status: RunStatus;
+  steps: StartStep[];
+  message: string;
+}
+
+export interface CancelResult {
+  status: RunStatus;
+  unconfirmed: string[];
+  confirmed?: boolean;
+  databricks_cancel?: string;
+}
+
+export interface RunHistory {
+  run_transitions: { at: string; from_status: string | null; to_status: string; reason: string }[];
+  object_transitions: { at: string; object_id: string; from_state: string | null; to_state: string; reason: string }[];
+  approvals: { version: number; at: string; approved_by: string; kind: string; envelope: Approval }[];
+  human_decisions: { at: string; object_id: string; decision: string; by: string; notes: string }[];
+  signoffs: { at: string; object_id: string; decision: string; by: string }[];
+}
+
+export interface TestEventRequest {
+  kind: "clarification" | "scope_change";
+  object_id?: string;
+  question?: string;
+  rule_refs?: string[];
+  object_ids?: string[];
 }
 
 export type HumanDecision = "accept_finding" | "request_development_change" | "clarify_contract";

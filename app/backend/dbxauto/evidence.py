@@ -45,10 +45,11 @@ def evaluate(settings: Settings, client: DatabricksClient, ledger: Ledger, *, ru
     out = _evaluate(settings, client, run_id, object_id, qa_revision_sha, exit_value)
     s = out.summary or {}
     ledger.execute(
-        "INSERT INTO qa_evidence (run_id, object_id, submission_id, qa_revision_sha, evidence_path, claimed_sha256, actual_sha256, verdict, outcome, reason, summary_json, at)"
-        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO qa_evidence (run_id, object_id, submission_id, qa_revision_sha, evidence_path, claimed_sha256, actual_sha256, verdict, outcome, reason, summary_json, at, assertions_json)"
+        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (run_id, object_id, submission_id, qa_revision_sha, s.get("evidence_path"), s.get("evidence_sha256"),
-         (out.evidence or {}).get("_actual_sha256"), s.get("verdict"), out.outcome, out.reason, json.dumps(out.summary), now()))
+         (out.evidence or {}).get("_actual_sha256"), s.get("verdict"), out.outcome, out.reason, json.dumps(out.summary), now(),
+         json.dumps((out.evidence or {}).get("assertions")) if out.evidence and "assertions" in out.evidence else None))
     return out
 
 

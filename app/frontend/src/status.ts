@@ -23,7 +23,8 @@ export function runTone(s: RunStatus): Tone {
     case "partial_success": case "budget_exhausted": return "warn";
     case "failed": case "blocked": return "bad";
     case "running": case "cancellation_pending": return "active";
-    case "awaiting_approval": case "awaiting_clarification": case "awaiting_human_decision": case "intake_complete": return "wait";
+    case "awaiting_approval": case "awaiting_clarification": case "awaiting_human_decision": case "intake_complete": case "approved":
+    case "awaiting_agent_phase": return "wait";
     default: return "neutral";
   }
 }
@@ -43,6 +44,7 @@ export function label(s: string): string {
     qa_repairing: "QA repairing", dev_running: "Development running", dev_failed: "Development failed",
     dev_succeeded: "Development succeeded", dev_generated: "Development generated", partial_success: "Partial success",
     budget_exhausted: "Cap reached", intake_complete: "Intake complete", cancellation_pending: "Cancelling",
+    awaiting_agent_phase: "Waiting for agent phase", approved: "Approved, not started",
   };
   if (special[s]) return special[s];
   const t = s.replace(/_/g, " ");

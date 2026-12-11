@@ -9,8 +9,10 @@ OBJECT_STATES = [
     "qa_repairing", "qa_passed", "qa_failed", "awaiting_human_decision", "blocked", "skipped", "cancelled",
     "budget_exhausted",
 ]
-RUN_NON_TERMINAL = ["created", "intake_complete", "awaiting_approval", "running", "awaiting_clarification",
-                    "awaiting_human_decision", "cancellation_pending"]
+RUN_NON_TERMINAL = ["created", "intake_complete", "awaiting_approval", "approved", "running", "awaiting_agent_phase",
+                    "awaiting_clarification", "awaiting_human_decision", "cancellation_pending"]
+# Statuses set by explicit steps rather than by the object roll-up.
+RUN_HELD = {"created", "intake_complete", "awaiting_approval", "approved", "awaiting_agent_phase"}
 RUN_TERMINAL = ["success", "partial_success", "failed", "blocked", "cancelled", "budget_exhausted"]
 
 # Stops that can interrupt any non-terminal object.

@@ -10,6 +10,7 @@ import type {
   QAAssertion, RunEvent, RunObject, RunStatus, RunSummary, Signoff,
 } from "../types";
 import { TERMINAL_RUN } from "../types";
+import type { AdapterStatus, CancelResult, RunHistory, StartResult } from "../types";
 import type { Api, MockScenario, NewRun } from "./types";
 
 interface Bundle {
@@ -381,12 +382,40 @@ export class MockApi implements Api {
     return clone(approval);
   }
 
-  async provision() {
-    return { mock: true };
+  async adapterStatus(): Promise<AdapterStatus> {
+    return {
+      databricks: {
+        adapter: "browser", status: "MOCK", detail: "Invented in your browser; no backend or workspace is involved.",
+        identities: Object.fromEntries(Object.entries(CONFIG.identities).map(([k, v]) => [k, { id: v, status: "UNVERIFIED" }])),
+        privileges: "UNVERIFIED", compute_profile: "serverless_jobs", catalog: CONFIG.catalog,
+      },
+      model: { status: "MOCK", detail: "Model calls shown here are invented sample figures." },
+      agent_phase: "mock", test_events: false,
+    };
   }
 
-  async ingest() {
-    return { status: "succeeded", errors: [] };
+  /** The mock plays its whole scenario on approval, so there is nothing separate to start. */
+  async start(id: string): Promise<StartResult> {
+    return { status: this.get(id).summary.status, steps: [], message: "The mock scenario starts on approval." };
+  }
+
+  async confirmCancel(id: string): Promise<CancelResult> {
+    const r = this.get(id);
+    return { status: r.summary.status, unconfirmed: [], confirmed: r.summary.status === "cancelled" };
+  }
+
+  async history(id: string): Promise<RunHistory> {
+    const r = this.get(id);
+    const runT = r.events.filter((e) => e.kind === "run_status").map((e) => ({ at: e.at, from_status: String(e.payload.from), to_status: String(e.payload.to), reason: "mock" }));
+    return {
+      run_transitions: runT, object_transitions: [],
+      approvals: r.summary.approval ? [{ version: 1, at: r.summary.approval.at, approved_by: r.summary.approval.approved_by, kind: "approval", envelope: clone(r.summary.approval) }] : [],
+      human_decisions: [], signoffs: [],
+    };
+  }
+
+  async testEvent(): Promise<unknown> {
+    throw new Error("Test events need the local backend; the mock has its own scenarios.");
   }
 
   async cancel(id: string) {
@@ -526,7 +555,7 @@ export class MockApi implements Api {
   }
 
   private emit(r: MockRun, kind: string, objectId: string | null, payload: Record<string, unknown>) {
-    const e: RunEvent = { seq: ++this.seq, run_id: r.summary.run_id, at: iso(), kind, object_id: objectId, payload: { ...payload, mock: true }, synthetic: true };
+    const e: RunEvent = { seq: ++this.seq, run_id: r.summary.run_id, at: iso(), kind, object_id: objectId, payload: { ...payload, mock: true }, synthetic: true, provenance: "mock" };
     r.events.push(e);
     r.listeners.forEach((fn) => fn(e));
   }

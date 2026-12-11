@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 from fastapi.testclient import TestClient
 
 from dbxauto.api import create_app
@@ -14,6 +16,8 @@ def test_health_reports_fake_mode(mgr):
 
 
 def test_full_flow_over_http(mgr):
+    # The step-wise harness endpoints are only served once the agent phase is enabled.
+    mgr.s = replace(mgr.s, agent_phase_enabled=True)
     c = client(mgr)
     wb, files = flagship_upload()
     up = [("workbook", ("domd.xlsx", wb, "application/octet-stream"))] + [("files", (n, d, "text/csv")) for n, d in files.items()]

@@ -9,12 +9,13 @@ export function workflowStatus(run: RunSummary, events: RunEvent[], artifacts: A
   const toStates = new Set(events.filter((e) => e.kind === "object_state").map((e) => String(e.payload.to)));
   const jobKinds = new Set(events.filter((e) => e.kind === "job_submitted").map((e) => String(e.payload.kind)));
   const types = new Set(artifacts.map((a) => a.artifact_type));
+  const started = new Set(events.filter((e) => e.kind === "start_step" && e.payload.status !== "failed").map((e) => String(e.payload.step)));
   const reached: Record<WorkflowStep, boolean> = {
     intake: true,
     "awaiting approval": kinds.has("approved"),
     planning: kinds.has("planning_started") || events.some((e) => e.kind === "tool_call" && e.payload.role === "planning"),
-    provisioning: kinds.has("provisioned"),
-    Bronze: kinds.has("ingestion"),
+    provisioning: kinds.has("provisioned") || started.has("provisioning"),
+    Bronze: events.some((e) => e.kind === "ingestion" && e.payload.status === "succeeded") || started.has("bronze"),
     "dev generation": types.has("development_notebook"),
     "QA generation": types.has("qa_notebook"),
     scanning: kinds.has("notebook_scanned"),
@@ -25,7 +26,7 @@ export function workflowStatus(run: RunSummary, events: RunEvent[], artifacts: A
     report: TERMINAL_RUN.includes(run.status),
   };
   const out = {} as Record<WorkflowStep, StepStatus>;
-  const waiting = ["intake_complete", "awaiting_approval", "awaiting_clarification", "awaiting_human_decision"].includes(run.status);
+  const waiting = ["intake_complete", "awaiting_approval", "approved", "awaiting_agent_phase", "awaiting_clarification", "awaiting_human_decision"].includes(run.status);
   let lastReached = -1;
   WORKFLOW_STEPS.forEach((s, i) => {
     if (reached[s]) lastReached = i;

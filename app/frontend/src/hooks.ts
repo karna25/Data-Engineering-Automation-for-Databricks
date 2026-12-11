@@ -11,6 +11,7 @@ export interface RunData {
   calls: ModelCall[];
   error: string | null;
   refresh: () => Promise<void>;
+  connection: "open" | "reconnecting" | "closed";
 }
 
 /** Loads a run and keeps it current from the event stream. */
@@ -23,6 +24,7 @@ export function useRun(runId: string): RunData {
   const [calls, setCalls] = useState<ModelCall[]>([]);
   const [artifacts, setArtifacts] = useState<Artifact[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [connection, setConnection] = useState<"open" | "reconnecting" | "closed">("open");
   const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const refresh = useCallback(async () => {
@@ -46,9 +48,22 @@ export function useRun(runId: string): RunData {
     const unsubscribe = api.subscribe(runId, 0, (e) => {
       if (seen.has(e.seq)) return;
       seen.add(e.seq);
-      setEvents((prev) => [...prev, e]);
+      // Keep the timeline in seq order even if a reconnect delivers out of order.
+      setEvents((prev) => (prev.length && prev[prev.length - 1].seq > e.seq ? [...prev, e].sort((a, b) => a.seq - b.seq) : [...prev, e]));
       if (pending.current) clearTimeout(pending.current);
       pending.current = setTimeout(() => void refresh(), 150);
+    }, {
+      onReset: () => {
+        void api.events(runId, 0).then((all) => {
+          all.forEach((e) => seen.add(e.seq));
+          setEvents(all);
+        });
+        void refresh();
+      },
+      onConnection: (c) => {
+        setConnection(c);
+        if (c === "open") void refresh();
+      },
     });
     return () => {
       unsubscribe();
@@ -56,5 +71,5 @@ export function useRun(runId: string): RunData {
     };
   }, [api, runId, refresh]);
 
-  return { run, events, jobs, evidence, artifacts, calls, error, refresh };
+  return { run, events, jobs, evidence, artifacts, calls, error, refresh, connection };
 }

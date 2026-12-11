@@ -61,7 +61,7 @@ The workflow is orchestrated by **LangGraph** around **Claude**, which acts only
 | [`eval/`](eval/README.md) | Offline expected outcomes, reference implementation, evaluator and mutation tools. Never readable at runtime |
 | [`docs/platform/`](docs/platform/README.md) | Databricks design: service principals, Unity Catalog permissions, per-run schemas, readiness checklist, DOMD format |
 | [`app/backend/`](app/backend/README.md) | FastAPI service: intake, approval, sandbox, ingestion, notebook scan, jobs, QA evidence, signoff. Runs against a fake workspace by default |
-| [`app/frontend/`](app/frontend/) | React + TypeScript UI. Runs on labelled mock data until wired to the backend |
+| [`app/frontend/`](app/frontend/) | React + TypeScript UI, connected to the backend. A labelled in-browser mock remains for interface review |
 | [`scripts/`](scripts/) | Fixture generation and validation, and the UI mock catalog |
 | [`tools/`](tools/) | Knowledge-base checks |
 | [`tests/`](tests/) | Automated tests |
@@ -86,11 +86,12 @@ The workflow is orchestrated by **LangGraph** around **Claude**, which acts only
 python -m pip install -e ".[dev]"
 python -m pytest
 python -m dbxauto        # local API on 127.0.0.1, port 8000
+cd app/frontend && npm install && npm run dev   # UI on 127.0.0.1, port 5173; proxies /api to the backend
 ```
 
 ## Status
 
-The knowledge base, synthetic fixtures, offline evaluator, platform design, backend services, the typed tool surface and a mock-data UI are complete. The backend runs against a fake Databricks workspace until live checks are authorized. Wiring the UI to the backend and the agent workflow follow; see the [roadmap](docs/roadmap.md).
+The knowledge base, synthetic fixtures, offline evaluator, platform design, backend services, the typed tool surface and the UI connected to the backend are complete. The backend runs against a fake Databricks workspace until live checks are authorized. The agent workflow follows; see the [roadmap](docs/roadmap.md).
 
 ## Security and data
 

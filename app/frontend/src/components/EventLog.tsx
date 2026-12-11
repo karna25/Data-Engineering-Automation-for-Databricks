@@ -22,10 +22,27 @@ function describe(e: RunEvent): string {
     case "cap_reached": return `Cap reached: ${p.cap}`;
     case "planning_started": return "Planning started";
     case "signoff": return `Signoff ${p.decision} by ${p.by}`;
-    case "approved": return "Run approved";
+    case "approved": return p.kind === "reapproval" ? `Run re-approved (version ${p.version})` : "Run approved";
+    case "start_step": return `Safe start, ${p.step}: ${p.status}. ${p.detail}`;
+    case "agent_phase_pending": return "Safe checks finished; waiting for the agent phase. No notebook or job has started";
+    case "reconciled_after_restart": return `Reconciled after a backend restart (now ${label(String(p.status))})`;
+    case "notebook_imported": return "Notebook imported";
     case "cancel_requested": return "Cancellation requested";
     default: return label(e.kind);
   }
+}
+
+const PROVENANCE: Record<string, { text: string; tone: "warn" | "neutral" | "good" | "wait"; title: string }> = {
+  mock: { text: "mock", tone: "warn", title: "Produced by the in-browser mock or the backend's fake workspace; nothing ran on Databricks" },
+  test: { text: "TEST EVENT", tone: "wait", title: "A labelled test event standing in for Claude, which is not connected yet" },
+  local: { text: "local", tone: "neutral", title: "Computed by the local backend; no Databricks or model call" },
+  live: { text: "live", tone: "good", title: "Observed from Databricks" },
+};
+
+function ProvenancePill({ e }: { e: RunEvent }) {
+  const key = e.provenance ?? (e.synthetic ? "mock" : "local");
+  const p = PROVENANCE[key] ?? PROVENANCE.local;
+  return <Pill tone={p.tone} title={p.title}>{p.text}</Pill>;
 }
 
 export function EventLog({ events, objectId }: { events: RunEvent[]; objectId?: string }) {
@@ -39,7 +56,7 @@ export function EventLog({ events, objectId }: { events: RunEvent[]; objectId?: 
               <Time at={e.at} />
               {e.object_id && <Pill tone="neutral">{e.object_id}</Pill>}
               <span>{describe(e)}</span>
-              {e.synthetic && <Pill tone="warn" title="Produced by a mock or the fake workspace">{(e.payload as { mock?: boolean }).mock ? "mock" : "synthetic"}</Pill>}
+              <ProvenancePill e={e} />
             </li>
           ))}
         </ol>

@@ -9,19 +9,22 @@ import { ArtifactsPanel, CostPanel, WorkflowMonitor } from "../components/Panels
 import { Card, ErrorNote, Pill, StatePill, Time } from "../components/ui";
 import { useRun } from "../hooks";
 import { runTone } from "../status";
-import type { AppConfig, IntakeReport, ScopeChange } from "../types";
+import { AdapterStatusCard, AgentPhasePanel, HistoryPanel, StartPanel, useAdapterStatus } from "../components/StartPanel";
+import type { AppConfig, CancelResult, IntakeReport, ScopeChange } from "../types";
 import { TERMINAL_RUN } from "../types";
 
 function CancelControl({ runId, status, onDone }: { runId: string; status: string; onDone: () => void }) {
   const api = useApi();
   const [error, setError] = useState<string | null>(null);
-  const [unconfirmed, setUnconfirmed] = useState<string[]>([]);
-  if (TERMINAL_RUN.includes(status as never) || status === "intake_complete") return null;
-  async function cancel() {
+  const [result, setResult] = useState<CancelResult | null>(null);
+  if (status === "intake_complete") return null;
+  if (TERMINAL_RUN.includes(status as never)) {
+    return result?.databricks_cancel && status === "cancelled" ? <p className="muted cancel-note">{result.databricks_cancel}</p> : null;
+  }
+  async function run(fn: () => Promise<CancelResult>) {
     setError(null);
     try {
-      const res = await api.cancel(runId);
-      setUnconfirmed(res.unconfirmed);
+      setResult(await fn());
       onDone();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -30,10 +33,14 @@ function CancelControl({ runId, status, onDone }: { runId: string; status: strin
   return (
     <div className="cancel">
       {status === "cancellation_pending" ? (
-        <Pill tone="active">Cancellation pending: waiting for Databricks to confirm {unconfirmed.length || "active"} job(s)</Pill>
+        <>
+          <Pill tone="active">Cancellation pending: waiting for Databricks to confirm {result?.unconfirmed.length || "active"} job(s)</Pill>
+          {api.mode === "http" && <button onClick={() => run(() => api.confirmCancel(runId))}>Check again</button>}
+        </>
       ) : (
-        <button className="danger" onClick={cancel}>Cancel run</button>
+        <button className="danger" onClick={() => run(() => api.cancel(runId))}>Cancel run</button>
       )}
+      {result?.databricks_cancel && <p className="muted cancel-note">{result.databricks_cancel}</p>}
       <ErrorNote message={error} />
     </div>
   );
@@ -44,7 +51,8 @@ export function RunPage({ runId, objectId }: { runId: string; objectId?: string 
   const data = useRun(runId);
   const [intake, setIntake] = useState<IntakeReport | null>(null);
   const [config, setConfig] = useState<AppConfig | null>(null);
-  const { run, events, jobs, evidence, artifacts, calls, error, refresh } = data;
+  const { run, events, jobs, evidence, artifacts, calls, error, refresh, connection } = data;
+  const adapter = useAdapterStatus();
 
   useEffect(() => {
     api.getIntake(runId).then(setIntake, () => setIntake(null));
@@ -75,6 +83,7 @@ export function RunPage({ runId, objectId }: { runId: string; objectId?: string 
           </div>
           <div className="run-status">
             <StatePill state={run.status} tone={runTone(run.status)} />
+            {connection === "reconnecting" && <Pill tone="wait">event stream reconnecting</Pill>}
             {run.stop_reason && <span className="muted">{run.stop_reason}</span>}
             <CancelControl runId={run.run_id} status={run.status} onDone={reload} />
           </div>
@@ -87,6 +96,8 @@ export function RunPage({ runId, objectId }: { runId: string; objectId?: string 
           <ApprovalPanel run={run} intake={intake} onDone={reload} />
         </>
       )}
+      {run.status === "approved" && api.mode === "http" && <StartPanel run={run} adapter={adapter} onDone={reload} />}
+      {run.status === "awaiting_agent_phase" && <AgentPhasePanel run={run} events={events} adapter={adapter} onDone={reload} />}
       {scopePending && <ScopeChangePanel run={run} change={scopeEvent.payload as unknown as ScopeChange} onDone={reload} />}
       {run.objects.filter((o) => o.state === "awaiting_clarification").map((o) => (
         <ClarificationPanel key={o.object_id} runId={run.run_id} obj={o} onDone={reload} />
@@ -107,8 +118,10 @@ export function RunPage({ runId, objectId }: { runId: string; objectId?: string 
       )}
       {selected && <ObjectDetail runId={run.run_id} obj={selected} artifacts={artifacts} jobs={jobs} evidence={evidence} events={events} onChange={reload} />}
       {run.approval && <CostPanel calls={calls} run={run} config={config} />}
+      {api.mode === "http" && <AdapterStatusCard status={adapter} />}
       <EventLog events={events} />
       <ArtifactsPanel artifacts={artifacts} />
+      {api.mode === "http" && <HistoryPanel runId={run.run_id} tick={events.length} />}
     </div>
   );
 }

@@ -144,3 +144,15 @@ main { padding: 16px 20px; min-width: 0; }
   .sidebar { border-right: none; border-bottom: 1px solid var(--line); }
   .grid-2, .grid-side { grid-template-columns: 1fr; }
 }
+
+/* Phase 4: safe start, connections, test events, uploads */
+.ident { display: inline-flex; gap: 4px; align-items: center; margin-right: 12px; }
+.start-steps { margin: 8px 0; padding-left: 20px; }
+.start-steps li { margin: 6px 0; }
+.numbered { list-style: decimal; padding-left: 20px; }
+.test-events { margin-top: 12px; border-top: 1px solid #e3e7ee; padding-top: 8px; }
+.test-events summary { cursor: pointer; }
+.test-events .row { margin: 6px 0; }
+.upload-progress { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.upload-progress progress { width: 240px; }
+.cancel-note { max-width: 320px; text-align: right; margin: 0; }

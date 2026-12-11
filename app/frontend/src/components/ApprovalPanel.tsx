@@ -125,6 +125,7 @@ export function ApprovalPanel({ run, intake, onDone }: { run: RunSummary; intake
       <p>
         This is the only step that allows chargeable work. Until you approve, no model call is made and nothing is created in Databricks. The
         approval covers exactly what is listed here; any change of scope, limit or privilege asks you again.
+        {config?.approval_ttl_hours ? ` It expires after ${config.approval_ttl_hours} hours.` : ""}
       </p>
       {unresolved && (
         <div className="callout">
@@ -157,7 +158,8 @@ export function ApprovalPanel({ run, intake, onDone }: { run: RunSummary; intake
         <dt>Target catalog</dt><dd><code>{config?.catalog ?? "poc_dev"}</code></dd>
         <dt>Per-run schemas</dt><dd><code>run_{run.run_id}_bronze</code>, <code>_curated</code>, <code>_evidence</code></dd>
         <dt>Workspace path</dt><dd><code>/Workspace/approved_root/runs/{run.run_id}/</code> (allowlisted)</dd>
-        <dt>Identities</dt>
+        {config?.compute_profile && <><dt>Compute profile</dt><dd><code>{config.compute_profile}</code> <Pill tone="wait">proposed</Pill></dd></>}
+        <dt>Identities <Pill tone="wait">unverified</Pill></dt>
         <dd>{config ? `orchestrator ${config.identities.orchestrator}; Development ${config.identities.development} (writes curated only); QA ${config.identities.qa} (read-only, writes evidence only)` : "…"}</dd>
       </dl>
       {slice && (
@@ -170,7 +172,7 @@ export function ApprovalPanel({ run, intake, onDone }: { run: RunSummary; intake
       </label>
       <ErrorNote message={error} />
       <button className="primary" onClick={approve} disabled={!ack || busy || errors || unresolved || outside || (slice && !devSlice)}>
-        {busy ? "Approving…" : "Approve and start"}
+        {busy ? "Approving…" : api.mode === "mock" ? "Approve and start" : "Approve"}
       </button>
     </Card>
   );
@@ -185,7 +187,12 @@ export function ScopeChangePanel({ run, change, onDone }: { run: RunSummary; cha
   async function act(kind: "approve" | "end") {
     setError(null);
     try {
-      if (kind === "approve") await api.approve(run.run_id, { approved_by: "local-user", acknowledge_caps: ack, allow_expanded_scope: change.interpreted.length > 2 });
+      if (kind === "approve") {
+        await api.approve(run.run_id, {
+          approved_by: "local-user", acknowledge_caps: ack, object_ids: change.interpreted,
+          allow_dev_slice: change.interpreted.length === 1, allow_expanded_scope: change.interpreted.length > 2,
+        });
+      }
       else await api.cancel(run.run_id);
       onDone();
     } catch (e) {
@@ -207,6 +214,8 @@ export function ScopeChangePanel({ run, change, onDone }: { run: RunSummary; cha
         </tbody>
       </table>
       {change.dependencies_changed && <p className="warning">An object also needs a source the approval did not list.</p>}
+      {change.interpreted.length === 1 && <p className="warning">The new scope has one object. Approving it also approves a one-object development slice.</p>}
+      {change.interpreted.length > 2 && <p className="warning">The new scope is outside the two-object POC and needs an expanded-scope authorization.</p>}
       <label className="check"><input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} /> I approve the new scope</label>
       <ErrorNote message={error} />
       <div className="row">

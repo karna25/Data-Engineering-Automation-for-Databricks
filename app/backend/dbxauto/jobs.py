@@ -138,7 +138,9 @@ class JobService:
             if job["databricks_run_id"]:
                 self.client.cancel_run(job["databricks_run_id"], as_principal=self.s.orchestrator_id)
                 sent.append(job["submission_id"])
-        self.ledger.event(run_id, "cancel_requested", payload={"submissions": sent}, synthetic=getattr(self.client, "synthetic", False))
+        # Only a request that actually reached the adapter carries the adapter's provenance.
+        prov = ("mock" if getattr(self.client, "synthetic", False) else "live") if sent else "local"
+        self.ledger.event(run_id, "cancel_requested", payload={"submissions": sent}, provenance=prov)
         return sent
 
     def reconcile(self, run_id: str) -> list[str]:

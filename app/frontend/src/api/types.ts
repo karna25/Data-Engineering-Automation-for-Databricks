@@ -1,6 +1,6 @@
 import type {
-  AppConfig, ApproveRequest, Approval, Artifact, Clarification, EvidenceDetail, HumanDecision, IntakeReport, Job, ModelCall, RunEvent,
-  RunSummary, Signoff,
+  AdapterStatus, AppConfig, ApproveRequest, Approval, Artifact, CancelResult, Clarification, EvidenceDetail, HumanDecision, IntakeReport,
+  Job, ModelCall, RunEvent, RunHistory, RunSummary, Signoff, StartResult, TestEventRequest,
 } from "../types";
 
 export interface NewRun {
@@ -11,6 +11,22 @@ export interface NewRun {
   scenario?: MockScenario;
   /** Mock only: the fixture bundle a sample upload came from. */
   sample?: string;
+  /** Upload progress, 0 to 1. */
+  onProgress?: (fraction: number) => void;
+}
+
+export interface Uploaded {
+  file: string;
+  bytes: number;
+  sha256: string;
+}
+
+/** Stream callbacks beyond individual events. */
+export interface StreamHooks {
+  /** The server pruned events older than the last one seen; reload state. */
+  onReset?: () => void;
+  /** Connection state, for an honest "reconnecting" indicator. */
+  onConnection?: (state: "open" | "reconnecting" | "closed") => void;
 }
 
 export type MockScenario = "standard" | "clarification" | "scope_change" | "cap_reached";
@@ -23,14 +39,18 @@ export interface Api {
   config(): Promise<AppConfig>;
   listRuns(): Promise<RunSummary[]>;
   getRun(runId: string): Promise<RunSummary>;
-  createRun(input: NewRun): Promise<{ run_id: string; intake: IntakeReport; run: RunSummary }>;
+  createRun(input: NewRun): Promise<{ run_id: string; intake: IntakeReport; run: RunSummary; uploads?: Uploaded[] }>;
+  adapterStatus(): Promise<AdapterStatus>;
   getIntake(runId: string): Promise<IntakeReport>;
   confirmObjects(runId: string, objectIds: string[]): Promise<IntakeReport>;
   approve(runId: string, body: ApproveRequest): Promise<Approval>;
-  /** Phase 4 runs these deterministic steps from the UI; later the harness does. */
-  provision(runId: string): Promise<unknown>;
-  ingest(runId: string): Promise<{ status: string; errors: string[] }>;
-  cancel(runId: string): Promise<{ status: string; unconfirmed: string[] }>;
+  /** The safe non-AI start: re-check intake and adapters, provision and load Bronze, then wait for the agent phase. */
+  start(runId: string): Promise<StartResult>;
+  cancel(runId: string): Promise<CancelResult>;
+  confirmCancel(runId: string): Promise<CancelResult>;
+  history(runId: string): Promise<RunHistory>;
+  /** Labelled test events that stand in for Claude before it is connected. */
+  testEvent(runId: string, body: TestEventRequest): Promise<unknown>;
   signoff(runId: string, objectId: string, decision: Signoff, notes: string): Promise<RunSummary>;
   jobs(runId: string): Promise<Job[]>;
   evidence(runId: string): Promise<EvidenceDetail[]>;
@@ -45,5 +65,5 @@ export interface Api {
   answerClarification(runId: string, objectId: string, clarificationId: string, answer: string): Promise<unknown>;
   events(runId: string, after?: number): Promise<RunEvent[]>;
   /** Live events; returns an unsubscribe function. */
-  subscribe(runId: string, after: number, onEvent: (e: RunEvent) => void): () => void;
+  subscribe(runId: string, after: number, onEvent: (e: RunEvent) => void, hooks?: StreamHooks): () => void;
 }

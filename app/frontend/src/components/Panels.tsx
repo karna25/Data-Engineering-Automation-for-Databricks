@@ -22,10 +22,11 @@ export function WorkflowMonitor({ run, events, artifacts }: { run: RunSummary; e
 }
 
 export function CostPanel({ calls, run, config }: { calls: ModelCall[]; run: RunSummary; config: AppConfig | null }) {
+  const api = useApi();
   const spent = calls.reduce((s, c) => s + Number(c.estimated_cost), 0);
   const cap = Number(config?.caps.model_budget_usd ?? 5);
   return (
-    <Card title="Cost and compute" actions={run.synthetic ? <Pill tone="warn">sample figures</Pill> : undefined}>
+    <Card title="Cost and compute" actions={api.mode === "mock" ? <Pill tone="warn">sample figures</Pill> : run.synthetic ? <Pill tone="warn">fake workspace</Pill> : undefined}>
       <div className="grid-2">
         <section className="subcard" aria-label="Model ledger">
           <h3>Model spend</h3>

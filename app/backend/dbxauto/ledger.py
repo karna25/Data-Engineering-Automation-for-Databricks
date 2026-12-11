@@ -8,8 +8,9 @@ import datetime as dt
 import json
 import sqlite3
 import threading
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Iterable, Iterator
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS runs (
@@ -63,9 +64,27 @@ CREATE TABLE IF NOT EXISTS qa_evidence (
 );
 CREATE TABLE IF NOT EXISTS events (
   seq INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT NOT NULL, at TEXT NOT NULL, kind TEXT NOT NULL,
-  object_id TEXT, payload_json TEXT, synthetic INTEGER NOT NULL DEFAULT 0
+  object_id TEXT, payload_json TEXT, synthetic INTEGER NOT NULL DEFAULT 0, provenance TEXT NOT NULL DEFAULT 'local'
+);
+CREATE INDEX IF NOT EXISTS events_by_run ON events (run_id, seq);
+CREATE TABLE IF NOT EXISTS approvals (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT NOT NULL, version INTEGER NOT NULL, at TEXT NOT NULL,
+  approved_by TEXT NOT NULL, kind TEXT NOT NULL, envelope_json TEXT NOT NULL, fingerprint TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS human_decisions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT NOT NULL, object_id TEXT NOT NULL, at TEXT NOT NULL,
+  decision TEXT NOT NULL, by TEXT NOT NULL, notes TEXT, from_state TEXT NOT NULL, to_state TEXT NOT NULL
 );
 """
+
+# Columns added after the first release; applied to existing local ledgers on open.
+MIGRATIONS = [
+    ("events", "provenance", "TEXT NOT NULL DEFAULT 'local'"),
+    ("qa_evidence", "assertions_json", "TEXT"),
+]
+
+# Where an event's facts came from: computed locally, the fake workspace, live Databricks, or a labelled test event.
+PROVENANCE = {"local", "mock", "live", "test"}
 
 
 def now() -> str:
@@ -78,12 +97,24 @@ class Ledger:
         if self.path != ":memory:":
             Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.RLock()
-        self.db = sqlite3.connect(self.path, check_same_thread=False, isolation_level=None)
+        # Concurrency: WAL lets readers run while one writer commits; busy_timeout makes a second writer
+        # (another process, such as the job watcher) wait for the lock instead of failing with
+        # "database is locked". Every write is a short autocommit statement or a short BEGIN IMMEDIATE block.
+        self.db = sqlite3.connect(self.path, check_same_thread=False, isolation_level=None, timeout=15)
         self.db.row_factory = sqlite3.Row
+        self.db.execute("PRAGMA busy_timeout = 15000")
         self.db.execute("PRAGMA foreign_keys = ON")
         if self.path != ":memory:":
             self.db.execute("PRAGMA journal_mode = WAL")
+            self.db.execute("PRAGMA synchronous = NORMAL")
         self.db.executescript(SCHEMA)
+        self._migrate()
+
+    def _migrate(self) -> None:
+        for table, column, decl in MIGRATIONS:
+            cols = {r["name"] for r in self.db.execute(f"PRAGMA table_info({table})").fetchall()}
+            if column not in cols:
+                self.db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {decl}")
 
     # ------------------------------------------------------------------ generic
     def execute(self, sql: str, params: Iterable[Any] = ()) -> sqlite3.Cursor:
@@ -91,22 +122,49 @@ class Ledger:
             return self.db.execute(sql, tuple(params))
 
     def one(self, sql: str, params: Iterable[Any] = ()) -> dict | None:
-        row = self.execute(sql, params).fetchone()
+        with self._lock:
+            row = self.db.execute(sql, tuple(params)).fetchone()
         return dict(row) if row else None
 
     def all(self, sql: str, params: Iterable[Any] = ()) -> list[dict]:
-        return [dict(r) for r in self.execute(sql, params).fetchall()]
+        with self._lock:
+            rows = self.db.execute(sql, tuple(params)).fetchall()
+        return [dict(r) for r in rows]
+
+    @contextmanager
+    def transaction(self) -> Iterator[None]:
+        """A short write transaction. BEGIN IMMEDIATE takes the write lock up front, so two writers queue
+        (bounded by busy_timeout) rather than deadlock on a lock upgrade. Nested use joins the outer block."""
+        with self._lock:
+            if self.db.in_transaction:
+                yield
+                return
+            self.db.execute("BEGIN IMMEDIATE")
+            try:
+                yield
+            except BaseException:
+                self.db.execute("ROLLBACK")
+                raise
+            self.db.execute("COMMIT")
 
     # ------------------------------------------------------------------ events
     def event(self, run_id: str, kind: str, object_id: str | None = None, payload: dict | None = None,
-              synthetic: bool = False) -> int:
+              synthetic: bool = False, provenance: str | None = None) -> int:
+        prov = provenance or ("mock" if synthetic else "local")
+        if prov not in PROVENANCE:
+            raise ValueError(f"unknown provenance {prov}")
         cur = self.execute(
-            "INSERT INTO events (run_id, at, kind, object_id, payload_json, synthetic) VALUES (?,?,?,?,?,?)",
-            (run_id, now(), kind, object_id, json.dumps(payload or {}, default=str), int(synthetic)))
+            "INSERT INTO events (run_id, at, kind, object_id, payload_json, synthetic, provenance) VALUES (?,?,?,?,?,?,?)",
+            (run_id, now(), kind, object_id, json.dumps(payload or {}, default=str), int(synthetic or prov in {"mock", "test"}), prov))
         return int(cur.lastrowid)
 
-    def events_since(self, run_id: str, after_seq: int = 0) -> list[dict]:
-        rows = self.all("SELECT * FROM events WHERE run_id = ? AND seq > ? ORDER BY seq", (run_id, after_seq))
+    def events_since(self, run_id: str, after_seq: int = 0, limit: int | None = None) -> list[dict]:
+        sql = "SELECT * FROM events WHERE run_id = ? AND seq > ? ORDER BY seq"
+        params: tuple = (run_id, after_seq)
+        if limit:
+            sql += " LIMIT ?"
+            params += (int(limit),)
+        rows = self.all(sql, params)
         for r in rows:
             r["payload"] = json.loads(r.pop("payload_json") or "{}")
             r["synthetic"] = bool(r["synthetic"])

@@ -188,7 +188,13 @@ def test_qa_real_failure(mgr):
     run_id = approved_run(mgr)
     dev(mgr, run_id)
     qa(mgr, run_id, "qa_fail")
+    # A real failure goes straight to a person; the run never rolls up to a terminal status in between.
+    assert state(mgr, run_id) == "awaiting_human_decision"
+    statuses = [t["to_status"] for t in mgr.ledger.all("SELECT to_status FROM run_transitions WHERE run_id = ?", (run_id,))]
+    assert "partial_success" not in statuses and "failed" not in statuses
+    mgr.human_decision(run_id, OID, "accept_finding", "tester", "real data issue")
     assert state(mgr, run_id) == "qa_failed"
+    assert mgr.history(run_id)["human_decisions"][0]["decision"] == "accept_finding"
 
 
 @pytest.mark.parametrize("behavior,reason", [("qa_tamper", "hash"), ("qa_missing_file", "missing"), ("qa_crash", "code_exception")])
@@ -287,10 +293,15 @@ def test_reconcile_attaches_lost_submission_instead_of_resubmitting(env):
     assert mgr.ledger.one("SELECT databricks_run_id FROM jobs WHERE submission_id = ?", (job["submission_id"],))["databricks_run_id"] == job["databricks_run_id"]
 
 
-def test_events_are_marked_synthetic(mgr):
+def test_events_carry_provenance(mgr):
     run_id = approved_run(mgr)
     events = mgr.ledger.events_since(run_id, 0)
-    assert events and all(e["synthetic"] for e in events)
+    by_kind = {e["kind"]: e["provenance"] for e in events}
+    # Work done by the fake workspace is mock; deterministic local steps are local. Nothing claims to be live.
+    assert by_kind["provisioned"] == "mock" and by_kind["ingestion"] == "mock"
+    assert by_kind["run_created"] == "local" and by_kind["approved"] == "local"
+    assert all(e["provenance"] in {"local", "mock"} for e in events)
+    assert all(e["synthetic"] for e in events if e["provenance"] == "mock")
 
 
 def test_artifacts_are_immutable(mgr):

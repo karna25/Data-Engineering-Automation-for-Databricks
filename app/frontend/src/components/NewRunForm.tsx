@@ -33,6 +33,7 @@ export function NewRunForm() {
   const [scenario, setScenario] = useState<MockScenario>("standard");
   const [sample, setSample] = useState<string | undefined>(undefined);
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   function loadSample(key: string) {
@@ -49,12 +50,17 @@ export function NewRunForm() {
     setBusy(true);
     setError(null);
     try {
-      const res = await api.createRun({ instruction, workbook, files, scenario: api.mode === "mock" ? scenario : undefined, sample: api.mode === "mock" ? sample : undefined });
+      setProgress(0);
+      const res = await api.createRun({
+        instruction, workbook, files, scenario: api.mode === "mock" ? scenario : undefined, sample: api.mode === "mock" ? sample : undefined,
+        onProgress: setProgress,
+      });
       navigate({ page: "run", runId: res.run_id });
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setBusy(false);
+      setProgress(null);
     }
   }
 
@@ -109,6 +115,11 @@ export function NewRunForm() {
         {files.length} source file{files.length === 1 ? "" : "s"} selected. <strong>Free check: no Claude or Databricks cost.</strong> Intake runs
         locally, counts the objects and checks the files before anything chargeable can start.
       </p>
+      {busy && progress !== null && api.mode === "http" && (
+        <div className="upload-progress">
+          <progress aria-label="Upload progress" max={1} value={progress} /> {progress < 1 ? `Uploading ${Math.round(progress * 100)}%` : "Checking files…"}
+        </div>
+      )}
       <ErrorNote message={error} />
       <button type="submit" className="primary" disabled={busy}>{busy ? "Checking files…" : "Run free intake check"}</button>
     </form>

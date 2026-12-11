@@ -5,23 +5,28 @@ Local single-user POC: bind to 127.0.0.1 only; CORS allows the local UI origin o
 from __future__ import annotations
 
 import asyncio
+import collections
 import json
-import os
+import re
+import time
 from dataclasses import asdict
+from urllib.parse import unquote
 
-from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import Response, StreamingResponse
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
 from . import __version__
 from .config import Settings
-from .databricks.client import PermissionDenied
+from .artifacts import IntegrityError
+from .databricks.client import LiveDisabled, PermissionDenied
 from .databricks.fake import FakeDatabricks
 from .ingestion import IngestionCapReached
 from .jobs import SubmissionRefused
 from .runs import Approval, RunError, RunManager
-from .states import TransitionError
+from .states import RUN_TERMINAL, TransitionError
 
 LOCAL_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173"]
 
@@ -33,6 +38,7 @@ class ConfirmObjects(BaseModel):
 
 class ApproveBody(BaseModel):
     approved_by: str = "local-user"
+    object_ids: list[str] | None = None
     acknowledge_caps: bool = True
     allow_dev_slice: bool = False
     allow_expanded_scope: bool = False
@@ -57,6 +63,20 @@ class ClarificationAnswer(BaseModel):
     by: str = "local-user"
 
 
+class DecisionBody(BaseModel):
+    decision: str = Field(pattern="^(accept_finding|request_development_change|clarify_contract)$")
+    by: str = "local-user"
+    notes: str = Field(default="", max_length=4000)
+
+
+class TestEventBody(BaseModel):
+    kind: str = Field(pattern="^(clarification|scope_change)$")
+    object_id: str | None = None
+    question: str = Field(default="", max_length=2000)
+    rule_refs: list[str] = []
+    object_ids: list[str] | None = None
+
+
 class SignoffBody(BaseModel):
     decision: str = Field(pattern="^(pending|accepted|rejected)$")
     by: str = "local-user"
@@ -73,21 +93,78 @@ def default_manager(settings: Settings | None = None) -> RunManager:
     return RunManager(settings, fake)
 
 
-def create_app(manager: RunManager | None = None) -> FastAPI:
+STATUS_FOR = {"not_found": 404, "validation": 400, "test_events_disabled": 403, "cap_reached": 409}
+SAFE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._()-]{0,127}$")
+EVAL_PATH = re.compile(r"(^|[/\\=&?])eval([/\\&?#]|$)", re.IGNORECASE)
+
+
+def error(status: int, code: str, message: str) -> HTTPException:
+    return HTTPException(status, {"code": code, "message": message})
+
+
+def safe_upload_name(raw: str | None) -> str:
+    """Reduce a client filename to a safe basename, or refuse it. eval/ paths are refused outright."""
+    name = (raw or "").replace("\\", "/")
+    if EVAL_PATH.search("/" + name):
+        raise error(403, "eval_path_denied", "files from eval/ are never accepted")
+    if "\x00" in name or ".." in name.split("/"):
+        raise error(400, "invalid_upload", f"unsafe file name {raw!r}")
+    base = name.rsplit("/", 1)[-1].strip()
+    if not SAFE_NAME.match(base):
+        raise error(400, "invalid_upload", f"unsupported file name {raw!r}")
+    return base
+
+
+async def read_limited(f: UploadFile, limit: int) -> bytes:
+    chunks, total = [], 0
+    while chunk := await f.read(1024 * 1024):
+        total += len(chunk)
+        if total > limit:
+            raise error(413, "upload_too_large", f"{f.filename} is larger than {limit // (1024 * 1024)} MB")
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+def create_app(manager: RunManager | None = None, *, reconcile: bool = True) -> FastAPI:
     mgr = manager or default_manager()
     app = FastAPI(title="Databricks Automation", version=__version__)
-    app.add_middleware(CORSMiddleware, allow_origins=LOCAL_ORIGINS, allow_methods=["*"], allow_headers=["*"])
+    app.add_middleware(CORSMiddleware, allow_origins=LOCAL_ORIGINS, allow_methods=["*"], allow_headers=["*", "Last-Event-ID"])
     app.state.manager = mgr
+    app.state.reconciled = mgr.reconcile_on_startup() if reconcile else []
+    created: collections.deque[float] = collections.deque()
+
+    @app.middleware("http")
+    async def deny_eval_paths(request: Request, call_next):
+        target = unquote(unquote(request.url.path + "?" + request.url.query))
+        if EVAL_PATH.search(target) or "/../" in target or target.endswith("/.."):
+            return JSONResponse({"detail": {"code": "eval_path_denied", "message": "eval/ and parent paths are never served"}}, 403)
+        return await call_next(request)
+
+    @app.exception_handler(RequestValidationError)
+    async def validation(_: Request, exc: RequestValidationError):
+        msg = "; ".join(f"{'.'.join(str(x) for x in e['loc'][1:])}: {e['msg']}" for e in exc.errors())
+        return JSONResponse({"detail": {"code": "validation", "message": msg or "invalid request"}}, 422)
 
     def guard(fn, *a, **kw):
         try:
             return fn(*a, **kw)
-        except (RunError, SubmissionRefused, TransitionError, IngestionCapReached) as e:
-            raise HTTPException(409, str(e)) from e
+        except RunError as e:
+            raise error(STATUS_FOR.get(e.code, 409), e.code, str(e)) from e
+        except (SubmissionRefused, TransitionError, IngestionCapReached) as e:
+            raise error(409, "invalid_state", str(e)) from e
         except PermissionDenied as e:
-            raise HTTPException(403, f"permission denied: {e}") from e
+            raise error(403, "permission_denied", f"permission denied: {e}") from e
+        except LiveDisabled as e:
+            raise error(503, "adapter_unavailable", str(e)) from e
+        except IntegrityError as e:
+            raise error(500, "evidence_corrupt", str(e)) from e
         except KeyError as e:
-            raise HTTPException(404, f"not found: {e}") from e
+            raise error(404, "not_found", f"not found: {e}") from e
+
+    def agent_phase_only():
+        if not mgr.s.agent_phase_enabled:
+            raise error(501, "NOT_IMPLEMENTED_AGENT_PHASE",
+                        "notebook generation, jobs and step-wise harness calls arrive with the agent phase; use POST /api/runs/{run_id}/start")
 
     @app.get("/api/health")
     def health():
@@ -97,20 +174,45 @@ def create_app(manager: RunManager | None = None) -> FastAPI:
     def config():
         return {"catalog": mgr.s.catalog, "caps": {k: str(v) for k, v in vars(mgr.s.caps).items()},
                 "identities": {"orchestrator": mgr.s.orchestrator_id, "development": mgr.s.development_id, "qa": mgr.s.qa_id},
-                "databricks_mode": "fake" if mgr.synthetic else "live"}
+                "databricks_mode": "fake" if mgr.synthetic else "live", "compute_profile": mgr.s.compute_profile,
+                "approval_ttl_hours": mgr.s.approval_ttl_hours,
+                "limits": {"max_upload_bytes_per_file": mgr.s.max_upload_bytes_per_file, "max_upload_bytes_total": mgr.s.max_upload_bytes_total,
+                           "max_upload_files": mgr.s.max_upload_files}}
+
+    @app.get("/api/adapter-status")
+    def adapter_status():
+        return mgr.adapter_status()
 
     @app.post("/api/runs")
-    async def create_run(instruction: str = Form(...), workbook: UploadFile = File(...), files: list[UploadFile] = File(default=[])):
-        if not (workbook.filename or "").lower().endswith(".xlsx"):
-            raise HTTPException(400, "the DOMD must be an .xlsx workbook")
-        csvs = {}
+    async def create_run(instruction: str = Form(..., min_length=1, max_length=4000), workbook: UploadFile = File(...),
+                         files: list[UploadFile] = File(default=[])):
+        t = time.monotonic()
+        while created and t - created[0] > 60:
+            created.popleft()
+        if len(created) >= mgr.s.max_runs_per_minute:
+            raise error(429, "rate_limited", f"at most {mgr.s.max_runs_per_minute} runs a minute; wait and try again")
+        wb_name = safe_upload_name(workbook.filename)
+        if not wb_name.lower().endswith(".xlsx"):
+            raise error(400, "invalid_upload", "the DOMD must be an .xlsx workbook")
+        if len(files) > mgr.s.max_upload_files:
+            raise error(413, "upload_too_large", f"at most {mgr.s.max_upload_files} source files")
+        csvs: dict[str, bytes] = {}
         for f in files:
-            if not (f.filename or "").lower().endswith(".csv"):
-                raise HTTPException(400, f"{f.filename}: only CSV source files are supported")
-            csvs[os.path.basename(f.filename)] = await f.read()
-        run_id, report = guard(mgr.create_run, instruction=instruction, workbook_name=os.path.basename(workbook.filename),
-                               workbook=await workbook.read(), files=csvs)
-        return {"run_id": run_id, "intake": report.to_dict(), "run": mgr.summary(run_id)}
+            name = safe_upload_name(f.filename)
+            if not name.lower().endswith(".csv"):
+                raise error(400, "invalid_upload", f"{name}: only CSV source files are supported")
+            if name in csvs:
+                raise error(400, "invalid_upload", f"{name} was uploaded twice")
+            csvs[name] = await read_limited(f, mgr.s.max_upload_bytes_per_file)
+        wb = await read_limited(workbook, mgr.s.max_upload_bytes_per_file)
+        if len(wb) + sum(map(len, csvs.values())) > mgr.s.max_upload_bytes_total:
+            raise error(413, "upload_too_large", f"uploads total more than {mgr.s.max_upload_bytes_total // (1024 * 1024)} MB")
+        created.append(t)
+        run_id, report = guard(mgr.create_run, instruction=instruction, workbook_name=wb_name, workbook=wb, files=csvs)
+        import hashlib
+        uploads = [{"file": n, "bytes": len(d), "sha256": hashlib.sha256(d).hexdigest()} for n, d in [(wb_name, wb), *csvs.items()]]
+        return {"run_id": run_id, "intake": report.to_dict(), "run": mgr.summary(run_id), "uploads": uploads,
+                "cost": {"model_calls": 0, "databricks": "none"}}
 
     @app.get("/api/runs")
     def list_runs():
@@ -132,22 +234,30 @@ def create_app(manager: RunManager | None = None) -> FastAPI:
     def approve(run_id: str, body: ApproveBody):
         return guard(mgr.approve, run_id, Approval(**body.model_dump()))
 
+    @app.post("/api/runs/{run_id}/start")
+    def start(run_id: str):
+        return guard(mgr.start, run_id)
+
     @app.post("/api/runs/{run_id}/provision")
     def provision(run_id: str):
+        agent_phase_only()
         return guard(mgr.provision, run_id)
 
     @app.post("/api/runs/{run_id}/ingest")
     def ingest(run_id: str):
+        agent_phase_only()
         res = guard(mgr.ingest, run_id)
         return asdict(res)
 
     @app.post("/api/runs/{run_id}/objects/{object_id}/notebooks")
     def add_notebook(run_id: str, object_id: str, body: NotebookBody):
+        agent_phase_only()
         art, scan = guard(mgr.add_notebook, run_id, object_id, body.kind, body.source, body.produced_by, body.parent_id)
         return {"artifact": art, "scan": {"verdict": scan.verdict, "findings": [vars(f) for f in scan.findings]}}
 
     @app.post("/api/runs/{run_id}/objects/{object_id}/run")
     def run_notebook(run_id: str, object_id: str, body: RunNotebookBody):
+        agent_phase_only()
         return guard(mgr.run_notebook, run_id, object_id, body.kind, body.artifact_id, wait_seconds=min(body.wait_seconds, 30))
 
     @app.get("/api/runs/{run_id}/objects/{object_id}/contract")
@@ -165,6 +275,15 @@ def create_app(manager: RunManager | None = None) -> FastAPI:
     def answer(run_id: str, object_id: str, clarification_id: str, body: ClarificationAnswer):
         return guard(mgr.answer_clarification, run_id, object_id, clarification_id, body.answer, body.by)
 
+    @app.post("/api/runs/{run_id}/objects/{object_id}/decision")
+    def decision(run_id: str, object_id: str, body: DecisionBody):
+        return guard(mgr.human_decision, run_id, object_id, body.decision, body.by, body.notes)
+
+    @app.post("/api/runs/{run_id}/test-events")
+    def test_event(run_id: str, body: TestEventBody):
+        return guard(mgr.test_event, run_id, body.kind, object_id=body.object_id, question=body.question, rule_refs=body.rule_refs,
+                     object_ids=body.object_ids)
+
     @app.get("/api/tools")
     def tool_catalog():
         from .tools import CATALOG, NOT_MODEL_TOOLS
@@ -176,48 +295,99 @@ def create_app(manager: RunManager | None = None) -> FastAPI:
     def cancel(run_id: str):
         return guard(mgr.cancel, run_id)
 
+    @app.post("/api/runs/{run_id}/cancel/confirm")
+    def confirm_cancel(run_id: str):
+        if guard(mgr.run, run_id)["status"] != "cancellation_pending":
+            return {"status": mgr.run(run_id)["status"], "unconfirmed": [], "confirmed": mgr.run(run_id)["status"] == "cancelled"}
+        return guard(mgr.confirm_cancellation, run_id)
+
     @app.post("/api/runs/{run_id}/objects/{object_id}/signoff")
     def signoff(run_id: str, object_id: str, body: SignoffBody):
         return guard(mgr.signoff, run_id, object_id, body.decision, body.by, body.notes)
+
+    @app.get("/api/runs/{run_id}/history")
+    def history(run_id: str):
+        return guard(mgr.history, run_id)
 
     @app.get("/api/runs/{run_id}/artifacts")
     def artifacts(run_id: str):
         guard(mgr.run, run_id)
         return [{k: v for k, v in a.items() if k != "path"} for a in mgr.store.list(run_id)]
 
+    def artifact_response(artifact_id: str, run_id: str | None = None) -> Response:
+        art = guard(mgr.store.get, artifact_id)
+        if run_id is not None and art["run_id"] != run_id:
+            raise error(404, "not_found", f"{artifact_id} does not belong to run {run_id}")
+        data = guard(mgr.store.read, artifact_id)
+        media = "application/json" if art["artifact_type"] in {"intake_report", "qa_input_manifest", "qa_evidence", "object_contract", "clarification"} else "text/plain"
+        return Response(data, media_type=media, headers={"X-Content-SHA256": art["sha256"]})
+
     @app.get("/api/artifacts/{artifact_id}")
     def artifact_content(artifact_id: str):
-        data = guard(mgr.store.read, artifact_id)
-        art = mgr.store.get(artifact_id)
-        media = "application/json" if art["artifact_type"] in {"intake_report", "qa_input_manifest", "qa_evidence"} else "text/plain"
-        return Response(data, media_type=media)
+        return artifact_response(artifact_id)
+
+    @app.get("/api/runs/{run_id}/artifacts/{artifact_id}")
+    def run_artifact_content(run_id: str, artifact_id: str):
+        guard(mgr.run, run_id)
+        return artifact_response(artifact_id, run_id)
 
     @app.get("/api/runs/{run_id}/jobs")
     def jobs(run_id: str):
-        return mgr.ledger.all("SELECT * FROM jobs WHERE run_id = ? ORDER BY submitted_at", (run_id,))
+        guard(mgr.run, run_id)
+        rows = mgr.ledger.all("SELECT * FROM jobs WHERE run_id = ? ORDER BY submitted_at", (run_id,))
+        return [{**j, "provenance": mgr.adapter_provenance} for j in rows]
 
     @app.get("/api/runs/{run_id}/evidence")
     def evidence(run_id: str):
-        return mgr.ledger.all("SELECT * FROM qa_evidence WHERE run_id = ? ORDER BY id", (run_id,))
+        return guard(mgr.evidence_detail, run_id)
+
+    @app.get("/api/runs/{run_id}/model-calls")
+    def model_calls(run_id: str):
+        guard(mgr.run, run_id)
+        return mgr.ledger.all("SELECT * FROM model_calls WHERE run_id = ? ORDER BY id", (run_id,))
 
     @app.get("/api/runs/{run_id}/events")
-    def events(run_id: str, after: int = 0):
+    def events(run_id: str, after: int = 0, limit: int = 1000):
         guard(mgr.run, run_id)
-        return mgr.ledger.events_since(run_id, after)
+        return mgr.ledger.events_since(run_id, after, limit=min(max(limit, 1), 1000))
 
     @app.get("/api/runs/{run_id}/stream")
-    async def stream(run_id: str, request: Request, after: int = 0):
+    async def stream(run_id: str, request: Request, after: int = 0, last_event_id: str | None = Header(default=None)):
+        """Server-Sent Events over the persisted event log. Resumes after `Last-Event-ID` (or `after`), replays in
+        seq order in bounded batches, sends a heartbeat comment while idle, and ends once a terminal run is drained."""
         guard(mgr.run, run_id)
+        start = after
+        if last_event_id and last_event_id.isdigit():
+            start = max(start, int(last_event_id))
+        poll, heartbeat, batch_size = 0.25, 15.0, 200
 
         async def gen():
-            last = after
-            while not await request.is_disconnected():
-                for e in mgr.ledger.events_since(run_id, last):
+            last, idle = start, 0.0
+            yield "retry: 2000\n\n"
+            first = mgr.ledger.one("SELECT MIN(seq) AS s FROM events WHERE run_id = ?", (run_id,))["s"]
+            if start and first and start < first - 1:
+                yield f"event: reset\ndata: {json.dumps({'reason': 'older events were pruned; reload the run', 'first_seq': first})}\n\n"
+            while True:
+                if await request.is_disconnected():
+                    return
+                batch = mgr.ledger.events_since(run_id, last, limit=batch_size)
+                for e in batch:
                     last = e["seq"]
-                    yield f"id: {e['seq']}\nevent: {e['kind']}\ndata: {json.dumps(e, default=str)}\n\n"
-                await asyncio.sleep(0.5)
+                    yield f"id: {e['seq']}\nevent: run_event\ndata: {json.dumps(e, default=str)}\n\n"
+                if len(batch) == batch_size:
+                    await asyncio.sleep(0)
+                    continue
+                if not batch and mgr.run(run_id)["status"] in RUN_TERMINAL:
+                    yield f"event: end\ndata: {json.dumps({'status': mgr.run(run_id)['status'], 'last_seq': last})}\n\n"
+                    return
+                idle = 0.0 if batch else idle + poll
+                if idle >= heartbeat:
+                    idle = 0.0
+                    yield ": heartbeat\n\n"
+                await asyncio.sleep(poll)
 
-        return StreamingResponse(gen(), media_type="text/event-stream")
+        return StreamingResponse(gen(), media_type="text/event-stream",
+                                 headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
     return app
 

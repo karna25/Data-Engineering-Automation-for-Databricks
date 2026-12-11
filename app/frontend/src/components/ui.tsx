@@ -28,10 +28,10 @@ export function Hash({ value, n = 10 }: { value: string | null | undefined; n?: 
   return <code title={value}>{value.slice(0, n)}…</code>;
 }
 
-export function Time({ at }: { at: string | null | undefined }) {
+export function Time({ at, full }: { at: string | null | undefined; full?: boolean }) {
   if (!at) return <span className="muted">none</span>;
   const d = new Date(at);
-  return <time dateTime={at} title={d.toLocaleString()}>{d.toLocaleTimeString()}</time>;
+  return <time dateTime={at} title={d.toLocaleString()}>{full ? d.toLocaleString() : d.toLocaleTimeString()}</time>;
 }
 
 export function ErrorNote({ message }: { message: string | null }) {

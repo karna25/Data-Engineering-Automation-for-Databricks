@@ -32,7 +32,20 @@ class Settings:
     development_id: str = field(default_factory=lambda: _env("DBX_DEVELOPMENT_APP_ID", "development-sp"))
     qa_id: str = field(default_factory=lambda: _env("DBX_QA_APP_ID", "qa-sp"))
     live_enabled: bool = field(default_factory=lambda: _env("DBX_LIVE_ENABLED", "false").lower() == "true")
+    compute_profile: str = field(default_factory=lambda: _env("DBX_COMPUTE_PROFILE", "serverless_jobs"))
     caps: Caps = field(default_factory=Caps)
+    # Phase 4: the agent workflow (planning, notebook generation, jobs) is not connected. The step-wise
+    # harness endpoints answer NOT_IMPLEMENTED_AGENT_PHASE until this is enabled in a later phase.
+    agent_phase_enabled: bool = field(default_factory=lambda: _env("DBXAUTO_AGENT_PHASE", "false").lower() == "true")
+    # Labelled test events (clarification, scope change) for exercising the UI before Claude is connected.
+    # Only ever honoured with the fake workspace.
+    test_events_enabled: bool = field(default_factory=lambda: _env("DBXAUTO_TEST_EVENTS", "true").lower() == "true")
+    approval_ttl_hours: float = field(default_factory=lambda: float(_env("DBXAUTO_APPROVAL_TTL_HOURS", "24")))
+    max_upload_bytes_per_file: int = 25 * 1024 * 1024
+    max_upload_bytes_total: int = 100 * 1024 * 1024
+    max_upload_files: int = 40
+    max_runs_per_minute: int = 20
+    event_retention_per_run: int = 5000
 
     @property
     def ledger_path(self) -> Path:
