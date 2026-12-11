@@ -33,6 +33,36 @@ def test_catalog_is_compact_and_fully_described():
         json.dumps(s)
 
 
+def test_schemas_use_only_strict_tool_keywords():
+    # Strict tool use rejects length and numeric bounds (the API returned 400 for maxItems); the input
+    # models still enforce them when a call is validated.
+    banned = {"maxItems", "minLength", "maxLength", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf"}
+
+    def walk(node):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k in ("properties", "$defs"):
+                    for sub in v.values():
+                        yield from walk(sub)
+                    continue
+                assert k not in banned, k
+                if k == "minItems":
+                    assert v in (0, 1)
+                yield k
+                yield from walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                yield from walk(v)
+
+    for t in CATALOG:
+        list(walk(t.schema()["input_schema"]))
+
+
+def test_limits_still_enforced_after_schema_relaxation(reg, run_id):
+    r = call(reg, run_id, "planning", "report_scope", object_ids=[f"O{i:02d}" for i in range(21)])
+    assert not r.ok and r.error.code == "invalid_input"
+
+
 def test_no_tool_takes_run_or_role_from_the_model():
     for t in CATALOG:
         props = t.schema()["input_schema"].get("properties", {})

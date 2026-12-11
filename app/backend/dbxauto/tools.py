@@ -144,9 +144,35 @@ class ToolSpec:
     notebook_kind: Literal["development", "qa"] | None = None  # set when the role decides the kind
 
     def schema(self) -> dict:
-        s = self.input_model.model_json_schema()
+        s = _strict_compatible(self.input_model.model_json_schema())
         s.pop("title", None)
         return {"name": self.name, "description": self.description, "input_schema": s}
+
+
+# Strict tool use accepts only a subset of JSON Schema: no numeric bounds, no string length limits and
+# no array length limits beyond minItems 0 or 1. The input models still enforce every limit when a tool
+# call is validated, so dropping these keywords from the schema sent to the model loosens nothing.
+_UNSUPPORTED_STRICT_KEYS = frozenset({"maxItems", "minLength", "maxLength", "minimum", "maximum",
+                                      "exclusiveMinimum", "exclusiveMaximum", "multipleOf"})
+
+
+def _strict_compatible(node: Any) -> Any:
+    if isinstance(node, list):
+        return [_strict_compatible(v) for v in node]
+    if not isinstance(node, dict):
+        return node
+    out = {}
+    for key, value in node.items():
+        if key in _UNSUPPORTED_STRICT_KEYS:
+            continue
+        if key == "minItems" and isinstance(value, int) and value > 1:
+            continue
+        # "properties" and "$defs" map names to sub-schemas, so their keys are never schema keywords.
+        if key in ("properties", "$defs") and isinstance(value, dict):
+            out[key] = {k: _strict_compatible(v) for k, v in value.items()}
+        else:
+            out[key] = _strict_compatible(value)
+    return out
 
 
 DEV_ROLES = ("development", "development_repair")
