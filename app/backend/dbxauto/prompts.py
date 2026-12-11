@@ -5,7 +5,9 @@ for their reasoning; they are asked for a short decision summary that is safe to
 """
 from __future__ import annotations
 
-PROMPT_VERSION = "2026-12-11.1"
+from .scanner import ALLOWED_IMPORTS
+
+PROMPT_VERSION = "2026-12-11.2"
 
 _COMMON_RULES = """
 Rules that are never relaxed:
@@ -23,7 +25,12 @@ Notebook format (required, checked by a static scanner before anything runs):
 - Read every location from widgets: dbutils.widgets.get("run_id"), ("object_id"), ("bronze_schema"), ("curated_schema"),
   and for QA also ("qa_revision_sha") and ("evidence_path"). Never hard-code catalog, schema, run or path names.
 - No %run, no shell, no network, no secrets, no DROP/GRANT, no writes outside the locations below.
-""".strip()
+- Import only these modules: {imports}. Anything else (traceback, os, sys, uuid, ...) is rejected.
+- The only dbutils.notebook call allowed is dbutils.notebook.exit; never dbutils.notebook.run or getContext.
+- Every spark.sql text and every table name you write to must be built only from string literals and the widget values
+  above (f-strings and + are fine, so is .strip() on a widget value). Never pass SQL or table names through helper
+  functions, loops, lists, dicts or .format(); the scanner cannot resolve them and rejects the notebook.
+""".strip().format(imports=", ".join(sorted(ALLOWED_IMPORTS)))
 
 PLANNING = f"""ROLE: planning
 

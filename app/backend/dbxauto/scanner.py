@@ -34,7 +34,9 @@ SQL_FORBIDDEN = [
 ]
 SQL_WRITE = re.compile(
     r"(?i)\b(?:MERGE\s+INTO|INSERT\s+(?:INTO|OVERWRITE)(?:\s+TABLE)?|CREATE\s+(?:OR\s+REPLACE\s+)?TABLE(?:\s+IF\s+NOT\s+EXISTS)?"
-    r"|CREATE\s+(?:OR\s+REPLACE\s+)?VIEW|CREATE\s+SCHEMA|CREATE\s+VOLUME|UPDATE|REPLACE\s+TABLE)\s+([`\w.]+)")
+    r"|CREATE\s+(?:OR\s+REPLACE\s+)?VIEW|CREATE\s+SCHEMA|CREATE\s+VOLUME|UPDATE|REPLACE\s+TABLE)\s+"
+    # MERGE's "WHEN MATCHED THEN UPDATE SET" names no table: the MERGE INTO target is checked instead.
+    r"(?!SET\b)([`\w.]+)")
 SQL_TEMP_VIEW = re.compile(r"(?i)\bCREATE\s+(?:OR\s+REPLACE\s+)?(?:GLOBAL\s+)?TEMP(?:ORARY)?\s+VIEW\b")
 DF_WRITE_METHODS = {"saveAsTable", "insertInto", "save", "toTable", "start"}
 FS_WRITE = {"put", "cp", "mv", "rm", "mkdirs"}
@@ -122,6 +124,11 @@ class _Visitor(ast.NodeVisitor):
             return a + b if a is not None and b is not None else None
         if self._is_widget_get(node):
             return self.p.params.get(node.args[0].value)
+        # dbutils.widgets.get("x").strip() and similar whitespace trims of a resolvable value
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in {"strip", "lstrip", "rstrip"}
+                and not node.args and not node.keywords):
+            inner = self.resolve(node.func.value)
+            return getattr(inner, node.func.attr)() if inner is not None else None
         return None
 
     @staticmethod
@@ -153,7 +160,11 @@ class _Visitor(ast.NodeVisitor):
         if name and name.startswith("dbutils.secrets"):
             self.add("SECRETS", "dbutils.secrets is not allowed", node)
         if name and name.startswith("dbutils.notebook"):
-            self.add("NOTEBOOK_RUN", "dbutils.notebook calls are not allowed (notebooks are self-contained)", node)
+            # dbutils.notebook.exit only returns the notebook's summary value (the QA contract requires it);
+            # every other dbutils.notebook use (run, getContext, ...) is rejected once, without re-flagging the prefix.
+            if name != "dbutils.notebook.exit":
+                self.add("NOTEBOOK_RUN", "only dbutils.notebook.exit is allowed (notebooks are self-contained)", node)
+            return
         if name in {"spark.sparkContext", "spark._jvm", "sc._jvm"} or (name or "").endswith("._jvm"):
             self.add("JVM", "direct JVM or SparkContext access is not allowed", node)
         self.generic_visit(node)

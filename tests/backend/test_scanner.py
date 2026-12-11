@@ -72,3 +72,32 @@ def test_syntax_error_fails_closed():
 def test_resolved_sql_inside_curated_is_allowed():
     src = DEV_NOTEBOOK.format(behavior="x") + "\nspark.sql(f\"CREATE OR REPLACE TABLE {curated}.t2 AS SELECT 1 AS a\")\n"
     assert scan(src).approved
+
+
+# Patterns from live run r202612115vqi that the scanner wrongly rejected.
+def test_merge_update_set_is_not_a_write_target():
+    src = DEV_NOTEBOOK.format(behavior="x") + (
+        '\nspark.sql(f"""MERGE INTO {curated}.t2 AS t USING src AS s ON t.k = s.k\n'
+        'WHEN MATCHED THEN UPDATE SET t.a = s.a\nWHEN NOT MATCHED THEN INSERT *""")\n')
+    assert scan(src).approved
+
+
+def test_merge_into_another_schema_is_still_rejected():
+    src = DEV_NOTEBOOK.format(behavior="x") + (
+        '\nspark.sql("MERGE INTO poc_dev.other.t AS t USING s ON 1=1 WHEN MATCHED THEN UPDATE SET t.a = 1")\n')
+    assert "DESTINATION" in rules(scan(src))
+
+
+def test_stripped_widget_values_resolve():
+    src = DEV_NOTEBOOK.format(behavior="x") + (
+        '\ncs = dbutils.widgets.get("curated_schema").strip()\n'
+        'spark.sql(f"CREATE TABLE IF NOT EXISTS {cs}.t3 (a INT) USING DELTA")\n')
+    assert scan(src).approved
+
+
+def test_notebook_exit_allowed_but_not_run_or_context():
+    base = DEV_NOTEBOOK.format(behavior="x") + "\n"
+    assert scan(base + 'dbutils.notebook.exit("{}")\n').approved
+    for bad in ('dbutils.notebook.run("x", 60)', "ctx = dbutils.notebook.entry_point", "nb = dbutils.notebook"):
+        res = scan(base + bad + "\n")
+        assert [f.rule for f in res.findings] == ["NOTEBOOK_RUN"], bad
