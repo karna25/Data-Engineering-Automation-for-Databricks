@@ -119,7 +119,8 @@ describe.skipIf(!available)("UI against the local backend", () => {
     expect(await api.modelCalls(runId)).toEqual([]);
 
     await user.click(screen.getByRole("button", { name: "Cancel run" }));
-    expect(await screen.findByText(/no cancel request was sent/, {}, { timeout: 10000 })).toBeInTheDocument();
+    // The note moves from the live control to the terminal header when the run ends, so query it again each time.
+    await waitFor(() => expect(screen.getByText(/no cancel request was sent/)).toBeInTheDocument(), { timeout: 10000 });
     await waitFor(async () => expect((await api.getRun(runId)).status).toBe("cancelled"));
   }, 60000);
 });

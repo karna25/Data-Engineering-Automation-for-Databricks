@@ -195,7 +195,9 @@ class RunManager:
             raise RunError("N is outside the two-object POC scope; a separate expanded-scope authorization is required", "scope_conflict")
         if not approval.acknowledge_caps:
             raise RunError("the caps must be acknowledged", "approval_required")
-        errors = [f for f in rep.get("findings", []) if f["severity"] == "error" and f["code"] in {"declared_source_missing", "ragged_row", "header_collision", "empty_header", "reserved_column", "empty_file"}]
+        # Every intake error blocks approval: file faults and contract-to-file faults (a mapped or joined column that
+        # the uploaded CSV does not have) alike. Found by the Phase 7 offline probes on n01 and n03.
+        errors = [f for f in rep.get("findings", []) if f["severity"] == "error"]
         if errors:
             raise RunError("intake found file errors that must be fixed before approval: " + "; ".join(e["message"] for e in errors), "validation")
         names = {o["object_id"]: o.get("name") for o in rep.get("objects", [])}

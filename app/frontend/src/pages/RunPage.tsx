@@ -13,10 +13,11 @@ import { AdapterStatusCard, AgentPhasePanel, HistoryPanel, StartPanel, useAdapte
 import type { AppConfig, CancelResult, IntakeReport, ScopeChange } from "../types";
 import { TERMINAL_RUN } from "../types";
 
-function CancelControl({ runId, status, onDone }: { runId: string; status: string; onDone: () => void }) {
+function CancelControl({ runId, status, onDone, result, setResult }: {
+  runId: string; status: string; onDone: () => void; result: CancelResult | null; setResult: (r: CancelResult) => void;
+}) {
   const api = useApi();
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<CancelResult | null>(null);
   if (status === "intake_complete") return null;
   if (TERMINAL_RUN.includes(status as never)) {
     return result?.databricks_cancel && status === "cancelled" ? <p className="muted cancel-note">{result.databricks_cancel}</p> : null;
@@ -53,13 +54,16 @@ export function RunPage({ runId, objectId }: { runId: string; objectId?: string 
   const [config, setConfig] = useState<AppConfig | null>(null);
   const { run, events, jobs, evidence, artifacts, calls, error, refresh, connection } = data;
   const adapter = useAdapterStatus();
+  // Kept here, not in CancelControl, so the cancel note survives a re-render of the header.
+  const [cancelResult, setCancelResult] = useState<CancelResult | null>(null);
 
   useEffect(() => {
     api.getIntake(runId).then(setIntake, () => setIntake(null));
     api.config().then(setConfig, () => setConfig(null));
   }, [api, runId, run?.scope, run?.n_objects]);
 
-  if (error) return <ErrorNote message={error} />;
+  // A failed refresh after the run has loaded shows a note but keeps the page; only a first load failure replaces it.
+  if (error && !run) return <ErrorNote message={error} />;
   if (!run || !intake) return <p className="muted">Loading run…</p>;
 
   const reload = () => {
@@ -75,6 +79,7 @@ export function RunPage({ runId, objectId }: { runId: string; objectId?: string 
 
   return (
     <div className="stack">
+      {error && <ErrorNote message={`Could not refresh the run: ${error}`} />}
       <Card>
         <div className="run-head">
           <div>
@@ -85,7 +90,7 @@ export function RunPage({ runId, objectId }: { runId: string; objectId?: string 
             <StatePill state={run.status} tone={runTone(run.status)} />
             {connection === "reconnecting" && <Pill tone="wait">event stream reconnecting</Pill>}
             {run.stop_reason && <span className="muted">{run.stop_reason}</span>}
-            <CancelControl runId={run.run_id} status={run.status} onDone={reload} />
+            <CancelControl runId={run.run_id} status={run.status} onDone={reload} result={cancelResult} setResult={setCancelResult} />
           </div>
         </div>
       </Card>

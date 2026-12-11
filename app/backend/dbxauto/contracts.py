@@ -116,6 +116,11 @@ def extract_contract(workbook_path: Path, object_id: str, clarifications: list[d
         else:
             table_sheets.append((ws.title, header, body))
 
+    if not obj and object_rows:
+        # No object inventory row (for example a workbook without an inventory sheet), but the person confirmed the ID
+        # and other sheets carry rows for it. Say so rather than inventing an inventory entry.
+        obj = {"sheet": None, "row": None, "values": {"object_id": oid},
+               "note": "no object inventory row; the object ID was confirmed by a person and its rows come from other sheets"}
     if not obj:
         raise KeyError(f"object {oid} is not in the workbook's object inventory")
 
