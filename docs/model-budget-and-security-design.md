@@ -58,12 +58,7 @@ The amount is the configuration value `Caps.model_budget_usd`, shown to the pers
 | Repair | 20% |
 | Reporting | 5% |
 
-**What fits.** Each tool-loop turn is one request. With `claude-opus-5-5`:
-
-- A turn with 20,000 input tokens (8,000 of them cached) and 4,000 output tokens is estimated at about **$0.13**.
-- The same turn's worst case at a 15,000-token ceiling is about **$0.38**.
-
-A clean two-object run (about 21 turns) estimates at $2.50 to $3, a typical run with one Development and one QA repair (28 to 32 turns) at $3.50 to $4.50, and a run that uses every repair round (about 50 turns, with longer contexts) at $6.50 to $8. The configured budget is set to cover the worst case with room for the pre-call holds. With `claude-sonnet-5-5` the same run is about half that. Choosing the model is a decision for the person and is listed in the decision register. The worst-case check makes either choice safe: the run stops instead of overspending.
+**What fits.** Each tool-loop turn is one request, planned at about 20,000 input tokens (8,000 of them cached) and 4,000 output tokens, with a worst case at the 15,000-token output ceiling. A clean two-object run is about 21 turns, a typical run with one Development and one QA repair 28 to 32 turns, and a run that uses every repair round about 50 turns with longer contexts. The configured budget should cover the worst case with room for the pre-call holds. With `claude-sonnet-5-5` the same run costs about half as much. Choosing the model is a decision for the person and is listed in the decision register. The worst-case check makes either choice safe: the run stops instead of overspending.
 
 **Reporting the estimate.** The approval screen shows the estimate range and the per-call worst case. The run screen shows estimated spend, holds and the remaining budget, already wired in Phase 4 as the model-call ledger.
 

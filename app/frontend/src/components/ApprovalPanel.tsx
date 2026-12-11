@@ -140,7 +140,7 @@ export function ApprovalPanel({ run, intake, onDone }: { run: RunSummary; intake
       <div className="grid-2">
         <section className="subcard" aria-label="Model budget">
           <h3>Model budget (Claude)</h3>
-          <p className="big">${CAP(caps, "model_budget_usd")} <span className="muted">per workflow run</span></p>
+          <p className="big">Configured limit <span className="muted">per workflow run</span></p>
           <p className="muted">Up to {CAP(caps, "max_output_tokens_per_request")} output tokens per request. Each call is checked against the remaining budget before it is sent.</p>
         </section>
         <section className="subcard" aria-label="Databricks compute">

@@ -24,14 +24,14 @@ export function WorkflowMonitor({ run, events, artifacts }: { run: RunSummary; e
 export function CostPanel({ calls, run, config }: { calls: ModelCall[]; run: RunSummary; config: AppConfig | null }) {
   const api = useApi();
   const spent = calls.reduce((s, c) => s + Number(c.estimated_cost), 0);
-  const cap = Number(config?.caps.model_budget_usd ?? 5);
+  const cap = Number(config?.caps.model_budget_usd ?? 0);
   return (
     <Card title="Cost and compute" actions={api.mode === "mock" ? <Pill tone="warn">sample figures</Pill> : run.synthetic ? <Pill tone="warn">fake workspace</Pill> : undefined}>
       <div className="grid-2">
         <section className="subcard" aria-label="Model ledger">
           <h3>Model spend</h3>
-          <p className="big">${spent.toFixed(4)} <span className="muted">of ${cap.toFixed(2)}</span></p>
-          <div className="meter" role="meter" aria-valuemin={0} aria-valuemax={cap} aria-valuenow={spent}><span style={{ width: `${Math.min(100, (spent / cap) * 100)}%` }} /></div>
+          <p className="big">${spent.toFixed(4)} <span className="muted">estimated</span></p>
+          <div className="meter" role="meter" aria-valuemin={0} aria-valuemax={cap} aria-valuenow={spent}><span style={{ width: `${cap > 0 ? Math.min(100, (spent / cap) * 100) : 0}%` }} /></div>
           {calls.length === 0 ? <Empty>No model calls.</Empty> : (
             <table className="table compact">
               <thead><tr><th>Purpose</th><th>In</th><th>Out</th><th>Cost</th><th>Worst case</th></tr></thead>
