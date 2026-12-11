@@ -35,7 +35,9 @@ PASS, WARN, BLOCKER, UNVERIFIED, MANUAL = "PASS", "WARN", "BLOCKER", "UNVERIFIED
 REQUIRED_CATALOG = {"orchestrator": {"USE_CATALOG", "CREATE_SCHEMA"}, "development": {"USE_CATALOG"}, "qa": {"USE_CATALOG"}}
 # Privileges on the whole catalog that would break containment or QA independence for run-as principals.
 TOO_BROAD = {"ALL_PRIVILEGES", "MANAGE", "MODIFY", "CREATE_SCHEMA", "CREATE_TABLE", "CREATE_VOLUME", "WRITE_VOLUME", "CREATE_FUNCTION"}
-RUN_AS_ROLES = {"roles/servicePrincipal.user", "roles/servicePrincipal.manager"}
+# Only the User role lets a principal bind another as a job run-as: live run r202612116itz was refused with
+# servicePrincipal.manager alone ("must have 'servicePrincipal.user' role on the service principal").
+RUN_AS_ROLES = {"roles/servicePrincipal.user"}
 # A minimal two-object workflow at the request cap: planning, then per object Development + QA generation with
 # up to two repair rounds each. Used only to check that the configured budget can cover a realistic run.
 BASELINE_INPUT_TOKENS = 20_000
@@ -166,7 +168,7 @@ def check_databricks(w, s: Settings, environ, scrub: Scrubber) -> list[Finding]:
             rs = w.account_access_control_proxy.get_rule_set(name=f"accounts/{account}/servicePrincipals/{app_id}/ruleSets/default", etag="")
             ok = any(r.role in RUN_AS_ROLES and f"servicePrincipals/{s.orchestrator_id}" in (r.principals or []) for r in (rs.grant_rules or []))
             add("databricks", name, PASS if ok else BLOCKER,
-                "the orchestrator holds the Service principal: User role" if ok else "the orchestrator has no role on this principal", "" if ok else fix)
+                "the orchestrator holds the Service principal: User role" if ok else "the orchestrator lacks the Service principal: User role on this principal (Manager alone is not enough)", "" if ok else fix)
         except Exception as e:  # noqa: BLE001
             add("databricks", name, UNVERIFIED, f"could not read the role: {scrub(e)}", fix)
 

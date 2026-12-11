@@ -69,7 +69,7 @@ class Settings:
     model_id: str = field(default_factory=_model_id)
     model_effort: str = field(default_factory=lambda: _env("DBXAUTO_MODEL_EFFORT", "medium"))
     paid_calls_enabled: bool = field(default_factory=lambda: _env("DBXAUTO_PAID_CALLS", "false").lower() == "true")
-    max_turns_per_node: int = 12
+    max_turns_per_node: int = 20  # live run r20261211wgog needed all 12 turns for one Development notebook
     min_output_tokens: int = 4000
     max_upload_bytes_per_file: int = 25 * 1024 * 1024
     max_upload_bytes_total: int = 100 * 1024 * 1024

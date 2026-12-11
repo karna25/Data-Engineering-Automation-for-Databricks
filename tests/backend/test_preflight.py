@@ -232,7 +232,7 @@ def test_missing_settings_block_without_contacting(settings):
 def test_budget_precheck_uses_configured_caps(settings):
     f = by_name(pf.check_budget(settings))
     assert f["per-run budget precheck"].status == pf.PASS and "$" not in f["per-run budget precheck"].detail
-    assert str(settings.caps.model_budget_usd) == "10.00" and settings.caps.max_output_tokens_per_request == 15000
+    assert str(settings.caps.model_budget_usd) == "10.00" and settings.caps.max_output_tokens_per_request == 32000
 
 
 def test_cli_skips_everything_live_and_exits_cleanly(settings, monkeypatch, capsys):
@@ -268,3 +268,9 @@ def test_shared_folder_exposure_is_a_warning_with_mitigation(settings):
     n = by_name(run(settings, r, ws=FakeWorkspace(r, extra_acl=[users])))
     assert n["run folder exposure"].status == pf.WARN and "hash is checked again" in n["run folder exposure"].fix
     assert n["run folder permission"].status == pf.PASS
+
+
+def test_manager_role_alone_does_not_pass_run_as():
+    # Databricks refused a job run-as when the orchestrator held only servicePrincipal.manager.
+    from dbxauto.preflight import RUN_AS_ROLES
+    assert RUN_AS_ROLES == {"roles/servicePrincipal.user"}

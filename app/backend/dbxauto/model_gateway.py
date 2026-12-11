@@ -75,7 +75,9 @@ class AnthropicTransport:
         return int(self._client.messages.count_tokens(**params).input_tokens)
 
     def create(self, request: dict) -> ModelResponse:
-        with self._client.messages.stream(**request) as stream:  # streaming avoids HTTP timeouts on long outputs
+        # Automatic prompt caching: each agent turn resends the whole growing conversation, so caching the prefix
+        # cuts input cost to about a tenth on every turn after the first. Streaming avoids HTTP timeouts.
+        with self._client.messages.stream(**request, cache_control={"type": "ephemeral"}) as stream:
             msg = stream.get_final_message()
         blocks = []
         for b in msg.content:
