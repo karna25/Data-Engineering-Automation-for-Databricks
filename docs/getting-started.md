@@ -5,7 +5,7 @@
 | Need | Version | Needed for |
 | --- | --- | --- |
 | Python | 3.11 or newer | Backend and tests |
-| Node.js | 20 or newer | UI |
+| Node.js | 22 or newer | UI |
 | Anthropic API account | API billing (not a chat subscription) | Agent runs |
 | Databricks workspace | Unity Catalog, serverless jobs, a SQL warehouse | Live runs |
 
