@@ -101,3 +101,8 @@ def test_notebook_exit_allowed_but_not_run_or_context():
     for bad in ('dbutils.notebook.run("x", 60)', "ctx = dbutils.notebook.entry_point", "nb = dbutils.notebook"):
         res = scan(base + bad + "\n")
         assert [f.rule for f in res.findings] == ["NOTEBOOK_RUN"], bad
+
+
+def test_dataframe_caching_is_rejected_for_serverless():
+    for bad in ("df = spark.table('x'); df.cache()", "df = spark.table('x').persist()"):
+        assert "SERVERLESS" in rules(scan(DEV_NOTEBOOK.format(behavior="x") + "\n" + bad + "\n")), bad

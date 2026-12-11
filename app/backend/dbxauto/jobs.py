@@ -132,7 +132,14 @@ class JobService:
         if result_state == "TIMEDOUT":
             return "timeout"  # open question OQ-11: code-caused versus platform-caused
         e = (error or "").upper()
-        if any(k in e for k in ("PERMISSION_DENIED", "UNAUTHORIZED", "FORBIDDEN", "CLUSTER", "QUOTA", "UNAVAILABLE", "NETWORK", "INTERNAL_ERROR")):
+        if any(k in e for k in ("PERMISSION_DENIED", "UNAUTHORIZED", "FORBIDDEN", "QUOTA", "UNAVAILABLE", "NETWORK")):
+            return "infrastructure"
+        # Databricks reports every exception raised by notebook code as "INTERNAL_ERROR ... Task notebook failed
+        # with message: Workload failed" (live run r20261211777q: an AnalysisException from df.cache()). That is the
+        # notebook's own failure, so it is repairable; only an INTERNAL_ERROR without it is the platform's.
+        if "TASK NOTEBOOK FAILED" in e or "WORKLOAD FAILED" in e or "TRACEBACK" in e:
+            return "code_exception"
+        if any(k in e for k in ("CLUSTER", "INTERNAL_ERROR")):
             return "infrastructure"
         return "code_exception"
 

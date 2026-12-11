@@ -186,6 +186,9 @@ class _Visitor(ast.NodeVisitor):
                 self.add("DESTINATION", "DeltaTable.forPath is not allowed; use table names", node)
             else:
                 self._check_table_dest(target, node, "DeltaTable.forName")
+        if isinstance(node.func, ast.Attribute) and node.func.attr in {"cache", "persist", "unpersist"}:
+            # Serverless compute rejects DataFrame caching (NOT_SUPPORTED_WITH_SERVERLESS: PERSIST TABLE).
+            self.add("SERVERLESS", f".{node.func.attr}() is not supported on serverless compute; recompute or use a temp view", node)
         if isinstance(node.func, ast.Attribute) and node.func.attr == "createGlobalTempView":
             self.add("DESTINATION", "global temp views are not allowed", node)
         self.generic_visit(node)

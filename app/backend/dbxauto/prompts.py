@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from .scanner import ALLOWED_IMPORTS
 
-PROMPT_VERSION = "2026-12-11.2"
+PROMPT_VERSION = "2026-12-11.3"
 
 _COMMON_RULES = """
 Rules that are never relaxed:
@@ -26,6 +26,7 @@ Notebook format (required, checked by a static scanner before anything runs):
   and for QA also ("qa_revision_sha") and ("evidence_path"). Never hard-code catalog, schema, run or path names.
 - No %run, no shell, no network, no secrets, no DROP/GRANT, no writes outside the locations below.
 - Import only these modules: {imports}. Anything else (traceback, os, sys, uuid, ...) is rejected.
+- Jobs run on serverless compute: never call .cache(), .persist(), .unpersist(), .rdd or spark.sparkContext.
 - The only dbutils.notebook call allowed is dbutils.notebook.exit; never dbutils.notebook.run or getContext.
 - Every spark.sql text and every table name you write to must be built only from string literals and the widget values
   above (f-strings and + are fine, so is .strip() on a widget value). Never pass SQL or table names through helper
