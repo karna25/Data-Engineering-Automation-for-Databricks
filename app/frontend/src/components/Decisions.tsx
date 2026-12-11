@@ -66,6 +66,7 @@ export function ClarificationPanel({ runId, obj, onDone }: { runId: string; obj:
 
 const DECISIONS: { value: HumanDecision; label: string; help: string }[] = [
   { value: "accept_finding", label: "Accept the finding", help: "Keep the QA failure as the object's result (qa_failed)." },
+  { value: "reject_assertion", label: "Reject the assertion", help: "Record that the assertion is wrong. QA is not edited and the result stays qa_failed." },
   { value: "request_development_change", label: "Authorize a Development change", help: "The Development notebook is repaired; QA assertions stay unchanged." },
   { value: "clarify_contract", label: "Clarify the contract", help: "The rule was unclear; QA is regenerated from a new input manifest." },
 ];

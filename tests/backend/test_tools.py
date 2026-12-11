@@ -165,10 +165,15 @@ def test_clarification_pauses_and_resumes(reg, run_id, mgr):
     assert c["clarifications"][0]["answer"] == "Use the run date."
 
 
-def test_scope_report_triggers_reapproval(reg, run_id, mgr):
+def test_scope_report_is_recorded_for_the_harness_to_reconcile(reg, run_id, mgr):
     assert call(reg, run_id, "planning", "report_scope", object_ids=["O01", "O02"]).data["matches_approval"]
     r = call(reg, run_id, "planning", "report_scope", object_ids=["O01"])
-    assert not r.data["matches_approval"] and r.data["run_status"] == "awaiting_approval"
+    assert r.ok and not r.data["matches_approval"]
+    # The tool only records; the run changes state when the harness's reconcile_scope step compares the report.
+    assert mgr.run(run_id)["status"] == "running"
+    assert mgr.latest_scope_report(run_id)["object_ids"] == ["O01"]
+    assert not mgr.reconcile_scope(run_id, mgr.latest_scope_report(run_id)["object_ids"])
+    assert mgr.run(run_id)["status"] == "awaiting_approval"
 
 
 def test_every_call_is_logged(reg, run_id, mgr):

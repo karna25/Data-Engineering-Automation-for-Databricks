@@ -119,6 +119,16 @@ describe("approval and run", () => {
     expect(within(await objectCard("O02")).getByText("QA failed")).toBeInTheDocument();
   });
 
+  it("records a rejected assertion without editing QA", async () => {
+    const { user } = setup();
+    await startIntake(user, CATALOG.flagship.title);
+    await approve(user);
+    expect(await screen.findByText("O02: QA found a real failure")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Reject the assertion" }));
+    expect(await screen.findByText(/Partial success: at least one object passed/)).toBeInTheDocument();
+    expect(within(await objectCard("O02")).getByText("QA failed")).toBeInTheDocument();
+  });
+
   it("keeps a QA error separate from a QA failure in the evidence", async () => {
     const { user } = setup();
     await startIntake(user, CATALOG.flagship.title);

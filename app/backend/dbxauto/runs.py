@@ -25,7 +25,8 @@ from .provisioning import provision_run, volume_path
 from .scanner import ScanPolicy, ScanResult, scan_notebook
 from .states import RUN_HELD, RUN_TERMINAL, ObjView, check_transition, is_terminal, roll_up, signoff_summary
 
-HUMAN_DECISIONS = {"accept_finding": "qa_failed", "request_development_change": "repairing", "clarify_contract": "contract_ready"}
+HUMAN_DECISIONS = {"accept_finding": "qa_failed", "reject_assertion": "qa_failed",
+                   "request_development_change": "repairing", "clarify_contract": "contract_ready"}
 AGENT_PHASE_MESSAGE = ("Safe checks finished. Planning, notebook generation and Databricks jobs are added in a later phase; "
                        "no Development, QA or job step has started.")
 
@@ -59,6 +60,7 @@ class RunManager:
         self.synthetic = bool(getattr(client, "synthetic", False))
         self.adapter_provenance = "mock" if self.synthetic else "live"
         self._files: dict[str, dict[str, bytes]] = {}
+        self.model_transport = None  # set by the harness; None means no model call can be made (BLOCKED_LIVE)
 
     # ------------------------------------------------------------------ helpers
     def _event(self, run_id: str, kind: str, object_id: str | None = None, payload: dict | None = None,
@@ -252,6 +254,24 @@ class RunManager:
             return False
         return True
 
+    def record_scope_report(self, run_id: str, object_ids: list[str], dependencies_changed: bool = False, notes: str = "") -> dict:
+        """Planning's reported object list, stored for the harness's reconcile_scope step. Changes no run state."""
+        env = json.loads(self.run(run_id)["approval_json"] or "{}")
+        ids = sorted(set(object_ids))
+        self.ledger.execute("INSERT INTO scope_reports (run_id, approval_version, object_ids, dependencies_changed, notes, at) VALUES (?,?,?,?,?,?)",
+                            (run_id, env.get("version"), json.dumps(ids), int(dependencies_changed), notes[:1000], now()))
+        matches = ids == sorted(env.get("object_ids", [])) and not dependencies_changed
+        self._event(run_id, "scope_reported", payload={"object_ids": ids, "dependencies_changed": dependencies_changed,
+                                                       "matches_approval": matches, "approval_version": env.get("version")})
+        return {"object_ids": ids, "matches_approval": matches}
+
+    def latest_scope_report(self, run_id: str) -> dict | None:
+        r = self.ledger.one("SELECT * FROM scope_reports WHERE run_id = ? ORDER BY id DESC LIMIT 1", (run_id,))
+        if r:
+            r["object_ids"] = json.loads(r["object_ids"])
+            r["dependencies_changed"] = bool(r["dependencies_changed"])
+        return r
+
     # ------------------------------------------------------------------ sandbox
     def provision(self, run_id: str) -> dict:
         self._require_running(run_id)
@@ -340,8 +360,9 @@ class RunManager:
         if state != "scanning":
             self.set_object_state(run_id, object_id, "scanning", "pre-run checks")
 
-    def run_notebook(self, run_id: str, object_id: str, kind: str, artifact_id: str, *, wait_seconds: float = 0) -> dict:
-        """Import, submit and (optionally) wait. Returns the job row; object state is updated from observations."""
+    def submit_notebook(self, run_id: str, object_id: str, kind: str, artifact_id: str) -> dict:
+        """Import the scanned revision (refused if the imported bytes differ), submit it and record the object as
+        running. Does not wait: the watcher observes the job and the harness applies the result."""
         self._require_running(run_id)
         art = self.store.get(artifact_id)
         self.jobs.import_notebook(run_id, artifact_id)
@@ -357,6 +378,11 @@ class RunManager:
             raise
         self.set_object_state(run_id, object_id, "dev_running" if kind == "development" else "qa_running", "job submitted",
                               {"submission_id": job["submission_id"]})
+        return job
+
+    def run_notebook(self, run_id: str, object_id: str, kind: str, artifact_id: str, *, wait_seconds: float = 0) -> dict:
+        """Import, submit and (optionally) wait. Returns the job row; object state is updated from observations."""
+        job = self.submit_notebook(run_id, object_id, kind, artifact_id)
         deadline = time.monotonic() + wait_seconds
         job = self.jobs.poll(job["submission_id"])
         while job["state"] != "TERMINATED" and time.monotonic() < deadline:
@@ -367,12 +393,23 @@ class RunManager:
         return self.ledger.one("SELECT * FROM jobs WHERE submission_id = ?", (job["submission_id"],))
 
     def apply_job_result(self, job: dict) -> str:
+        """Apply a terminal job's observed result to its object, once. A second call changes nothing."""
         run_id, oid, kind = job["run_id"], job["object_id"], job["kind"]
+        with self.ledger.transaction():
+            fresh = self.ledger.one("SELECT applied_at FROM jobs WHERE submission_id = ?", (job["submission_id"],))
+            if fresh and fresh["applied_at"]:
+                return self.obj(run_id, oid)["state"]
+            self.ledger.execute("UPDATE jobs SET applied_at = ? WHERE submission_id = ?", (now(), job["submission_id"]))
+        if self.obj(run_id, oid)["is_terminal"]:
+            return self.obj(run_id, oid)["state"]  # e.g. cancelled while the job ran; the job keeps its true result
         fc = job["failure_class"]
         if fc == "cancelled":
             return self.set_object_state(run_id, oid, "cancelled", "job cancelled")["state"]
         if fc == "infrastructure":
             return self.set_object_state(run_id, oid, "blocked", f"infrastructure/permission: {job['error']}")["state"]
+        if fc == "timeout":
+            # Open question OQ-11: a timeout may be platform- or code-caused; it is never repaired automatically.
+            return self.set_object_state(run_id, oid, "blocked", "job timed out (not repaired automatically; OQ-11)")["state"]
         if kind == "development":
             if fc is None:
                 return self.set_object_state(run_id, oid, "dev_succeeded", "Development job succeeded", {"submission_id": job["submission_id"]})["state"]
@@ -577,7 +614,16 @@ class RunManager:
             "privileges": "UNVERIFIED", "compute_profile": self.s.compute_profile, "compute": "proposed",
             "catalog": self.s.catalog, "creates_nothing": True,
         })
-        model = {"status": "NOT_CONFIGURED", "detail": "Claude is not connected until the agent phase; no model call can be made."}
+        t = self.model_transport
+        if not self.s.agent_phase_enabled:
+            model = {"status": "NOT_CONFIGURED", "detail": "The agent workflow is off; no model call can be made."}
+        elif t is None:
+            model = {"status": "BLOCKED_LIVE", "detail": "No Claude connection is authorized; paid model calls are off."}
+        elif getattr(t, "provenance", "") == "mock":
+            model = {"status": "MOCK", "detail": "A scripted test double answers model calls; nothing is sent to Anthropic."}
+        else:
+            model = {"status": "LIVE", "detail": "Paid Claude calls are enabled for this process."}
+        model.update({"model": self.s.model_id, "effort": self.s.model_effort, "paid_calls_enabled": self.s.paid_calls_enabled})
         return {"databricks": dbx, "model": model, "agent_phase": "enabled" if self.s.agent_phase_enabled else "NOT_IMPLEMENTED_AGENT_PHASE",
                 "test_events": self.test_events_allowed()}
 
@@ -599,8 +645,11 @@ class RunManager:
         """The Phase 4 safe path: re-run intake, check adapters (creating nothing), then provision and load Bronze
         against the configured adapter. Stops in awaiting_agent_phase; never generates notebooks or submits jobs."""
         r = self.run(run_id)
-        if r["status"] == "awaiting_agent_phase":
+        if r["status"] == "awaiting_agent_phase" and not self.s.agent_phase_enabled:
             return {"status": r["status"], "steps": [], "message": "already waiting for the agent phase; nothing was repeated"}
+        if r["status"] == "awaiting_agent_phase":
+            self._set_run(run_id, "approved", "agent workflow enabled after the safe start")
+            r = self.run(run_id)
         if r["status"] != "approved":
             raise RunError(f"run is {r['status']}; only an approved run can start", "approval_required")
         self.check_approval(run_id)
@@ -623,6 +672,15 @@ class RunManager:
         dbx = status["databricks"]
         step("adapter_check", dbx["status"], "local", "adapter configuration read; nothing was created",
              databricks=dbx["status"], identities="UNVERIFIED", model=status["model"]["status"])
+
+        if self.s.agent_phase_enabled:
+            # The harness takes over: authorize -> plan -> reconcile_scope run before any provisioning or Bronze load.
+            if self.model_transport is None:
+                step("agent_workflow", "BLOCKED_LIVE", "local", "no Claude connection is authorized; nothing further started")
+                self._set_run(run_id, "approved", "agent workflow needs an authorized Claude connection")
+                raise RunError("the agent workflow needs an authorized Claude connection (BLOCKED_LIVE); nothing was started", "BLOCKED_LIVE")
+            step("agent_workflow", "started", "local", "the agent workflow starts with planning and scope reconciliation")
+            return {"status": "running", "steps": steps, "message": "The agent workflow is running."}
 
         if not self.synthetic:
             # Real provisioning or ingestion needs a separate, explicit approval that Phase 4 does not grant.
@@ -667,6 +725,18 @@ class RunManager:
         if o["state"] != "awaiting_human_decision":
             raise RunError(f"{object_id} is {o['state']}; a decision is only taken on a real QA failure", "invalid_state")
         to = HUMAN_DECISIONS[decision]
+        if decision == "request_development_change":
+            if self.rounds_left(o, "development") <= 0:
+                raise RunError("the Development repair bound is used up; accept the finding or reject the assertion", "repair_bound")
+            self.ledger.execute("UPDATE objects SET dev_repairs_used = dev_repairs_used + 1 WHERE run_id = ? AND object_id = ?",
+                                (run_id, object_id))
+        if decision == "clarify_contract":
+            if not notes.strip():
+                raise RunError("a contract clarification needs the clarified rule in the notes", "validation")
+            body = {"question": "Contract clarification after a QA finding", "rule_refs": [], "asked_by": "human_decision",
+                    "asked_at": now(), "answer": notes.strip(), "answered_by": by, "answered_at": now()}
+            self.store.put(run_id=run_id, object_id=object_id, artifact_type="clarification", produced_by=by,
+                           data=json.dumps(body, indent=2).encode())
         self.ledger.execute("INSERT INTO human_decisions (run_id, object_id, at, decision, by, notes, from_state, to_state) VALUES (?,?,?,?,?,?,?,?)",
                             (run_id, object_id, now(), decision, by, notes, o["state"], to))
         self._event(run_id, "human_decision", object_id, {"decision": decision, "by": by, "notes": notes[:500], "to": to})

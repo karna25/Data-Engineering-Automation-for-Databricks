@@ -11,8 +11,8 @@ Delivery is split into milestones. Each one ends with a reviewable result and an
 | 2 | Tool prioritization and a minimal typed tool surface ([tool inventory](tools/tool-inventory.md)) | Complete |
 | 3 | React + TypeScript UI with clearly labelled mock events ([review](phase-3-frontend-review.md)) | Complete |
 | 4 | Frontend and backend integration, without Claude ([report](phase-4-integration-report.md), [API](api/agentic-entry-apis.md)) | Complete |
-| 5 | LangGraph harness design review, including permission design review ([design](agent-harness-design-draft.md), [approval checklist](phase-5-approval-checklist.md)) | Drafted, awaiting approval |
-| 6 | Harness implementation; limited live Databricks checks only after explicit authorization | Planned |
+| 5 | LangGraph harness design review, including permission design review ([design](agent-harness-design-draft.md), [approval checklist](phase-5-approval-checklist.md)) | Approved |
+| 6 | Harness implementation; limited live Databricks checks only after explicit authorization ([evidence](phase-6-implementation-evidence.md)) | Complete offline; live pilot not run |
 | 7 | End-to-end tests, including formal security and permission tests | Planned |
 | 8 | Improvements driven by evidence | Planned |
 

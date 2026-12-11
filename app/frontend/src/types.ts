@@ -254,7 +254,7 @@ export interface TestEventRequest {
   object_ids?: string[];
 }
 
-export type HumanDecision = "accept_finding" | "request_development_change" | "clarify_contract";
+export type HumanDecision = "accept_finding" | "reject_assertion" | "request_development_change" | "clarify_contract";
 
 export interface ScopeChange {
   approved: string[];

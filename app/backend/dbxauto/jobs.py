@@ -113,7 +113,7 @@ class JobService:
             return "infrastructure"
         return "code_exception"
 
-    def poll(self, submission_id: str) -> dict:
+    def poll(self, submission_id: str, observer: str = "backend") -> dict:
         job = self.ledger.one("SELECT * FROM jobs WHERE submission_id = ?", (submission_id,))
         if job["state"] == "TERMINATED" or not job["databricks_run_id"]:
             return job
@@ -124,6 +124,8 @@ class JobService:
                 "UPDATE jobs SET state = ?, result_state = ?, exit_value = ?, error = ?, failure_class = ?, finished_at = ? WHERE submission_id = ?",
                 (info.state, info.result_state, info.exit_value, (info.error or "")[:4000] or None, fc,
                  now() if info.state == "TERMINATED" else None, submission_id))
+            self.ledger.execute("INSERT INTO job_observations (submission_id, observed_at, state, result_state, error_excerpt, observer) VALUES (?,?,?,?,?,?)",
+                                (submission_id, now(), info.state, info.result_state, (info.error or "")[:500] or None, observer))
             self.ledger.event(job["run_id"], "job_state", job["object_id"], {"submission_id": submission_id, "state": info.state,
                                                                            "result_state": info.result_state, "failure_class": fc},
                               synthetic=getattr(self.client, "synthetic", False))

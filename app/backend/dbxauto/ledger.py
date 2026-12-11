@@ -77,10 +77,42 @@ CREATE TABLE IF NOT EXISTS human_decisions (
 );
 """
 
+# Phase 6: model budget holds, planning's reported scope, graph threads and job observation history.
+SCHEMA += """
+CREATE TABLE IF NOT EXISTS budget_reservations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT NOT NULL, object_id TEXT, role TEXT, amount TEXT NOT NULL,
+  state TEXT NOT NULL, call_id INTEGER, at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS scope_reports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT NOT NULL, approval_version INTEGER, object_ids TEXT NOT NULL,
+  dependencies_changed INTEGER NOT NULL DEFAULT 0, notes TEXT, at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS graph_threads (
+  thread_id TEXT PRIMARY KEY, run_id TEXT NOT NULL, object_id TEXT, waiting_for TEXT, waiting_ref TEXT,
+  last_node TEXT, updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS job_observations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, submission_id TEXT NOT NULL, observed_at TEXT NOT NULL, state TEXT NOT NULL,
+  result_state TEXT, error_excerpt TEXT, observer TEXT NOT NULL
+);
+"""
+
 # Columns added after the first release; applied to existing local ledgers on open.
 MIGRATIONS = [
     ("events", "provenance", "TEXT NOT NULL DEFAULT 'local'"),
     ("qa_evidence", "assertions_json", "TEXT"),
+    ("model_calls", "request_id", "TEXT"),
+    ("model_calls", "model", "TEXT"),
+    ("model_calls", "role", "TEXT"),
+    ("model_calls", "object_id", "TEXT"),
+    ("model_calls", "reservation", "TEXT"),
+    ("model_calls", "stop_reason", "TEXT"),
+    ("model_calls", "truncated", "INTEGER NOT NULL DEFAULT 0"),
+    ("model_calls", "provenance", "TEXT"),
+    ("model_calls", "manifest_id", "TEXT"),
+    ("model_calls", "price_version", "TEXT"),
+    ("model_calls", "summary", "TEXT"),
+    ("jobs", "applied_at", "TEXT"),
 ]
 
 # Where an event's facts came from: computed locally, the fake workspace, live Databricks, or a labelled test event.

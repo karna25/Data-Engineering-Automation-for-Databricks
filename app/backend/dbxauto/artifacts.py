@@ -11,7 +11,7 @@ from .ledger import Ledger, now
 QA_ALLOWED_TYPES = {"object_contract", "bronze_schema", "target_schema", "source_profile", "kb_page", "clarification", "qa_conventions"}
 DEVELOPMENT_TYPES = {"development_notebook", "development_prompt", "development_summary", "development_expectation"}
 ARTIFACT_TYPES = QA_ALLOWED_TYPES | DEVELOPMENT_TYPES | {
-    "qa_notebook", "qa_input_manifest", "rendered_request", "repair_context", "intake_report", "upload", "qa_evidence", "diff",
+    "qa_notebook", "qa_input_manifest", "rendered_request", "repair_context", "intake_report", "upload", "qa_evidence", "diff", "run_report",
 }
 
 

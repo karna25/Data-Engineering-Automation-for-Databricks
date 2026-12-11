@@ -9,11 +9,15 @@ dependencies = [
   "pydantic>=2.6",
   "uvicorn>=0.29",
   "python-multipart>=0.0.9",
+  # Phase 6 harness, pinned as approved in the Phase 5 decision register. Full transitive set: constraints.txt
+  "langgraph==1.3.2",
+  "langgraph-checkpoint-sqlite==3.2.0",
+  "anthropic==2.20.0",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "httpx>=0.27"]
-live = ["databricks-sdk"]
+live = ["databricks-sdk==0.175.0"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

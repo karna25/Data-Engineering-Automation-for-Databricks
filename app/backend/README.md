@@ -1,6 +1,6 @@
 # Backend
 
-The backend is a local FastAPI service that owns every deterministic part of a run: intake, approval, sandbox provisioning, Bronze ingestion, the static notebook scan, job submission, QA evidence checks, cancellation and signoff. AI roles (added in later milestones) work through it and can never bypass it.
+The backend is a local FastAPI service that owns every deterministic part of a run: intake, approval, sandbox provisioning, Bronze ingestion, the static notebook scan, job submission, QA evidence checks, cancellation and signoff. AI roles work through it and can never bypass it.
 
 ## Run it
 
@@ -31,6 +31,11 @@ Interactive API documentation is served at the `/docs` path. By default it uses 
 | `knowledge.py` | Role-scoped keyword search over the knowledge base (`eval/` is never indexed) |
 | `tools.py` | The typed tool catalog for model roles and its dispatcher; see [tool inventory](../../docs/tools/tool-inventory.md) |
 | `runs.py` | `RunManager`: the business workflow that ties the services together |
+| `harness.py` | The Claude + LangGraph workflow: a checkpointed run graph and one object graph per object, the bounded tool loop, failure classes, repairs and the run report |
+| `model_gateway.py` | Claude calls: approval gate, worst-case budget hold, usage accounting, truncation handling. Paid calls stay off unless `DBXAUTO_PAID_CALLS=true` |
+| `qa_isolation.py` | QA input manifest and the check that no Development work reaches a QA request |
+| `prompts.py` | Role prompts |
+| `watcher.py` | Records job observations only; `python -m dbxauto.watcher` for live use (inert until authorized) |
 | `api.py` | HTTP endpoints and a server-sent event stream for the UI |
 | `databricks/` | Workspace client protocol, the fake workspace and the guarded live adapter |
 
@@ -50,6 +55,9 @@ Interactive API documentation is served at the `/docs` path. By default it uses 
 | `POST /api/runs/{id}/objects/{oid}/signoff` | Record a person's business decision |
 | `GET /api/runs/{id}/objects/{oid}/contract` | Object contract |
 | `GET /api/runs/{id}/objects/{oid}/clarifications`, `POST …/{cid}/answer` | Review and answer clarifications |
+| `POST /api/runs/{id}/start` | Start an approved run (the agent workflow when `DBXAUTO_AGENT_PHASE=true`) |
+| `POST /api/runs/{id}/objects/{oid}/decision` | A person's decision on a real QA failure |
+| `GET /api/runs/{id}/graph` | Where each workflow thread is and what it waits for |
 | `GET /api/tools` | Model tool catalog with JSON schemas |
 | `POST /api/runs/{id}/cancel` | Cancel active jobs and stop the run |
 | `GET /api/runs/{id}/artifacts`, `/jobs`, `/evidence`, `/events` | Run records |

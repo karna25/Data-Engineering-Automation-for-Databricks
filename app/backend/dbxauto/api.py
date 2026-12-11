@@ -7,7 +7,9 @@ from __future__ import annotations
 import asyncio
 import collections
 import json
+import queue
 import re
+import threading
 import time
 from dataclasses import asdict
 from urllib.parse import unquote
@@ -64,7 +66,7 @@ class ClarificationAnswer(BaseModel):
 
 
 class DecisionBody(BaseModel):
-    decision: str = Field(pattern="^(accept_finding|request_development_change|clarify_contract)$")
+    decision: str = Field(pattern="^(accept_finding|reject_assertion|request_development_change|clarify_contract)$")
     by: str = "local-user"
     notes: str = Field(default="", max_length=4000)
 
@@ -93,7 +95,7 @@ def default_manager(settings: Settings | None = None) -> RunManager:
     return RunManager(settings, fake)
 
 
-STATUS_FOR = {"not_found": 404, "validation": 400, "test_events_disabled": 403, "cap_reached": 409}
+STATUS_FOR = {"not_found": 404, "validation": 400, "test_events_disabled": 403, "cap_reached": 409, "BLOCKED_LIVE": 503}
 SAFE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._()-]{0,127}$")
 EVAL_PATH = re.compile(r"(^|[/\\=&?])eval([/\\&?#]|$)", re.IGNORECASE)
 
@@ -125,12 +127,72 @@ async def read_limited(f: UploadFile, limit: int) -> bytes:
     return b"".join(chunks)
 
 
-def create_app(manager: RunManager | None = None, *, reconcile: bool = True) -> FastAPI:
+class Dispatcher:
+    """Advances harness runs off the request thread. `sync` mode advances inline (used by tests)."""
+
+    def __init__(self, harness, mode: str = "thread") -> None:
+        self.harness, self.mode = harness, mode
+        self._q: queue.Queue[str] = queue.Queue()
+        self._thread: threading.Thread | None = None
+
+    def kick(self, run_id: str) -> None:
+        if self.harness is None:
+            return
+        if self.mode == "sync":
+            self._advance(run_id)
+            return
+        self._q.put(run_id)
+        if self._thread is None or not self._thread.is_alive():
+            self._thread = threading.Thread(target=self._loop, name="harness-dispatcher", daemon=True)
+            self._thread.start()
+
+    def _advance(self, run_id: str) -> None:
+        try:
+            self.harness.advance(run_id)
+        except Exception as e:  # noqa: BLE001 - recorded on the run; the next kick retries from the checkpoint
+            self.harness.m.ledger.event(run_id, "harness_error", payload={"error": f"{type(e).__name__}: {str(e)[:500]}"})
+
+    def _loop(self) -> None:
+        while True:
+            run_id = self._q.get()
+            self._advance(run_id)
+            # Jobs may still be running: keep advancing while the run waits only on a job the watcher will finish.
+            st = self.harness.status(run_id)
+            if any(t["waiting_for"] == "job" for t in st["threads"]) and st["status"] not in RUN_TERMINAL:
+                time.sleep(2 if self.harness.inline_watcher else 10)
+                self._q.put(run_id)
+
+
+def default_harness(mgr: RunManager):
+    """Build the harness when the agent workflow is enabled. A Claude transport exists only when paid calls are enabled
+    in the process environment; otherwise model calls are refused (BLOCKED_LIVE)."""
+    if not mgr.s.agent_phase_enabled:
+        return None
+    from .harness import Harness
+    from .model_gateway import AnthropicTransport
+    transport = None
+    if mgr.s.paid_calls_enabled:
+        try:
+            transport = AnthropicTransport(mgr.s)
+        except Exception:  # noqa: BLE001 - no credential available: stay blocked rather than fail to start
+            transport = None
+    return Harness(mgr, transport)
+
+
+def create_app(manager: RunManager | None = None, *, reconcile: bool = True, harness=None, dispatch: str = "thread") -> FastAPI:
     mgr = manager or default_manager()
+    harness = harness if harness is not None else default_harness(mgr)
+    dispatcher = Dispatcher(harness, dispatch)
     app = FastAPI(title="Databricks Automation", version=__version__)
     app.add_middleware(CORSMiddleware, allow_origins=LOCAL_ORIGINS, allow_methods=["*"], allow_headers=["*", "Last-Event-ID"])
     app.state.manager = mgr
     app.state.reconciled = mgr.reconcile_on_startup() if reconcile else []
+    app.state.harness = harness
+    app.state.dispatcher = dispatcher
+    if harness is not None and reconcile:
+        for r in mgr.ledger.all("SELECT DISTINCT run_id FROM graph_threads"):
+            if mgr.run(r["run_id"])["status"] not in RUN_TERMINAL:
+                dispatcher.kick(r["run_id"])
     created: collections.deque[float] = collections.deque()
 
     @app.middleware("http")
@@ -232,11 +294,25 @@ def create_app(manager: RunManager | None = None, *, reconcile: bool = True) -> 
 
     @app.post("/api/runs/{run_id}/approve")
     def approve(run_id: str, body: ApproveBody):
-        return guard(mgr.approve, run_id, Approval(**body.model_dump()))
+        env = guard(mgr.approve, run_id, Approval(**body.model_dump()))
+        if harness is not None and mgr.ledger.one("SELECT 1 AS x FROM graph_threads WHERE run_id = ?", (run_id,)):
+            dispatcher.kick(run_id)  # a re-approval resumes the waiting authorize step
+        return env
 
     @app.post("/api/runs/{run_id}/start")
     def start(run_id: str):
-        return guard(mgr.start, run_id)
+        out = guard(mgr.start, run_id)
+        if harness is not None and out["status"] == "running":
+            harness.begin(run_id)
+            dispatcher.kick(run_id)
+        return out
+
+    @app.get("/api/runs/{run_id}/graph")
+    def graph(run_id: str):
+        guard(mgr.run, run_id)
+        if harness is None:
+            raise error(501, "NOT_IMPLEMENTED_AGENT_PHASE", "the agent workflow is not enabled")
+        return harness.status(run_id)
 
     @app.post("/api/runs/{run_id}/provision")
     def provision(run_id: str):
@@ -273,11 +349,15 @@ def create_app(manager: RunManager | None = None, *, reconcile: bool = True) -> 
 
     @app.post("/api/runs/{run_id}/objects/{object_id}/clarifications/{clarification_id}/answer")
     def answer(run_id: str, object_id: str, clarification_id: str, body: ClarificationAnswer):
-        return guard(mgr.answer_clarification, run_id, object_id, clarification_id, body.answer, body.by)
+        out = guard(mgr.answer_clarification, run_id, object_id, clarification_id, body.answer, body.by)
+        dispatcher.kick(run_id)
+        return out
 
     @app.post("/api/runs/{run_id}/objects/{object_id}/decision")
     def decision(run_id: str, object_id: str, body: DecisionBody):
-        return guard(mgr.human_decision, run_id, object_id, body.decision, body.by, body.notes)
+        out = guard(mgr.human_decision, run_id, object_id, body.decision, body.by, body.notes)
+        dispatcher.kick(run_id)
+        return out
 
     @app.post("/api/runs/{run_id}/test-events")
     def test_event(run_id: str, body: TestEventBody):
@@ -293,7 +373,9 @@ def create_app(manager: RunManager | None = None, *, reconcile: bool = True) -> 
 
     @app.post("/api/runs/{run_id}/cancel")
     def cancel(run_id: str):
-        return guard(mgr.cancel, run_id)
+        out = guard(mgr.cancel, run_id)
+        dispatcher.kick(run_id)
+        return out
 
     @app.post("/api/runs/{run_id}/cancel/confirm")
     def confirm_cancel(run_id: str):

@@ -459,6 +459,8 @@ export class MockApi implements Api {
     this.emit(r, "human_decision", objectId, { decision, notes, by: "local-user" });
     if (decision === "accept_finding") {
       this.setObject(r, objectId, "qa_failed", "finding accepted by a person");
+    } else if (decision === "reject_assertion") {
+      this.setObject(r, objectId, "qa_failed", "assertion rejected by a person; QA unchanged");
     } else if (decision === "request_development_change") {
       this.setObject(r, objectId, "repairing", "Development change authorized by a person");
       r.steps.splice(r.cursor, 0, ...objectPass(objectId, objectId).slice(2).filter((s) => !(s.t === "notebook" && s.kind === "qa") && s.t !== "manifest"));

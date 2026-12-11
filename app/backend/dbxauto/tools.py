@@ -229,7 +229,7 @@ class ToolRegistry:
                              duration_ms=res.duration_ms)
         self.m.ledger.event(run_id, "tool_call", arguments.get("object_id") if isinstance(arguments, dict) else None,
                             {"role": role, "tool": tool, "ok": res.ok, "error": res.error.code if res.error else None,
-                             "duration_ms": res.duration_ms}, synthetic=self.m.synthetic)
+                             "duration_ms": res.duration_ms}, provenance="local")
         return res
 
     def _call(self, run_id: str, role: str, tool: str, arguments: dict) -> ToolResult:
@@ -284,8 +284,10 @@ class ToolRegistry:
                 "text": page.text[:MAX_PAGE], "truncated": len(page.text) > MAX_PAGE}
 
     def _t_report_scope(self, run_id, role, a: ReportScope):
-        ok = self.m.reconcile_scope(run_id, a.object_ids, a.dependencies_changed)
-        return {"matches_approval": ok, "run_status": self.m.run(run_id)["status"]}
+        # Recorded only. The harness's reconcile_scope step compares it with the approval before any Databricks work.
+        rep = self.m.record_scope_report(run_id, a.object_ids, a.dependencies_changed, a.notes)
+        return {"recorded": True, "matches_approval": rep["matches_approval"],
+                "note": "the harness compares this list with the approval; a difference pauses the run for re-approval"}
 
     def _t_request_clarification(self, run_id, role, a: RequestClarification):
         self._scoped_object(run_id, a.object_id)

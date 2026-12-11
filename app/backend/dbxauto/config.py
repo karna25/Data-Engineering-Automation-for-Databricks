@@ -41,6 +41,13 @@ class Settings:
     # Only ever honoured with the fake workspace.
     test_events_enabled: bool = field(default_factory=lambda: _env("DBXAUTO_TEST_EVENTS", "true").lower() == "true")
     approval_ttl_hours: float = field(default_factory=lambda: float(_env("DBXAUTO_APPROVAL_TTL_HOURS", "24")))
+    # Claude (Phase 6). Paid calls stay off unless the person enables them in the process environment;
+    # credentials are read by the Anthropic SDK from the environment or a sign-in profile, never from here.
+    model_id: str = field(default_factory=lambda: _env("DBXAUTO_MODEL", "claude-opus-5-5"))
+    model_effort: str = field(default_factory=lambda: _env("DBXAUTO_MODEL_EFFORT", "medium"))
+    paid_calls_enabled: bool = field(default_factory=lambda: _env("DBXAUTO_PAID_CALLS", "false").lower() == "true")
+    max_turns_per_node: int = 12
+    min_output_tokens: int = 4000
     max_upload_bytes_per_file: int = 25 * 1024 * 1024
     max_upload_bytes_total: int = 100 * 1024 * 1024
     max_upload_files: int = 40
@@ -58,3 +65,14 @@ class Settings:
     @property
     def upload_dir(self) -> Path:
         return self.data_dir / "uploads"
+
+
+# Estimated prices in USD per million tokens. Source: Anthropic model reference (cached 2026-11-03), to be
+# re-checked against the pricing page before paid use. The Anthropic bill is the authority; these are estimates.
+PRICE_TABLE_VERSION = "2026-11-03"
+PRICES: dict[str, dict[str, Decimal]] = {
+    "claude-opus-5-5": {"input": Decimal("4.00"), "output": Decimal("20.00"), "cache_read": Decimal("0.20"), "cache_write": Decimal("5.00")},
+    "claude-sonnet-5-5": {"input": Decimal("2.00"), "output": Decimal("10.00"), "cache_read": Decimal("0.10"), "cache_write": Decimal("2.50")},
+    "claude-haiku-5-5": {"input": Decimal("0.10"), "output": Decimal("0.50"), "cache_read": Decimal("0.01"), "cache_write": Decimal("0.125")},
+}
+# Cache-write prices are UNVERIFIED and estimated as 1.25 x input (5-minute cache); Haiku cache read is UNVERIFIED.
