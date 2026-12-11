@@ -39,6 +39,8 @@ A run beyond the plan needs a new approval.
 
 ## What is needed before run 0
 
+The current status of each item is tracked in [live readiness](live-readiness.md).
+
 1. Approval of this plan (all five runs, or runs 1 to 3).
 2. A Claude credential available to the backend process, set by you outside the app: a sign-in profile or an API key in the environment. Also `DBXAUTO_PAID_CALLS=true` and `DBXAUTO_AGENT_PHASE=true`.
 3. The Databricks workspace host and three OAuth M2M service principals (orchestrator, Development, QA), set up as in the Phase 0.2 permission design. Also `DBX_LIVE_ENABLED=true`.
