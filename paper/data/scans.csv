@@ -1,0 +1,21 @@
+run_id,object_id,artifact_type,at,verdict,findings
+r202612115vqi,O01,development_notebook,2026-12-11T14:40:10.763+00:00,rejected,"[{""rule"": ""DESTINATION"", ""message"": ""write target SET is outside the run's curated schema"", ""line"": 203}, {""rule"": ""NOTEBOOK_RUN"", ""message"": ""dbutils.notebook calls are not allowed (notebooks are self-contained)"", ""line"": 238}, {""rule"": ""NOTEBOOK_RUN"", ""message"": ""dbutils.notebook calls are not allowed (notebooks are self-contained)"", ""line"": 238}]"
+r202612115vqi,O01,development_notebook,2026-12-11T14:41:43.694+00:00,approved,[]
+r202612115vqi,O01,qa_notebook,2026-12-11T14:43:17.131+00:00,rejected,"[{""rule"": ""IMPORT"", ""message"": ""import of traceback is not allowed"", ""line"": 11}, {""rule"": ""NOTEBOOK_RUN"", ""message"": ""dbutils.notebook calls are not allowed (notebooks are self-contained)"", ""line"": 348}, {""rule"": ""NOTEBOOK_RUN"", ""message"": ""dbutils.notebook calls are not allowed (notebooks are self-contained)"", ""line"": 348}]"
+r202612115vqi,O02,development_notebook,2026-12-11T14:44:44.885+00:00,rejected,"[{""rule"": ""AMBIGUOUS_SQL"", ""message"": ""spark.sql argument cannot be resolved statically"", ""line"": 207}, {""rule"": ""AMBIGUOUS_SQL"", ""message"": ""spark.sql argument cannot be resolved statically"", ""line"": 229}, {""rule"": ""NOTEBOOK_RUN"", ""message"": ""dbutils.notebook calls are not allowed (notebooks are self-contained)"", ""line"": 273}, {""rule"": ""NOTEBOOK_RUN"", ""message"": ""dbutils.notebook calls are not allowed (notebooks are self-contained)"", ""line"": 273}]"
+r202612115vqi,O02,development_notebook,2026-12-11T14:45:29.730+00:00,rejected,"[{""rule"": ""AMBIGUOUS_SQL"", ""message"": ""spark.sql argument cannot be resolved statically"", ""line"": 205}, {""rule"": ""AMBIGUOUS_SQL"", ""message"": ""spark.sql argument cannot be resolved statically"", ""line"": 227}]"
+r20261211wgog,O01,development_notebook,2026-12-11T15:02:37.711+00:00,approved,[]
+r20261211wgog,O02,development_notebook,2026-12-11T15:06:09.622+00:00,approved,[]
+r20261211gi0y,O02,development_notebook,2026-12-11T15:20:35.929+00:00,approved,[]
+r2026121104da,O02,development_notebook,2026-12-11T15:33:30.296+00:00,approved,[]
+r2026121104da,O02,qa_notebook,2026-12-11T15:34:36.213+00:00,approved,[]
+r20261211777q,O01,development_notebook,2026-12-11T15:37:52.889+00:00,approved,[]
+r20261211777q,O01,qa_notebook,2026-12-11T15:40:07.414+00:00,approved,[]
+r20261211777q,O02,development_notebook,2026-12-11T15:41:24.670+00:00,approved,[]
+r20261211777q,O02,qa_notebook,2026-12-11T15:43:09.577+00:00,approved,[]
+r20261211sqbq,O01,development_notebook,2026-12-11T15:53:59.031+00:00,approved,[]
+r20261211sqbq,O01,qa_notebook,2026-12-11T15:54:47.751+00:00,approved,[]
+r202612115npd,O01,development_notebook,2026-12-11T15:58:15.742+00:00,approved,[]
+r202612115npd,O01,qa_notebook,2026-12-11T16:00:36.520+00:00,approved,[]
+r202612115npd,O02,development_notebook,2026-12-11T16:02:00.159+00:00,approved,[]
+r202612115npd,O02,qa_notebook,2026-12-11T16:04:16.603+00:00,approved,[]
