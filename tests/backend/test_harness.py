@@ -514,7 +514,7 @@ def test_output_limit_is_lowered_to_fit_and_spend_stays_under_the_cap(tmp_path):
     run_id = started(mgr)
     h.advance(run_id)
     rows = mgr.ledger.all("SELECT * FROM model_calls WHERE run_id = ? ORDER BY id", (run_id,))
-    assert rows and rows[0]["max_output_tokens"] < 15000 and rows[0]["max_output_tokens"] >= s.min_output_tokens
+    assert rows and rows[0]["max_output_tokens"] < s.caps.max_output_tokens_per_request and rows[0]["max_output_tokens"] >= s.min_output_tokens
     assert sum(Decimal(r["worst_case_cost"]) for r in rows[:1]) <= cap
     assert sum(Decimal(r["estimated_cost"]) for r in rows) <= cap
 

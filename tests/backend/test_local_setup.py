@@ -135,7 +135,7 @@ def test_model_id_name_and_fallback(clean_env):
 
 def test_caps_preserved(clean_env):
     caps = Settings().caps
-    assert str(caps.model_budget_usd) == "10.00" and caps.max_output_tokens_per_request == 15000
+    assert str(caps.model_budget_usd) == "10.00" and caps.max_output_tokens_per_request == 32000
 
 
 def test_placeholders_never_become_settings(clean_env):

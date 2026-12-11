@@ -35,7 +35,7 @@ def _model_id() -> str:
 class Caps:
     """Proposed per-run limits (configurable; shown to the user before approval)."""
     model_budget_usd: Decimal = Decimal("10.00")
-    max_output_tokens_per_request: int = 15000
+    max_output_tokens_per_request: int = 32000
     max_notebook_jobs: int = 14
     max_ingestion_attempts: int = 2
     job_timeout_minutes: int = 20
