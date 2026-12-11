@@ -1,0 +1,782 @@
+\documentclass[11pt]{article}
+
+% ---------------------------------------------------------------------------
+% Data Engineering Automation for Databricks
+% Build: latexmk -pdf main.tex   (or: make)
+% ---------------------------------------------------------------------------
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{W}[1]{>{\raggedright\arraybackslash\hsize=#1\hsize}X}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{listings}
+
+\definecolor{ink}{HTML}{1F2937}
+\definecolor{accent}{HTML}{2563EB}
+\definecolor{accentlight}{HTML}{DBEAFE}
+\definecolor{qa}{HTML}{047857}
+\definecolor{qalight}{HTML}{D1FAE5}
+\definecolor{ctl}{HTML}{B45309}
+\definecolor{ctllight}{HTML}{FEF3C7}
+\definecolor{muted}{HTML}{6B7280}
+\definecolor{mutedlight}{HTML}{F3F4F6}
+
+\captionsetup{font=small,labelfont=bf}
+\setlist{nosep,leftmargin=1.4em}
+
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,breaklines=true,
+        frame=single,rulecolor=\color{muted!50},xleftmargin=0.5em,xrightmargin=0.5em}
+
+% The system name in one place.
+\newcommand{\sysname}{Data Engineering Automation for Databricks}
+\newcommand{\sys}{the system}
+\newcommand{\Sys}{The system}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\usd}[1]{\$#1}
+
+\hypersetup{
+  pdftitle={Data Engineering Automation for Databricks: Governed LLM Agents that Build and Independently Verify Lakehouse Tables from Mapping Specifications},
+  pdfauthor={Ruthwik},
+  pdfkeywords={LLM agents, data engineering, Databricks, Unity Catalog, code generation, independent verification, least privilege}
+}
+
+\title{\textbf{\sysname{}}\\[0.3em]
+\large Governed LLM Agents that Build and Independently Verify\\ Lakehouse Tables from Mapping Specifications}
+\author{Ruthwik}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Turning a source-to-target mapping document into tested curated tables is a large share of routine data-engineering
+work, and it is a natural target for large language model (LLM) agents. The obstacle is not whether a model can write
+PySpark; it is whether an organization can let model-written code run against its data platform and trust what it
+reports. We present \sysname{}, a system in which Claude-based agents read a Data Object Mapping Document (DOMD) and raw
+CSV sources, and produce, for each curated object, a Development notebook that builds the table and a QA notebook that
+tests it. The design treats the model as an untrusted author inside deterministic controls: code, not the model, decides
+every workflow transition; the agents act only through twelve typed tools; the QA author is provably isolated from
+Development code through a hashed input manifest checked before every QA call; every notebook passes a static
+containment scan before it runs; generated code runs as two least-privilege service principals confined to per-run Unity
+Catalog schemas; failures are classified deterministically before any bounded repair; and business acceptance is a
+separate human signoff. In a live evaluation on a Databricks workspace with serverless jobs, the fifth billed attempt
+built both objects of a synthetic clinical-claims workload in 10~minutes, with 56 of 56 and 63 of 63 independently
+designed QA assertions passing, 4 of 14 permitted job submissions, and an estimated \usd{1.59} of model spend. The four
+earlier attempts failed for reasons that unit tests with mocked dependencies did not reveal: a model API schema
+constraint, scanner false positives, an output-token limit, a serverless-unsupported API that was misclassified as a
+platform fault, and a run-as permission. We report each root cause and fix, measure the effect of prompt caching from
+the run ledger, and discuss what this single-workload study can and cannot show.
+\end{abstract}
+
+\noindent\textbf{Keywords:} LLM agents; data engineering; code generation; independent verification; least privilege;
+Databricks; Unity Catalog
+
+% ===========================================================================
+\section{Introduction}
+\label{sec:intro}
+
+A large fraction of enterprise data engineering follows a recurring pattern. An analyst writes a mapping document that
+says, column by column, how raw source extracts become a curated table: which sources join on which keys, how values are
+normalized, what the target grain is, and which business rules must hold. An engineer then hand-writes the
+transformation, a second engineer writes tests, and the result is reviewed before anyone relies on it. The mapping
+document is effectively a specification, and the work between specification and tested table is repetitive, detailed
+and expensive.
+
+LLM agents can now write and repair non-trivial code from natural-language specifications
+\citep{yao2023react,yang2024sweagent,jimenez2024swebench}, and recent benchmarks show both progress and remaining
+difficulty on enterprise data workflows \citep{lei2025spider2}. Deploying such agents against a real data platform,
+however, raises questions that accuracy benchmarks do not address. Who is the code running as, and what can it touch?
+If the same model writes the transformation and its tests, are the tests evidence of anything? When a job fails, does
+the agent fix a bug, or does it ``fix'' a permission error by pointing the code at a different table? Is a status shown
+to a reviewer a fact observed on the platform, or a sentence the model wrote?
+
+This paper describes \sysname{}, a working proof of concept that answers these questions by construction, and reports
+what happened when it was run end to end on a live Databricks workspace. Its premise is that the model is a capable but
+untrusted author. Everything that confers authority (which step runs next, which identity executes code, which failure
+is repairable, whether QA passed, whether a table is accepted) is decided by deterministic code or by a person, and
+every claim is backed by a recorded fact.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+  \item An architecture for specification-to-table generation in which an LLM authors code inside deterministic
+        controls: a code-routed workflow graph, a typed tool surface with per-role scopes, a static containment scanner,
+        per-run sandbox schemas, and two least-privilege runtime identities (Section~\ref{sec:design}).
+  \item A mechanism for \emph{auditable QA independence}: QA notebooks are generated from an input envelope that
+        excludes all Development artifacts, and a hashed manifest of every QA request is stored and checked for
+        Development content before the call is sent (Section~\ref{sec:qa}).
+  \item Deterministic failure classification with bounded, role-isolated repair that never weakens an assertion
+        (Section~\ref{sec:failures}).
+  \item A live evaluation on Databricks serverless jobs, including a candid account of five root causes found only in
+        live execution, their fixes, and a ledger-based measurement of cost and prompt caching
+        (Sections~\ref{sec:results}--\ref{sec:lessons}).
+\end{enumerate}
+
+% ===========================================================================
+\section{Background and Related Work}
+\label{sec:related}
+
+\paragraph{LLM agents for software tasks.}
+Interleaving reasoning with tool calls \citep{yao2023react,schick2023toolformer} underlies most current agents.
+Software-engineering agents such as SWE-agent \citep{yang2024sweagent}, evaluated on SWE-bench
+\citep{jimenez2024swebench}, show that the design of the agent--computer interface strongly affects outcomes. Our tool
+surface follows the same intuition, but its primary purpose is containment rather than capability: generation roles
+cannot run code at all, and every action with a side effect is performed by the backend.
+
+\paragraph{Self-repair and generated tests.}
+Iterative refinement from feedback \citep{madaan2023selfrefine,shinn2023reflexion} and from execution results
+\citep{chen2024selfdebug} improves generated code. Using model-generated tests to select or check code is explored in
+CodeT \citep{chen2023codet}, and AgentCoder \citep{huang2023agentcoder} separates a test-designer agent from the
+programmer agent. Multi-agent role decompositions appear in MetaGPT \citep{hong2024metagpt} and ChatDev
+\citep{qian2024chatdev}. Our QA role is closest to AgentCoder's test designer; the difference is that we enforce and
+record the separation (the QA author never receives Development code, and the request is checked and hashed), and that
+QA failures are preserved for human review rather than fed back to drive code toward passing.
+
+\paragraph{LLMs for data work.}
+Foundation models have been applied to data wrangling and cleaning \citep{narayan2022wrangle}, to data-science code
+generation \citep{lai2023ds1000}, and to text-to-SQL, where Spider~2.0 \citep{lei2025spider2} targets enterprise
+workflows on cloud data platforms. These efforts focus on producing correct queries or code; we focus on the
+governance needed to run generated pipelines on a shared platform and to make their verification trustworthy.
+
+\paragraph{Data quality verification.}
+Declarative data-quality checks, as in Deequ \citep{schelter2018deequ}, express constraints such as completeness,
+uniqueness and value ranges over tables. Our QA notebooks generate checks of the same kinds, each traced to a DOMD rule
+identifier, and emit them as a structured evidence file.
+
+\paragraph{Platform and security context.}
+The lakehouse architecture \citep{armbrust2021lakehouse} with Delta tables \citep{armbrust2020delta} and a central
+catalog provides the per-schema privileges and job identities we rely on. Our containment model applies the principle
+of least privilege \citep{saltzer1975protection} to generated code, and treats model output as untrusted input in the
+sense of prompt-injection research \citep{greshake2023injection}.
+
+% ===========================================================================
+\section{Problem Setting}
+\label{sec:problem}
+
+\paragraph{Inputs.} A run receives (i) a DOMD workbook, a spreadsheet that lists the curated objects in scope and, for
+each, its target columns, source columns, joins, keys, grain and numbered transformation and quality rules; (ii) the CSV
+extracts the DOMD refers to; and (iii) a short instruction from the user.
+
+\paragraph{Outputs.} For each approved object: a curated Delta table in a run-specific schema, an executed Development
+notebook, an executed QA notebook, a hash-verified QA evidence file with one record per assertion, and a per-object
+status. The run as a whole yields a report with job identifiers, lineage, cost and outstanding human decisions.
+
+\paragraph{Requirements.} The design is driven by six requirements.
+\begin{description}[leftmargin=2.2em,style=sameline]
+  \item[R1] \emph{Evidence over claims.} Every reported status derives from an observed platform state or a
+        hash-verified evidence file, never from model text.
+  \item[R2] \emph{Independent QA.} QA is designed from the approved contract and schemas only, never from Development
+        code or reasoning, and this is provable after the fact.
+  \item[R3] \emph{Least privilege.} Generated code never runs with orchestrator rights; it can write only to its run's
+        sandbox.
+  \item[R4] \emph{No silent fixes.} Genuine QA failures are preserved; repairs are bounded, targeted and isolated by
+        notebook type, and never weaken an assertion.
+  \item[R5] \emph{Ask, don't guess.} Missing keys, grains, joins or rules become clarification requests.
+  \item[R6] \emph{Bounded cost.} Nothing chargeable happens before approval; model spend, job count and elapsed time
+        are capped.
+\end{description}
+A seventh principle follows from R1: technical success is not business acceptance. Acceptance is recorded per object by
+a person and is never inferred from a passing run.
+
+% ===========================================================================
+\section{System Design}
+\label{sec:design}
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\sffamily\small,
+  box/.style={draw=#1, fill=#1!8, rounded corners=3pt, align=center, minimum height=1.05cm, text width=2.55cm, line width=0.7pt},
+  box/.default=accent,
+  lane/.style={draw=muted!60, rounded corners=6pt, dashed, inner sep=8pt},
+  arr/.style={-{Stealth[length=2.4mm]}, line width=0.7pt, draw=ink},
+  lbl/.style={font=\sffamily\scriptsize, text=muted}
+]
+% Row 1: control plane
+\node[box=muted] (in) {DOMD workbook\\+ CSV sources\\+ instruction};
+\node[box=ctl, right=0.55cm of in] (intake) {\textbf{Deterministic intake}\\objects, gaps\\(no model cost)};
+\node[box=ctl, right=0.55cm of intake] (approve) {\textbf{Approval envelope}\\scope, identities,\\caps, budget};
+\node[box=accent, right=0.55cm of approve] (plan) {\textbf{Planning role}\\scope reconciliation,\\clarifications};
+\node[box=ctl, right=0.55cm of plan] (sandbox) {\textbf{Sandbox}\\per-run schemas,\\Bronze ingestion};
+
+% Row 2: per object
+\node[box=accent, below=1.55cm of intake] (dev) {\textbf{Development role}\\writes build\\notebook};
+\node[box=qa, below=1.55cm of approve] (qagen) {\textbf{QA role}\\independent test\\notebook};
+\node[box=ctl, below=1.55cm of plan] (scan) {\textbf{Static scanner}\\containment rules\\(AST + SQL)};
+\node[box=ctl, below=1.55cm of sandbox] (jobs) {\textbf{Job runner}\\serverless jobs,\\run-as identities};
+
+% Row 3
+\node[box=ctl, below=1.55cm of jobs] (classify) {\textbf{Classifier}\\deterministic\\failure class};
+\node[box=accent, below=1.55cm of scan] (repair) {\textbf{Repair roles}\\bounded, isolated\\by notebook type};
+\node[box=qa, below=1.55cm of qagen] (evidence) {\textbf{Evidence check}\\SHA-256 verified\\assertions};
+\node[box=muted, below=1.55cm of dev] (signoff) {\textbf{Report +}\\\textbf{human signoff}\\per object};
+
+\draw[arr] (in) -- (intake);
+\draw[arr] (intake) -- (approve);
+\draw[arr] (approve) -- (plan);
+\draw[arr] (plan) -- (sandbox);
+\draw[arr] (sandbox.south) -- ++(0,-0.45) -| (dev.north);
+\draw[arr] (dev) -- (qagen) node[midway,above,lbl] {contract only};
+\draw[arr] (qagen) -- (scan);
+\draw[arr] (scan) -- (jobs);
+\draw[arr] (jobs) -- (classify);
+\draw[arr] (classify) -- (repair) node[midway,above,lbl] {repairable};
+\draw[arr] (repair) -- (scan) node[midway,right,lbl] {new revision};
+\draw[arr] (jobs.south west) ++(0.15,0) |- ($(evidence.east)+(0,0.25)$);
+\draw[arr] (evidence) -- (signoff);
+
+% Ledger band
+\node[draw=ink, fill=mutedlight, rounded corners=3pt, minimum height=0.7cm, text width=17.2cm, align=center,
+      below=0.7cm of $(signoff.south)!0.5!(classify.south)$] (ledger)
+      {\textbf{SQLite run ledger}: approvals, transitions, artifacts (hashed), scans, jobs, model calls, budget reservations, evidence, signoffs};
+\foreach \n in {signoff,evidence,repair,classify} \draw[-, muted, line width=0.5pt, dashed] (\n.south) -- (\n.south |- ledger.north);
+
+\begin{scope}[on background layer]
+  \node[lane, fit=(in)(intake)(approve)(plan)(sandbox), label={[lbl]north west:Run graph (one thread per run)}] {};
+  \node[lane, fit=(dev)(qagen)(scan)(jobs)(classify)(repair)(evidence)(signoff), label={[lbl]north west:Object graph (one thread per approved object)}] {};
+\end{scope}
+\end{tikzpicture}}
+\caption{Architecture. Blue: model roles that author artifacts. Green: the independent QA path. Amber: deterministic
+controls owned by the backend. The model never decides a transition, submits a job, or classifies a failure. All facts
+are written to the run ledger; workflow checkpoints only record where each thread is.}
+\label{fig:arch}
+\end{figure}
+
+Figure~\ref{fig:arch} shows the architecture. A FastAPI backend owns every real action; a LangGraph
+\citep{langgraph} harness orchestrates Claude through typed tools; a SQLite ledger records facts; and a React user
+interface shows progress and collects approvals and signoffs. The system runs locally for a single user against a
+remote Databricks workspace.
+
+\subsection{Deterministic intake and the approval envelope}
+Intake parses the workbook and files without any model call. It finds the objects the DOMD describes, the sheets and
+sources each needs, and any structural gaps, and it reports the number of objects found. The user then approves a single
+\emph{envelope}: the object scope, the three identities, the target schemas, and the caps (model budget, maximum output
+tokens per request, notebook jobs, ingestion attempts, per-job timeout, run elapsed time, and repair rounds per
+notebook). The envelope is stored with a fingerprint and an expiry. A separate live authorization records consent to
+paid model calls and Databricks execution for that run. Nothing chargeable happens before both exist (R6).
+
+\subsection{Code-routed orchestration}
+The harness consists of two checkpointed graphs. The \emph{run graph} (one thread per run) executes
+\code{authorize} $\rightarrow$ \code{plan} $\rightarrow$ \code{reconcile\_scope} $\rightarrow$ \code{sandbox}
+$\rightarrow$ \code{objects} $\rightarrow$ \code{report}. The \emph{object graph} (one thread per approved object, so
+objects progress independently) executes \code{contract} $\rightarrow$ \code{generate\_development} $\rightarrow$
+\code{generate\_qa} $\rightarrow$ \code{submit\_development} $\rightarrow$ \code{observe\_development} $\rightarrow$
+\code{submit\_qa} $\rightarrow$ \code{observe\_qa}, with \code{repair\_development}, \code{repair\_qa} and
+\code{human\_decision} branches.
+
+Every edge is chosen by code from ledger facts. The model is invoked inside a node to author an artifact, and its
+response can only change the world through a tool call that the backend validates. A node that must wait (for an
+approval, a job, a clarification or a human decision) records what it is waiting for and suspends; the harness resumes
+it when the ledger shows the condition is met. Because checkpoints hold only position and the ledger holds facts, a
+restarted backend reconciles from the ledger rather than from model memory.
+
+\subsection{Roles and the typed tool surface}
+\begin{table}[t]
+\centering
+\small
+\caption{Model roles and the tools each may call. Generation roles can save a notebook but never run one; jobs are
+submitted by the harness. QA roles cannot read Development notebooks, and Development repair cannot read QA notebooks.}
+\label{tab:roles}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Role & Tools offered \\
+\midrule
+Planning & \code{get\_run\_summary}, \code{get\_object\_contract}, \code{search\_knowledge}, \code{get\_knowledge\_page}, \code{report\_scope}, \code{request\_clarification} \\
+Development & \code{get\_object\_contract}, \code{get\_bronze\_schema}, \code{search\_knowledge}, \code{get\_knowledge\_page}, \code{save\_notebook}, \code{request\_clarification} \\
+QA & as Development, with knowledge retrieval restricted to QA-retrievable pages \\
+Development repair & \code{get\_notebook} (Development only), \code{get\_job\_result}, contract and schema tools, \code{save\_notebook} (with parent revision) \\
+QA repair & \code{get\_notebook} (QA only), \code{get\_job\_result}, \code{get\_qa\_evidence}, contract and schema tools, \code{save\_notebook} (with parent revision) \\
+Reporting & \code{get\_run\_summary}, \code{get\_job\_result}, \code{get\_qa\_evidence} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Agents act only through twelve typed tools (Table~\ref{tab:roles}). None runs SQL, opens a shell, reaches the network or
+sees a credential. \code{save\_notebook} stores an immutable, content-addressed revision and triggers a scan whose
+findings are returned to the model. Retrieval draws on an engineering knowledge base of 57 pages in nine areas (DOMD
+interpretation, data contracts, transformation rules, quality and testing, QA independence, notebook security, agent
+policies, platform operations and a glossary), each tagged with the roles allowed to read it. An offline answer key used
+for evaluation lives in a directory that no runtime tool can read.
+
+Tool input schemas are validated in full by the backend. The copy sent to the model is reduced to keywords the model
+API accepts in strict tool definitions; length and numeric bounds are enforced only server-side. This split was a fix
+found in live testing (Section~\ref{sec:attempts}).
+
+\subsection{Auditable QA independence}
+\label{sec:qa}
+If the same model writes a transformation and then writes its tests while looking at the transformation, the tests tend
+to restate the code. \Sys{} therefore generates QA from a fixed \emph{QA input envelope}: the object contract, the Bronze
+and target schemas, source profiles, QA-retrievable knowledge pages, answered clarifications and QA conventions.
+Development notebooks, prompts, summaries and expectations are excluded by type.
+
+Before every QA generation or QA repair call, the harness (i) stores a \emph{QA input manifest} listing every input
+artifact with its SHA-256 hash, (ii) stores the exact rendered request, and (iii) checks that no Development artifact,
+hash or source text appears in it. The source check compares 4-line shingles of non-trivial code lines (comments,
+imports and widget reads are excluded as shared boilerplate). A failed check refuses the call before anything is sent,
+so no model spend is incurred. In the successful run described in Section~\ref{sec:results}, six QA calls produced six
+stored manifests and six rendered requests.
+
+Each QA notebook writes one JSON evidence file with an assertion record per check (identifier, description, DOMD rule
+reference, grain, expected, observed, status, offending-key sample and count) and exits with a summary that includes
+the file's SHA-256. The backend reads the file, recomputes the hash and accepts the verdict only if they match (R1).
+
+\subsection{Containment: scanner, sandbox and identities}
+\label{sec:containment}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Static containment rules applied to every notebook revision before it can run.}
+\label{tab:scanner}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Rule & Rejects \\
+\midrule
+\code{IMPORT} & Any import outside a fixed allowlist \\
+\code{SECRETS}, \code{SECRET} & \code{dbutils.secrets}; credential-like literals \\
+\code{NETWORK} & URLs and external paths \\
+\code{NOTEBOOK\_RUN}, \code{MAGIC} & Any \code{dbutils.notebook} call except \code{exit}; magic commands such as \code{\%run} or \code{\%sh} \\
+\code{DYNAMIC\_CODE} & \code{eval}, \code{exec} and similar \\
+\code{SQL\_FORBIDDEN} & \code{DROP}, \code{TRUNCATE}, \code{GRANT}, \code{REVOKE}, \code{ALTER \ldots{} OWNER}, \code{VACUUM}, \code{DELETE FROM}, \code{COPY INTO}, external \code{LOCATION} \\
+\code{DESTINATION} & Writes outside the run's curated schema; path-based writes; QA writing any table or any file outside the run's evidence volume \\
+\code{AMBIGUOUS\_SQL}, \code{AMBIGUOUS\_DESTINATION} & SQL text or write targets that cannot be resolved statically from literals and widget values \\
+\code{SERVERLESS} & \code{.cache()}, \code{.persist()}, \code{.unpersist()}, \code{.rdd}, \code{spark.sparkContext} \\
+\code{UNPARSEABLE} & Python syntax errors \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Static scan.} Every notebook revision is parsed (Python AST plus extraction of resolved SQL text) and checked
+against the rules in Table~\ref{tab:scanner}. Notebooks must read every location from widgets, so the scanner can
+resolve each write target to a concrete table and prove it lies inside the run's curated schema. Unresolvable SQL is
+rejected rather than trusted. A rejected revision is kept with its findings; one targeted repair is allowed, and a
+second rejection is terminal and goes to human review.
+
+\paragraph{Per-run sandbox.} Each run creates three schemas in a development catalog:
+\code{run\_<id>\_bronze} (raw CSVs ingested as strings with audit columns, plus a staging volume),
+\code{run\_<id>\_curated} and \code{run\_<id>\_evidence} (with a QA evidence volume). Nothing outside these is written.
+
+\paragraph{Three identities.} An \emph{orchestrator} service principal is used only by the backend, to create schemas,
+ingest Bronze, import notebooks and submit jobs. Development notebooks run as a \emph{Development} principal that can
+read Bronze and write only the run's curated schema. QA notebooks run as a read-only \emph{QA} principal that can write
+only the run's evidence volume. Generated code never runs as the orchestrator (R3). A read-only preflight checks the
+principals, their catalog privileges, privileges that would be too broad for run-as identities, and the role the
+orchestrator needs to bind the others as job run-as identities.
+
+\subsection{Failure classification and bounded repair}
+\label{sec:failures}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Failure classes and the only responses allowed for each. The class is computed from recorded facts (job
+state and error, scan verdict, evidence check), never chosen by the model.}
+\label{tab:failures}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Class & Allowed response \\
+\midrule
+Infrastructure or permission & Bounded retry only if safe and authorized; otherwise blocked. No code repair. \\
+Scan rejection & Keep revision and findings; at most one targeted repair; second rejection is terminal. \\
+Code exception (Development or QA) & Targeted repair of that notebook only: new immutable revision, rescan, rerun, within the per-notebook round cap. \\
+QA assertion failure & Preserve the failure. No automatic repair, no assertion weakening; human decision. \\
+Ambiguous specification & Clarification request; never invent logic. \\
+Scope change & Pause for re-approval; no platform work until then. \\
+Budget, cap or approval exhausted & Stop chargeable activity, preserve evidence, report truthfully. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:failures} lists the classes. Two properties matter most. First, a permission error can look like a code
+error (for instance a table not found because a grant is missing); a repair round spent there could redirect code to a
+different, unauthorized table, so infrastructure and permission failures are never sent to a repair role. Second, a
+genuine QA failure is evidence about the data or the transformation. It is preserved and routed to a person; the system
+never edits the test to obtain a pass (R4). Repair is isolated by notebook type: Development repair sees Development
+code, its error and the contract, but never QA code or expected values; QA repair may fix only technical errors in the
+QA notebook and is instructed never to remove, weaken or re-baseline an assertion.
+
+\subsection{Cost controls}
+Every model call first reserves its worst-case cost (input estimate plus the maximum output tokens) against the run's
+budget; the reservation is settled to the observed cost afterwards, so concurrent object threads cannot jointly exceed
+the cap. The ledger records per call the role, object, token counts (uncached input, output, cache reads, cache writes),
+estimated cost, stop reason and whether the output was truncated. Truncated responses are never executed. Job
+submissions carry idempotency keys and count against the job cap. The model prompts are short and rule-based; roles are
+asked for a brief decision summary rather than their reasoning. Prompt caching is enabled on every request.
+
+\subsection{Human signoff}
+After QA passes, each object's signoff status is \emph{pending}. A reviewer inspects the evidence (every assertion, with
+expected and observed values) and records \emph{accept} or \emph{reject} with optional notes. The run report states
+technical status and signoff status separately.
+
+% ===========================================================================
+\section{Evaluation Setup}
+\label{sec:setup}
+
+\paragraph{Platform.} A Databricks workspace with Unity Catalog and serverless jobs compute. Notebooks were imported to a
+shared workspace folder and executed as one-time job runs with the Development or QA principal as run-as identity.
+
+\paragraph{Workload.} The flagship fixture is a fictional clinic dataset: four CSV sources (\code{patients}, 12 rows;
+\code{encounters}, 20; \code{claims}, 15; \code{claim\_lines}, 23) and a DOMD describing two curated objects.
+\textbf{O01 Curated Encounter} joins encounters to patients at encounter grain, with derived fields such as patient age
+at encounter (including leap-day birth dates), length of stay, encounter-type normalization and soft-delete handling.
+\textbf{O02 Curated Claim Reconciliation} aggregates claim lines to claim grain with exact decimal arithmetic: billed,
+paid and outstanding totals; exclusion of void lines; and a line-level exception rule (non-positive quantity, paid above
+billed, or billed amount not equal to quantity times unit price rounded half-up to two decimals). All data is synthetic.
+
+\paragraph{Model and caps.} All model calls used \code{claude-opus-5-5}. The approved envelope for the successful run set
+a \usd{10.00} model budget, 32{,}000 maximum output tokens per request, 14 notebook jobs, 2 ingestion attempts, a
+20-minute job timeout, a 90-minute run limit, and 2 repair rounds per notebook.
+
+\paragraph{Measurement.} All figures below are read from the run ledger, which records each model call's token usage as
+returned by the API and each job's submission and termination times as observed from Databricks. Costs are
+\emph{estimates} computed by the backend from a local price table (USD per million tokens: input 4.00, output 20.00,
+cache read 0.20, cache write 5.00; the cache-write price is an estimate at 1.25$\times$ input). The provider's invoice is
+authoritative. Job durations are submission to termination and include serverless start-up.
+
+\paragraph{Offline baseline of correctness.} Before any live run, the full offline regression (238 backend, harness,
+knowledge-base and fixture tests, plus 26 frontend tests) passed, with model responses from a scripted double and jobs in
+an in-process fake workspace. The offline suite includes eight negative fixtures (missing column, duplicate key, broken
+join key, bad decimal, ambiguous rule, line-rule violation, workbook--CSV mismatch, null key) and three scope cases.
+
+% ===========================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{The successful run}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Per-object outcome of the successful run. Generation times are from the previous state transition to the
+notebook being saved and scanned. Job durations are submission to termination on serverless compute.}
+\label{tab:objects}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & O01 Curated Encounter & O02 Claim Reconciliation \\
+\midrule
+Development notebook (bytes) & 9{,}095 & 11{,}173 \\
+QA notebook (bytes) & 23{,}399 & 23{,}709 \\
+Scan verdicts (Dev / QA) & approved / approved & approved / approved \\
+Repair rounds used & 0 & 0 \\
+Development generation & 1 min 38 s & 1 min 24 s \\
+QA generation & 2 min 21 s & 2 min 16 s \\
+Development job & 36 s, SUCCESS & 38 s, SUCCESS \\
+QA job & 77 s, SUCCESS & 86 s, SUCCESS \\
+QA assertions passed & 56 / 56 & 63 / 63 \\
+\quad at source grain / target grain & 3 / 53 & 9 / 54 \\
+\quad distinct DOMD rules referenced & 11 & 14 \\
+Evidence hash check & match & match \\
+Human signoff & accepted & accepted \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Run \code{r202612115npd} moved from \emph{running} to \emph{success} in 10 minutes 1 second. Bronze ingestion loaded the
+four sources (70 rows) on the first attempt. Both objects reached \emph{qa\_passed} with no repair round, and the run
+used 4 of the 14 permitted notebook job submissions. Table~\ref{tab:objects} gives the per-object detail. All four
+notebooks passed the static scan on their first revision.
+
+The QA notebooks were substantive rather than token checks. For O01 they included source-grain uniqueness of trimmed
+encounter keys after the patient join, completeness of every non-deleted Bronze encounter in the curated table, type
+and length checks per column, the whole-years age rule with its leap-day edge case, and the encounter-type domain and
+its derived inpatient flag. For O02 they included exact decimal sums of non-void line amounts, the derived exception flag
+recomputed from source lines, and the line-level rule evaluated at source grain before aggregation. Each assertion
+cites the DOMD rule it tests. Figure~\ref{fig:timeline} shows the run's timeline. A reviewer accepted both objects in the
+user interface about nine minutes after the run finished.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\sffamily\scriptsize, x=0.95cm, y=0.55cm]
+  % axis: minutes from run start (15:56:34)
+  \draw[muted, line width=0.4pt] (0,0) -- (10.1,0);
+  \foreach \t in {0,2,4,6,8,10} { \draw[muted] (\t,0) -- (\t,-0.15) node[below] {\t}; }
+  \node[muted] at (5.05,-1.05) {minutes from run start};
+  % O02 row (y=1), O01 row (y=2)
+  \node[anchor=east] at (-0.1,2.2) {O01};
+  \node[anchor=east] at (-0.1,0.95) {O02};
+  % O01: dev gen 0.05-1.69, qa gen 1.69-4.03, dev job 4.07-4.67, qa job 7.79-9.07 (minutes)
+  \fill[accent!70] (0.05,1.9) rectangle (1.69,2.5);
+  \fill[qa!70] (1.69,1.9) rectangle (4.03,2.5);
+  \fill[ctl!80] (4.07,1.9) rectangle (4.67,2.5);
+  \fill[qa!35] (7.79,1.9) rectangle (9.07,2.5);
+  % O02: dev gen 4.03-5.43, qa gen 5.43-7.70, dev job 7.74-8.37, qa job 8.48-9.91
+  \fill[accent!70] (4.03,0.65) rectangle (5.43,1.25);
+  \fill[qa!70] (5.43,0.65) rectangle (7.70,1.25);
+  \fill[ctl!80] (7.74,0.65) rectangle (8.37,1.25);
+  \fill[qa!35] (8.48,0.65) rectangle (9.91,1.25);
+  % legend
+  \begin{scope}[shift={(0,3.3)}]
+    \fill[accent!70] (0,0) rectangle (0.35,0.35); \node[anchor=west] at (0.4,0.17) {Dev generation};
+    \fill[qa!70] (2.6,0) rectangle (2.95,0.35); \node[anchor=west] at (3.0,0.17) {QA generation};
+    \fill[ctl!80] (5.1,0) rectangle (5.45,0.35); \node[anchor=west] at (5.5,0.17) {Dev job};
+    \fill[qa!35] (7.0,0) rectangle (7.35,0.35); \node[anchor=west] at (7.4,0.17) {QA job};
+  \end{scope}
+\end{tikzpicture}
+\caption{Timeline of run \code{r202612115npd} from ledger timestamps. O01's Development job ran from 4.07 to 4.67
+minutes, but its QA job was submitted only at 7.78 minutes, once the harness had finished O02's generation steps and
+observed the result. The gap is orchestration scheduling, not compute; generation was effectively sequential across the
+two objects.}
+\label{fig:timeline}
+\end{figure}
+
+\paragraph{Model usage.} Table~\ref{tab:roles-cost} breaks down the run's 25 model calls by role. QA generation accounts
+for 55\% of the estimated cost, almost entirely from output tokens: each QA notebook required about 17{,}000 output tokens
+over three calls. Development roles used more turns (6 and 9 calls) but fewer output tokens, since they write shorter
+notebooks and spend turns retrieving the contract, schema and knowledge pages.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Model usage by role in run \code{r202612115npd}. Input tokens are almost all served from or written to the
+prompt cache; only 62 tokens were uncached input. Cost is estimated from the local price table.}
+\label{tab:roles-cost}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Role (object) & Calls & Output tok. & Cache read & Cache write & Est. cost \\
+\midrule
+Planning & 3 & 691 & 16{,}460 & 14{,}566 & \usd{0.090} \\
+Development (O01) & 9 & 7{,}342 & 114{,}920 & 22{,}966 & \usd{0.285} \\
+Development (O02) & 6 & 9{,}405 & 64{,}594 & 20{,}905 & \usd{0.306} \\
+QA (O01) & 3 & 17{,}466 & 26{,}075 & 18{,}030 & \usd{0.445} \\
+QA (O02) & 3 & 16{,}998 & 26{,}179 & 18{,}099 & \usd{0.436} \\
+Reporting & 1 & 539 & 0 & 4{,}058 & \usd{0.031} \\
+\midrule
+Total & 25 & 52{,}441 & 248{,}228 & 98{,}624 & \usd{1.592} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The path to a successful run}
+\label{sec:attempts}
+
+The successful run was the fifth billed-mode attempt on the same fixture and the same day. Each earlier attempt stopped
+at a different layer, and each failure was one that the offline suite, with its scripted model and fake workspace, could
+not have revealed. Table~\ref{tab:attempts} summarizes them; two model-free validation runs, which re-ran saved notebooks
+through Databricks without any model call, are included because they isolated two of the causes.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{All live attempts on the flagship fixture, in order. Billed attempts made model calls; validation runs submitted
+saved notebooks to Databricks without any model call. Cost is the ledger estimate.}
+\label{tab:attempts}
+\begin{tabularx}{\textwidth}{@{}llrW{0.8}W{1.2}@{}}
+\toprule
+Run & Kind & Est. cost & What happened & Root cause and fix \\
+\midrule
+\code{wgbv} & billed & \usd{0.00} & First planning call rejected with HTTP 400. & The model API does not accept \code{maxItems} on arrays in strict tool schemas. \emph{Fix:} send the model a strict-compatible copy of each schema; keep full validation in the backend. \\
+\code{5vqi} & billed & \usd{2.44} & Both objects ended \emph{scan\_rejected} after their one scan repair; nothing reached a job. & Three scanner false positives on patterns the prompts themselves required: \code{MERGE \ldots{} UPDATE SET} parsed as a write to a table named \code{SET}; \code{dbutils.notebook.exit} rejected; \code{.strip()} on a widget value made SQL unresolvable. One finding (an \code{import traceback}) was a correct policy rejection. \emph{Fix:} correct the three rules; state the import allowlist and SQL construction rules in the prompts. \\
+\code{wgog} & billed & \usd{2.34} & O01 notebooks passed the scan; the O01 QA response stopped at the 15{,}000-token output limit and was not executed. Run cancelled to save budget. & QA notebooks are long. \emph{Fix:} raise the per-request limit to 32{,}000 tokens, raise the per-node turn limit, and enable prompt caching. \\
+\code{gi0y} & validation & \usd{0.00} & Development job refused at submission: the orchestrator could not bind the Development principal as run-as. & The orchestrator held the \emph{Manager} role on the run-as principals; binding requires the \emph{User} role. \emph{Fix:} grant it on both principals; add the check to the preflight. \\
+\code{04da} & validation & \usd{0.00} & Saved O02 notebooks ran as Development and QA; QA passed (2 assertions). & Confirmed the job path and identities before further spend. \\
+\code{777q} & billed & \usd{1.53} & O02 built and passed 19/19 QA assertions. O01's Development job failed and the object was blocked without repair. & The notebook called \code{.cache()}, which serverless compute does not support; Databricks reported it as \code{INTERNAL\_ERROR \ldots{} Task notebook failed}, which the classifier mapped to \emph{infrastructure}. \emph{Fix:} classify notebook-raised exceptions as code exceptions (repairable); add a \code{SERVERLESS} scanner rule and prompt rule. \\
+\code{sqbq} & validation & \usd{0.00} & O01 notebooks from \code{777q} with the cache call removed: Development succeeded; QA passed 25/25. & Confirmed the cache call was O01's only defect. \\
+\code{5npd} & billed & \usd{1.59} & Both objects built; QA 56/56 and 63/63; signed off. & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The ledger-recorded model spend across the four billed attempts that incurred cost was \usd{7.90} (estimated). The three
+validation runs cost no model spend; their Databricks compute is not included in these figures.
+
+\subsection{Cost and the effect of prompt caching}
+\label{sec:caching}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar stacked, bar width=17pt, width=0.95\linewidth, height=5.4cm,
+  ymin=0, ymax=2.8, ylabel={Estimated cost (USD)}, ylabel style={font=\small},
+  symbolic x coords={5vqi,wgog,777q,5npd,5npd-nc}, xtick=data,
+  xticklabels={\code{5vqi},\code{wgog},\code{777q},\code{5npd},{\code{5npd}\\[-2pt]\scriptsize uncached}},
+  xticklabel style={align=center,font=\small},
+  yticklabel style={font=\small},
+  legend style={font=\scriptsize, at={(0.5,1.03)}, anchor=south, draw=none, fill=none, legend columns=4, /tikz/every even column/.append style={column sep=6pt}},
+  legend cell align=left, enlarge x limits=0.14,
+  axis line style={muted}, tick style={muted}, ymajorgrids, grid style={muted!25}
+]
+\addplot[fill=accent!35, draw=accent] coordinates {(5vqi,1.505) (wgog,1.631) (777q,0.000) (5npd,0.000) (5npd-nc,1.388)};
+\addplot[fill=accent!80, draw=accent] coordinates {(5vqi,0) (wgog,0) (777q,0.522) (5npd,0.493) (5npd-nc,0)};
+\addplot[fill=qa!40, draw=qa] coordinates {(5vqi,0) (wgog,0) (777q,0.050) (5npd,0.050) (5npd-nc,0)};
+\addplot[fill=ctl!60, draw=ctl] coordinates {(5vqi,0.933) (wgog,0.705) (777q,0.960) (5npd,1.049) (5npd-nc,1.049)};
+\legend{Uncached input, Cache write, Cache read, Output}
+\end{axis}
+\end{tikzpicture}
+\caption{Estimated cost per billed attempt by token category. The last bar prices the same tokens of run
+\code{5npd} as if every input token were uncached. Runs \code{5vqi} and \code{wgog} predate caching; both later runs
+completed far more work.}
+\label{fig:cost}
+\end{figure}
+
+In the two attempts before caching was enabled, uncached input accounted for 62\% (\code{5vqi}) and 70\% (\code{wgog}) of
+estimated cost, because each turn of a tool loop re-sends the system prompt, tool definitions and the growing
+conversation. With caching, the successful run sent only 62 uncached input tokens; of its 346{,}914 input tokens, 71.6\%
+were cache reads and 28.4\% cache writes.
+
+To isolate the effect, we price the successful run's own tokens as if no caching existed (Figure~\ref{fig:cost}). Its
+input-side cost falls from a counterfactual \usd{1.39} to \usd{0.54}, a 61\% reduction, and its total estimated cost from
+\usd{2.44} to \usd{1.59}, a 35\% reduction. The saving is smaller than the 95\% discount on cache reads suggests because
+cache writes, billed at a premium, dominate the remaining input cost: each tool-loop turn appends new content that must
+be written to the cache before it can be read, and loops are short (3 to 9 calls per role). Output tokens, which caching
+does not affect, are now the largest cost component (66\%), driven by QA notebook length.
+
+The comparison between attempts is not a controlled one: the cached runs also had higher output limits, more permissive
+turn limits and corrected scanner rules, and they did more work (all four notebooks generated and executed, versus none
+reaching a job in \code{5vqi}). The counterfactual above is the cleaner estimate.
+
+% ===========================================================================
+\section{Lessons from Live Execution}
+\label{sec:lessons}
+
+\paragraph{L1. Mocked dependencies hide interface contracts.} All five root causes sat at interfaces that the offline
+suite replaced with doubles: the model API's schema dialect, the real shape of generated code, the real length of QA
+responses, the real error text of the platform, and the platform's role model for run-as binding. The offline suite was
+valuable for workflow logic and policy enforcement, but it could not substitute for a thin end-to-end slice against the
+real services early. Model-free validation runs (resubmitting saved notebooks to the platform) proved a cheap way to
+separate platform problems from generation problems before spending on another billed attempt.
+
+\paragraph{L2. A containment scanner must be precise as well as strict.} Three of the five rejection classes in
+\code{5vqi} were false positives on code the prompts explicitly requested. A scanner that rejects valid code is not
+safer; it converts spend into blocked runs and pressures operators to loosen it. Two practices helped: adding a
+regression test for each live false positive alongside a test that the corresponding true positive is still rejected,
+and telling the generating roles exactly which constructs the scanner can resolve.
+
+\paragraph{L3. Error text is a weak signal for failure classes.} The platform reported a Python exception raised by
+notebook code with the same \code{INTERNAL\_ERROR} prefix as a platform fault. String-based classification placed it in
+the conservative no-repair class. That direction of error is the safe one (no repair was spent on a possible permission
+problem), but it blocked an easily repairable object. The fix distinguishes notebook-raised failures by their task
+failure message and traceback; a structured error code from the platform would be preferable.
+
+\paragraph{L4. Models carry platform priors that may not hold.} The generated O01 notebook used \code{.cache()}, an
+idiom that is common in classic Spark but unsupported on serverless compute \citep{dbxserverless}. Platform capability
+constraints need to be stated explicitly to generating roles and enforced statically, because a model's training data
+reflects the more common environment.
+
+\paragraph{L5. Least privilege has non-obvious prerequisites.} Separating the job submitter from the run-as identity
+required a specific role on each service principal that a natural reading of ``manager'' does not imply. Permission
+design benefits from a live, read-only verification step before any generated code runs; this check is now part of the
+preflight.
+
+\paragraph{L6. QA depth varies between generations.} For the same object and contract, independently generated QA
+notebooks contained 19 (\code{777q}) and 63 (\code{5npd}) assertions for O02, and 25 (\code{sqbq}, reusing the
+\code{777q} notebook) and 56 (\code{5npd}) for O01. All passed, but the variation means that ``QA passed'' carries
+different strength from run to run. Coverage expectations per rule type, checked deterministically against the evidence
+file, would make QA strength explicit.
+
+% ===========================================================================
+\section{Limitations and Threats to Validity}
+\label{sec:limits}
+
+\begin{itemize}
+  \item \textbf{Sample size.} The evaluation consists of one successful run on one workload with two objects and 70 source
+        rows. It demonstrates feasibility of the end-to-end path; it does not estimate a success rate, and the four
+        failed attempts each preceded a code change, so they are not independent trials of a fixed system.
+  \item \textbf{No baseline.} We did not compare against human engineers, a single-agent design, or a design without
+        QA isolation, so we cannot attribute outcomes to specific design choices.
+  \item \textbf{Correctness is evidenced by generated QA, not yet by the answer key.} An offline reference
+        implementation and evaluator exist, and the export-and-evaluate path was validated offline (including detection
+        of dropped, duplicated, altered and drifted rows), but the evaluator has not yet been applied to the live curated
+        tables. Human signoff was recorded for both objects.
+  \item \textbf{Shared interpretation.} Development and QA are produced by the same model from the same contract. A
+        misreading of an ambiguous DOMD rule could be reproduced by both, and QA would pass. Isolation prevents QA from
+        copying Development code; it does not guarantee independent interpretation. The answer-key evaluation and the
+        human reviewer are the controls for this.
+  \item \textbf{Paths not exercised live.} The successful run used no repair rounds, raised no clarification, and had no
+        QA failure. Code-exception repair, QA repair, the human-decision path, scope-change re-approval and cancellation
+        during a running job were tested offline only. The alternate fixture (different workbook layout, five sources)
+        and the negative fixtures were not run live.
+  \item \textbf{Cost figures are estimates.} They come from a local price table, one of whose entries (cache write) is
+        itself an estimate. Databricks compute cost is not measured.
+  \item \textbf{Scale.} Fixtures are deliberately small and hand-checkable. Behavior on wide tables, large volumes or
+        many objects is untested.
+  \item \textbf{Single model.} All calls used one model; results may differ with other models or versions.
+\end{itemize}
+
+% ===========================================================================
+\section{Future Work}
+\label{sec:future}
+The immediate next steps are to apply the independent evaluator to live outputs; run the alternate fixture and the
+negative fixtures live, in particular a line-rule violation that must produce a preserved QA failure; exercise
+code-exception repair and cancellation on real jobs; and repeat the flagship run several times to estimate run-to-run
+variance in success, cost and QA depth. Longer term, deterministic coverage requirements for QA, a structured
+platform error taxonomy for classification, parallel generation across objects, and a comparison against a
+non-isolated QA baseline would turn this feasibility study into a controlled evaluation.
+
+% ===========================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+\Sys{} shows that LLM agents can take a mapping specification and raw files to curated, independently tested tables on a
+governed lakehouse platform, at low model cost, while the authority to route work, run code, classify failures and
+accept results stays with deterministic code and people. The live evaluation also shows where the difficulty lies: not
+in the model writing PySpark, but in the interfaces around it. Each of the failures we met was caught by a control
+designed for it or surfaced as a recorded fact rather than a confident claim, and each led to a specific, tested fix.
+That property, more than any single run, is what makes this kind of automation something an organization can
+reasonably adopt.
+
+\section*{Availability}
+The source code, engineering knowledge base, synthetic fixtures, offline evaluator, and the metrics used in this paper
+(\code{paper/data/}) are in the project repository. All data used is synthetic.
+
+% ===========================================================================
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+% ===========================================================================
+\clearpage
+\appendix
+\section{Example QA Evidence Record}
+\label{app:evidence}
+One assertion record from the O01 evidence file of run \code{r202612115npd}, as written by the QA notebook and verified
+by the backend:
+\begin{lstlisting}
+{
+  "assertion_id": "O01-A00",
+  "description": "Source grain: non-deleted Bronze encounters are unique on
+                  trimmed encounter_id after the patient join",
+  "rule_ref": "O01-R01",
+  "grain": "source",
+  "expected": "0 duplicate trimmed encounter_id among non-deleted Bronze
+               encounters (and many-to-one patient join)",
+  "observed": "0 duplicated keys; these keys are excluded from value comparisons",
+  "status": "pass",
+  "offending_count": 0,
+  "offending_keys_sample": [],
+  "sample_limit": 20
+}
+\end{lstlisting}
+The notebook's exit summary reported \code{counts = \{pass: 56, fail: 0, error: 0, skipped: 0\}} and the SHA-256 of the
+evidence file, which the backend recomputed and matched before recording the verdict.
+
+\section{Approved Envelope of the Successful Run}
+\label{app:envelope}
+\begin{lstlisting}
+object_ids:      O01, O02            scope: in_scope
+schemas:         poc_dev.run_r202612115npd_{bronze,curated,evidence}
+compute_profile: serverless_jobs
+caps:            model_budget_usd 10.00; max_output_tokens_per_request 32000;
+                 max_notebook_jobs 14; max_ingestion_attempts 2;
+                 job_timeout_minutes 20; run_elapsed_minutes 90;
+                 repair_rounds_per_notebook 2
+live_authorization: databricks true; paid_claude true (this run only)
+expires_at:      24 hours after approval
+\end{lstlisting}
+
+\end{document}
